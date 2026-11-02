@@ -76,9 +76,9 @@ export default function Month() {
             <TableHead>Margin</TableHead>
             <TableHead>Parts Margin</TableHead>
           </TableHeader>
-          {totals?.map(total => 
+          {totals?.map((total, index) => 
             <TableRow key={total.date}>
-            <TableCell>1</TableCell>
+            <TableCell>{index+1}</TableCell>
             <TableCell>{formatCurrency(total.labor_total || 0)}</TableCell>
             <TableCell>{formatCurrency(total.parts_total || 0)}</TableCell>
             <TableCell>{formatCurrency(total.oil_total || 0)}</TableCell>
