@@ -103,11 +103,33 @@ export const getTotalsByQuarter = async (year: number) => {
 };
 
 export const getTotalsByMonth = async (year: number) => {
-  const jan = [`1-1-${year}`, `1-31-${year}`];
+  const jan = [`${year}-01-01`, `${year}-01-31`];
+  const feb = [`${year}-02-01`, `${year}-02-31`];
+  const mar = [`${year}-03-01`, `${year}-03-31`];
+  const apr = [`${year}-04-01`, `${year}-04-31`];
+  const may = [`${year}-05-01`, `${year}-05-31`];
+  const jun = [`${year}-06-01`, `${year}-06-31`];
+  const jul = [`${year}-07-01`, `${year}-07-31`];
+  const aug = [`${year}-08-01`, `${year}-08-31`];
+  const sep = [`${year}-09-01`, `${year}-09-31`];
+  const oct = [`${year}-10-01`, `${year}-10-31`];
+  const nov = [`${year}-11-01`, `${year}-11-31`];
+  const dec = [`${year}-12-01`, `${year}-12-31`];
 
   const jan_res = await getTotalsByRange(jan[0], jan[1]);
+  const feb_res = await getTotalsByRange(feb[0], feb[1]);
+  const mar_res = await getTotalsByRange(mar[0], mar[1]);
+  const apr_res = await getTotalsByRange(apr[0], apr[1]);
+  const may_res = await getTotalsByRange(may[0], may[1]);
+  const jun_res = await getTotalsByRange(jun[0], jun[1]);
+  const jul_res = await getTotalsByRange(jul[0], jul[1]);
+  const aug_res = await getTotalsByRange(aug[0], aug[1]);
+  const sep_res = await getTotalsByRange(sep[0], sep[1]);
+  const oct_res = await getTotalsByRange(oct[0], oct[1]);
+  const nov_res = await getTotalsByRange(nov[0], nov[1]);
+  const dec_res = await getTotalsByRange(dec[0], dec[1]);
   console.log("january result for year", jan_res);
-  return jan_res;
+  return [jan_res,feb_res,mar_res,apr_res,may_res,jun_res,jul_res,aug_res,sep_res,oct_res,nov_res,dec_res];
 };
 
 export const getTotalsById = async (id: number) => {
