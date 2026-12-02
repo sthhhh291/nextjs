@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
 
 const protectedRoutes = [
   "/",
@@ -9,7 +10,14 @@ const protectedRoutes = [
   "/parts-order",
 ];
 
-const adminRoutes = ["/admin", "/reports", "/income", "/users"];
+const adminRoutes = [
+  "/admin",
+  "/reports",
+  "/income",
+  "/users",
+  "/employees",
+  "/markups",
+];
 
 const matchesRoute = (pathname: string, routes: string[]) =>
   routes.some(
@@ -19,7 +27,10 @@ const matchesRoute = (pathname: string, routes: string[]) =>
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const accessToken = request.cookies.get("access_token")?.value;
-  const isAdmin = request.cookies.get("is_admin")?.value === "true";
+  const isAdmin = isAdminCookieValid(
+    accessToken,
+    request.cookies.get(ADMIN_COOKIE)?.value,
+  );
 
   if (
     (matchesRoute(pathname, protectedRoutes) ||
@@ -52,5 +63,7 @@ export const config = {
     "/reports/:path*",
     "/income/:path*",
     "/users/:path*",
+    "/employees/:path*",
+    "/markups/:path*",
   ],
 };

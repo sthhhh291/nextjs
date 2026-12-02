@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { ADMIN_COOKIE, signAdmin } from "@/lib/admin-cookie";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
@@ -39,12 +40,18 @@ export const login = async (formData: FormData) => {
     sameSite: "strict",
     path: "/",
   });
-  cookieStore.set("is_admin", data.is_admin.toString(), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-  });
+  const adminSignature = data.is_admin ? signAdmin(data.access_token) : null;
+  if (adminSignature) {
+    cookieStore.set(ADMIN_COOKIE, adminSignature, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: data.expires_in,
+    });
+  } else {
+    cookieStore.delete(ADMIN_COOKIE);
+  }
   const requestedPath = formData.get("redirectTo");
   const redirectPath =
     typeof requestedPath === "string" &&
@@ -62,6 +69,6 @@ export const logout = async () => {
   const cookieStore = await cookies();
   cookieStore.delete("access_token");
   cookieStore.delete("username");
-  cookieStore.delete("is_admin");
+  cookieStore.delete(ADMIN_COOKIE);
   redirect("/login"); // Redirect to the login page after logout
 };

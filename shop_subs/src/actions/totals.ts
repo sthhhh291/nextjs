@@ -9,7 +9,7 @@ const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 // totals area
 export const getTotals = async () => {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access token")?.value;
+  const accessToken = cookieStore.get("access_token")?.value;
   const res = await fetch(`${baseUrl}/totals`, {
     method: "GET",
     headers: {
@@ -27,7 +27,7 @@ export const getTotals = async () => {
 export const getTotalsByRange = async (begin: string, end: string) => {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/totals/range?begin=${begin}&end=${end}`, {
+  const res = await fetch(`${baseUrl}/totals/range?${new URLSearchParams({ begin, end })}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -37,7 +37,6 @@ export const getTotalsByRange = async (begin: string, end: string) => {
     console.error("Failed to fetch totals by range:", res.statusText);
     throw new Error("Failed to fetch totals by range");
   }
-  console.log("Fetched totals by range:", await res.clone().json());
   return res.json();
 };
 
@@ -92,7 +91,6 @@ export const getTotalsByQuarter = async (year: number) => {
     console.error("Failed to fetch totals by range:", res.statusText);
     throw new Error("Failed to fetch totals by range");
   }
-  console.log("Fetched totals by range:", await res.clone().json());
   const results = {
     q1: await res.json(),
     q2: await res2.json(),
