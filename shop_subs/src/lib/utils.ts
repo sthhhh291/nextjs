@@ -1,8 +1,11 @@
 export { cn } from "cn"
 
-export function formatCurrency(value: number, currency: string = "USD"): string {
-  // if value is NaN, return $0.00
-  if (isNaN(value)) {
+export function formatCurrency(
+  value: number | null | undefined,
+  currency: string = "USD",
+): string {
+  // if value is missing or NaN, return $0.00
+  if (value == null || isNaN(value)) {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency,

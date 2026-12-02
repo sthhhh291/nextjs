@@ -3,11 +3,15 @@ import DarkModeComponent from "@/app/(loggedin)/ui/dark-mode";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
 
 export default async function Navbar() {
   const cookieStore = await cookies();
   const username = cookieStore.get("username")?.value;
-  const isAdmin = cookieStore.get("is_admin")?.value === "true";
+  const isAdmin = isAdminCookieValid(
+    cookieStore.get("access_token")?.value,
+    cookieStore.get(ADMIN_COOKIE)?.value,
+  );
 
   const protected_links = [
     { href: "/", label: "Home" },

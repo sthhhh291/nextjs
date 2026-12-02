@@ -4,7 +4,12 @@ import { useState } from "react";
 
 export default function VinDecoder() {
   const [vin, setVin] = useState("");
-  const [carResults, setCarResults] = useState<any>({});
+  const [carResults, setCarResults] = useState<{
+    ModelYear?: string;
+    Make?: string;
+    Model?: string;
+    DisplacementCC?: string;
+  }>({});
   async function handleSearch(vin: string) {
     const res = await decodeVin(vin);
     console.log(res);
@@ -14,7 +19,7 @@ export default function VinDecoder() {
     <div>
       {/* search bar here */}
       <input type='text' value={vin} onChange={(e) => setVin(e.target.value)} />
-      <button onClick={() => handleSearch}>Search</button>
+      <button onClick={() => handleSearch(vin)}>Search</button>
       {/* results here */}
       <div>
         Vin: {vin}

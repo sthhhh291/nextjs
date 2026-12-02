@@ -1,19 +1,16 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { useState, useEffect } from "react";
 import { getTotalsByRange } from "@/actions/totals";
 import type { Totals } from "@/types";
-import { formatDate, formatCurrency } from "@/lib/utils";
+import type { DateRange } from "react-day-picker";
 import ReportTable from "./report-table";
 export default function Report() {
-  const [dateRange, setDateRange] = useState<
-    { from: Date; to: Date } | undefined
-  >();
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [totals, setTotals] = useState<Totals | null>(null);
   useEffect(() => {
-    if (dateRange) {
+    if (dateRange?.from && dateRange.to) {
       console.log("Selected date range:", dateRange);
       // Call the getTotalsByRange function with the selected date range
       getTotalsByRange(dateRange.from.toISOString(), dateRange.to.toISOString())
@@ -35,16 +32,16 @@ export default function Report() {
           mode='range'
           selected={dateRange}
           onSelect={setDateRange}
-          captionLayout='dropdown-buttons'
+          captionLayout='dropdown'
         />
       </div>
       <div>
-        {dateRange && (
+        {dateRange?.from && dateRange.to && (
           <div className='mt-4'>
-            {/* <p>Selected Range:</p>
-            <p>From: {formatDate(dateRange.from)}</p>
-            <p>To: {formatDate(dateRange.to)}</p> */}
-            <ReportTable totals={totals} dateRange={dateRange} />
+            <ReportTable
+              totals={totals}
+              dateRange={{ from: dateRange.from, to: dateRange.to }}
+            />
           </div>
         )}
       </div>
