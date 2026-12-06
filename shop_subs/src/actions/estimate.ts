@@ -23,6 +23,41 @@ export const getEstimates = async () => {
   return res.json();
 };
 
+// get estimates whose date falls between start and end (YYYY-MM-DD, inclusive)
+export const getEstimatesByDateRange = async (
+  startDate: string,
+  endDate: string,
+): Promise<Estimate[]> => {
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+  if (!isoDate.test(startDate) || !isoDate.test(endDate)) {
+    throw new Error("Dates must be in YYYY-MM-DD format");
+  }
+
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    throw new Error("Authentication required");
+  }
+
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+    page_size: "200",
+  });
+  const res = await fetch(`${baseUrl}/estimates/date-range/?${params}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    console.error("Failed to fetch estimates by date:", res.statusText);
+    throw new Error(`Failed to fetch estimates (${res.status})`);
+  }
+  return res.json();
+};
+
 // get single estimate by id
 export const getEstimateById = async (id: number) => {
   if (!Number.isInteger(id) || id < 1) {
@@ -64,6 +99,13 @@ export const createEstimate = async (formData: FormData) => {
   const hours = String(formData.get("hours") ?? "");
   const mileage = String(formData.get("mileage") ?? "");
   const estimate_type = String(formData.get("estimate_type") ?? "");
+
+  if (!Number.isInteger(car_id) || car_id < 1) {
+    return { error: "Choose a vehicle.", success: false, estimate: null };
+  }
+  if (!date) {
+    return { error: "Pick a date.", success: false, estimate: null };
+  }
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
@@ -150,21 +192,35 @@ export const saveEstimate = async (
     const res = await updateEstimate(formData);
     if (res.success && res.estimate) {
       revalidatePath(`/cars/${res.estimate.car_id}`);
+      revalidatePath("/schedule");
     }
     return res;
   } else {
     const res = await createEstimate(formData);
     if (res.success && res.estimate) {
       revalidatePath(`/cars/${res.estimate.car_id}`);
+      revalidatePath("/schedule");
     }
     return res;
   }
 };
 
-// delete a car by id
-export const deleteEstimate = async (id: number, carId: number) => {
+// delete an estimate by id. Returns an error message instead of throwing,
+// because Next.js hides the message of errors thrown from server actions.
+export const deleteEstimate = async (
+  id: number,
+  carId: number,
+): Promise<{ success: boolean; error: string | null }> => {
+  if (!Number.isInteger(id) || id < 1) {
+    return { success: false, error: "Invalid estimate ID" };
+  }
+
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    return { success: false, error: "Please sign in again." };
+  }
+
   const res = await fetch(`${baseUrl}/estimates/${id}`, {
     method: "DELETE",
     headers: {
@@ -178,9 +234,14 @@ export const deleteEstimate = async (id: number, carId: number) => {
       statusText: res.statusText,
       body: errorBody,
     });
-    throw new Error(`Failed to delete estimate (${res.status})`);
+    return {
+      success: false,
+      error: `Could not delete the estimate (${res.status}).`,
+    };
   }
   revalidatePath(`/cars/${carId}`);
+  revalidatePath("/schedule");
+  return { success: true, error: null };
 };
 
 // get subs by estimate id

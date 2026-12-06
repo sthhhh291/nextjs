@@ -17,7 +17,7 @@ export const getCars = async (
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   const res = await fetch(
-    `${baseUrl}/cars?page=${page}&size=${size}&customerTerm=${customerTerm}&carTerm=${carTerm}`,
+    `${baseUrl}/cars?page=${page}&size=${size}&customerTerm=${encodeURIComponent(customerTerm)}&carTerm=${encodeURIComponent(carTerm)}`,
     {
       method: "GET",
       headers: {

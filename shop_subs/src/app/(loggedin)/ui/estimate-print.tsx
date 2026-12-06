@@ -1,3 +1,4 @@
+import { parseDay } from "@/lib/utils";
 import { Estimate, Car, Customer, Sub_estimate } from "@/types";
 import { sub } from "date-fns/fp/sub";
 
@@ -36,7 +37,7 @@ export default function EstimatePrintPage(params: {
       </div>
       <div className='mb-4'>
         <h2 className='text-xl font-semibold'>Estimate Details</h2>
-        <p>Date: {new Date(data.date).toLocaleDateString()}</p>
+        <p>Date: {parseDay(data.date).toLocaleDateString()}</p>
         <p>Hours: {data.hours}</p>
         <p>Mileage: {data.mileage}</p>
         <p>Estimate Type: {data.estimate_type}</p>

@@ -1,3 +1,4 @@
+import { parseDay } from "@/lib/utils";
 import type { Estimate, Car, Customer } from "@/types";
 
 export default function EstimateDetailPrint({ estimate, car, customer }: { estimate: Estimate; car: Car; customer: Customer;  }) {
@@ -27,7 +28,7 @@ export default function EstimateDetailPrint({ estimate, car, customer }: { estim
                         <p>Vehicle Identification Number: {car.vin}</p>
                     </td>
                     <td className='border border-border p-2'>
-                        <p>Date: {new Date(estimate.date).toLocaleDateString()}</p>
+                        <p>Date: {parseDay(estimate.date).toLocaleDateString()}</p>
                         <p>Mileage: {estimate.mileage}</p>
                         <p>Estimate Type: {estimate.estimate_type === 'estimate' ? 'Estimate' : 'Repair Order'}</p>
                     </td>

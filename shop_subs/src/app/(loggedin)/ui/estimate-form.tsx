@@ -31,13 +31,18 @@ import {
 } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { ChevronDownIcon } from "lucide-react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
+import CarComboBox from "./car-combobox";
+import { parseDay } from "@/lib/utils";
 import { Plus, Save, SquarePen } from "lucide-react";
 import { getEmployees } from "@/actions/employees";
 
 export default function EstimateForm(params: {
   estimate: Estimate | null;
-  car_id: number;
+  /** The vehicle for a new estimate; `null` shows a vehicle picker instead. */
+  car_id: number | null;
+  /** Starting date (YYYY-MM-DD) for a new estimate; defaults to today. */
+  defaultDate?: string;
 }) {
   const data = params.estimate;
   const car_id = params.car_id;
@@ -50,9 +55,13 @@ export default function EstimateForm(params: {
   const [employee_id, setEmployeeId] = useState(
     data?.employee_id ? String(data.employee_id) : "",
   );
-  const [date, setDate] = useState<Date | undefined>(
-    data?.date ? new Date(data.date) : undefined,
-  );
+  // Read stored dates as calendar days (see parseDay) so editing an estimate
+  // never shifts it by a day.
+  const [date, setDate] = useState<Date | undefined>(() => {
+    if (data?.date) return parseDay(data.date);
+    if (params.defaultDate) return parseISO(params.defaultDate);
+    return new Date();
+  });
   const [hours, setHours] = useState(data?.hours || "");
   const [mileage, setMileage] = useState(data?.mileage || "");
   const [estimate_type, setEstimate_type] = useState(data?.estimate_type || "");
@@ -117,12 +126,20 @@ export default function EstimateForm(params: {
           action={formAction}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
-          <input type='hidden' name='car_id' value={car_id} />
+          {car_id !== null && (
+            <input type='hidden' name='car_id' value={car_id} />
+          )}
           <input
             type='hidden'
             name='date'
-            defaultValue={data?.date ? format(new Date(data.date), "yyyy-MM-dd") : new Date().toISOString().split("T")[0] }
+            value={date ? format(date, "yyyy-MM-dd") : ""}
           />
+          {car_id === null && (
+            <Field className='sm:col-span-2'>
+              <Label htmlFor='estimate-car'>Vehicle</Label>
+              <CarComboBox id='estimate-car' />
+            </Field>
+          )}
           <FieldGroup>
             <FieldSet>
               <Label htmlFor='employee_id'>Employee</Label>

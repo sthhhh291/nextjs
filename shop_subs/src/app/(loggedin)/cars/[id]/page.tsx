@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
 import CarDetail from "@/app/(loggedin)/ui/car-detail";
 import Link from "next/link";
-import { formatDate } from "@/lib/utils";
+import { formatDate, parseDay } from "@/lib/utils";
 import { notFound } from "next/navigation";
 
 export default async function CustomerPage({
@@ -69,7 +69,7 @@ export default async function CustomerPage({
                   className='h-auto justify-between py-2 text-left'
                   nativeButton={false}
                   render={<Link href={`/estimates/${estimate.id}`} />}>
-                  {formatDate(new Date(estimate.date))}
+                  {formatDate(parseDay(estimate.date))}
                   <ChevronRight data-icon='inline-end' aria-hidden='true' />
                 </Button>
               ))}

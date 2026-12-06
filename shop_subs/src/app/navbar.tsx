@@ -19,6 +19,7 @@ export default async function Navbar() {
     { href: "/customers", label: "Customers" },
     { href: "/cars", label: "Cars" },
     { href: "/estimates", label: "Estimates" },
+    { href: "/schedule", label: "Schedule" },
     { href: "/parts-order", label: "Parts Order" },
   ];
 
