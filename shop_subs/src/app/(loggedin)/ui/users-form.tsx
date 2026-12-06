@@ -4,16 +4,17 @@ import { useActionState } from "react";
 import type { User } from "@/types";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
-import { Trash } from "lucide-react";
+import { Plus, Save, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 export default function UserForm(params: { user: User | null }) {
   const data = params.user;
-  const [state, formAction, isPending] = useActionState(saveUser, {
+  const [state, formAction] = useActionState(saveUser, {
     error: null,
     success: false,
     markup: null,
@@ -23,7 +24,7 @@ export default function UserForm(params: { user: User | null }) {
   const [is_admin, setIsAdmin] = useState(Boolean(data?.is_admin));
   const [is_active, setIsActive] = useState(Boolean(data?.is_active ?? true));
 
-  const buttonAction = data ? "Save Changes" : "Create User";
+  const buttonAction = data ? "Save" : "Add user";
 
   async function handleDelete(id: number) {
     const conf = confirm("Are you sure you want to delete users?");
@@ -59,14 +60,15 @@ export default function UserForm(params: { user: User | null }) {
               />
             </Field>
           )}
-          <Field className='w-fit shrink-0'>
-            <Label htmlFor='is_admin'>Admin User?</Label>
+          <Field orientation='horizontal' className='h-8 self-end'>
             <Checkbox
+              id={`is_admin-${data?.id ?? "new"}`}
               name='is_admin'
               checked={is_admin}
               onCheckedChange={(next) => setIsAdmin(Boolean(next))}
               value={String(is_admin)}
             />
+            <Label htmlFor={`is_admin-${data?.id ?? "new"}`}>Admin</Label>
             {/* <Input
               type='text'
               name='is_admin'
@@ -75,16 +77,15 @@ export default function UserForm(params: { user: User | null }) {
               onChange={(e) => setIsAdmin(e.target.value)}
             /> */}
           </Field>
-          <Field className='w-fit shrink-0'>
-            <Label htmlFor='is_active' className='w-fit'>
-              Active User?
-            </Label>
+          <Field orientation='horizontal' className='h-8 self-end'>
             <Checkbox
+              id={`is_active-${data?.id ?? "new"}`}
               name='is_active'
               checked={is_active}
               onCheckedChange={(next) => setIsActive(Boolean(next))}
               value={String(is_active)}
             />
+            <Label htmlFor={`is_active-${data?.id ?? "new"}`}>Active</Label>
           </Field>
           {/* <Field>
             <Label htmlFor='shop_fees_limit'>shop_fees_limit</Label>
@@ -100,9 +101,9 @@ export default function UserForm(params: { user: User | null }) {
             <Label aria-hidden='true' className='invisible'>
               Action
             </Label>
-            <Button className='w-full' type='submit' disabled={isPending}>
-              {isPending ? "Saving..." : buttonAction}
-            </Button>
+            <SubmitButton className='w-full' icon={data ? <Save /> : <Plus />}>
+              {buttonAction}
+            </SubmitButton>
           </Field>
           {state.error && (
             <p role='alert' className='col-span-full text-sm text-destructive'>
@@ -115,11 +116,10 @@ export default function UserForm(params: { user: User | null }) {
               <Button
                 type='button'
                 variant='destructive'
-                size='icon'
-                aria-label='Delete user'
-                title='Delete user'
+                className='w-full'
                 onClick={() => handleDelete(data.id)}>
-                <Trash />
+                Delete
+                <Trash2 data-icon='inline-end' aria-hidden='true' />
               </Button>
             </Field>
           )}

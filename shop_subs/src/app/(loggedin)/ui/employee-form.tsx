@@ -4,15 +4,16 @@ import { useActionState } from "react";
 import type { Employee } from "@/types";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import CustomerComboBox from "./customer-combobox";
 import { Card } from "@/components/ui/card";
-import { Trash } from "lucide-react";
+import { LoaderCircle, Plus, Save, Trash2 } from "lucide-react";
 export default function EmployeeForm(params: { employee: Employee | null }) {
   const data = params.employee;
-  const [state, formAction, isPending] = useActionState(saveEmployee, {
+  const [state, formAction] = useActionState(saveEmployee, {
     error: null,
     success: false,
     employee: null,
@@ -22,7 +23,7 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const buttonAction = data ? "Save Changes" : "Create Employee";
+  const buttonAction = data ? "Save" : "Add employee";
 
   async function handleDelete(id: number) {
     const conf = confirm("Are you sure you want to delete employee?");
@@ -110,9 +111,9 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
             <Label aria-hidden='true' className='invisible'>
               Action
             </Label>
-            <Button className='w-full' type='submit' disabled={isPending}>
-              {isPending ? "Saving..." : buttonAction}
-            </Button>
+            <SubmitButton className='w-full' icon={data ? <Save /> : <Plus />}>
+              {buttonAction}
+            </SubmitButton>
           </Field>
           {data && (
             <Field>
@@ -120,12 +121,17 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
               <Button
                 type='button'
                 variant='destructive'
-                size='icon'
-                aria-label='Delete employee'
-                title='Delete employee'
+                className='w-full'
                 disabled={isDeleting}
                 onClick={() => handleDelete(data.id)}>
-                {isDeleting ? "..." : <Trash />}
+                {isDeleting ? "Deleting..." : "Delete"}
+                {isDeleting ?
+                  <LoaderCircle
+                    data-icon='inline-end'
+                    className='animate-spin'
+                    aria-hidden='true'
+                  />
+                : <Trash2 data-icon='inline-end' aria-hidden='true' />}
               </Button>
             </Field>
           )}

@@ -1,6 +1,7 @@
 import { logout } from "@/actions/auth";
 import DarkModeComponent from "@/app/(loggedin)/ui/dark-mode";
 import { Button } from "@/components/ui/button";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
@@ -57,9 +58,9 @@ export default async function Navbar() {
               <Button
                 type='submit'
                 variant='ghost'
-                // size='sm'
                 className='text-muted-foreground'>
                 Sign out
+                <LogOut data-icon='inline-end' aria-hidden='true' />
               </Button>
             </form>
           </li>

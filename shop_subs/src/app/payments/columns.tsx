@@ -50,7 +50,7 @@ export const columns = columnHelper.columns([
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
         Parts Total
-        <ArrowUpDown className='ml-2 h-4 w-4' />
+        <ArrowUpDown data-icon='inline-end' aria-hidden='true' />
       </Button>
     ),
   }),
@@ -74,9 +74,9 @@ export const columns = columnHelper.columns([
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
+            render={<Button variant='ghost' size='icon' />}>
             <span className='sr-only'>Open menu</span>
-            <MoreHorizontal className='h-4 w-4' />
+            <MoreHorizontal aria-hidden='true' />
           </DropdownMenuTrigger>
           <DropdownMenuContent align='end'>
             <DropdownMenuGroup>

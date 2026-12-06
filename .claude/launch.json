@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "shop_subs",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "shop_subs", "run", "dev", "--", "--port", "3005"],
+      "port": 3005
+    }
+  ]
+}

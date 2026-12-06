@@ -19,7 +19,7 @@ export default function ReportTable({
   dateRange: { from: Date; to: Date } | undefined;
 }) {
   return (
-    <Table className='w-full mt-4 border border-gray-300 rounded-full'>
+    <Table className='mt-4 w-full border'>
       {dateRange && (
         <TableHeader>
           <TableRow>

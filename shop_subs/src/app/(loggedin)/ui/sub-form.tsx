@@ -11,6 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
+import { Plus, Save, SquarePen } from "lucide-react";
 import { FieldGroup, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +24,7 @@ export default function SubForm(params: {
   const data = params.sub;
   const estimate_id = params.estimate_id;
   const [open, setOpen] = useState(false);
-  const buttonAction = data ? "Save Changes" : "Create Sub-estimate";
+  const buttonAction = data ? "Save" : "Add service";
   const [state, formAction, isPending] = useActionState(saveSubEstimate, {
     error: null,
     success: false,
@@ -42,6 +44,9 @@ export default function SubForm(params: {
         render={
           <Button variant={data ? "outline" : "default"}>
             {data ? "Edit service" : "Add service"}
+            {data ?
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -71,9 +76,9 @@ export default function SubForm(params: {
               {state.error}
             </p>
           )}
-          <Button className='sm:col-span-2' type='submit' disabled={isPending}>
-            {isPending ? "Saving..." : buttonAction}
-          </Button>
+          <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
+            {buttonAction}
+          </SubmitButton>
         </form>
       </DialogContent>
     </Dialog>

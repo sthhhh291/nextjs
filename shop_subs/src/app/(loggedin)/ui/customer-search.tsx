@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { LoaderCircle, Search } from "lucide-react";
+import { ChevronRight, LoaderCircle, Search } from "lucide-react";
 
 export default function CustomerSearch() {
   const [custList, setCustList] = useState<Customer[]>([]);
@@ -59,23 +59,27 @@ export default function CustomerSearch() {
             placeholder='Name or customer ID'
           />
           <Button type='submit' className='sm:w-auto' disabled={isPending}>
-            {isPending ?
-              <LoaderCircle className='animate-spin' aria-hidden='true' />
-            : <Search aria-hidden='true' />}
             {isPending ? "Searching..." : "Search"}
+            {isPending ?
+              <LoaderCircle
+                data-icon='inline-end'
+                className='animate-spin'
+                aria-hidden='true'
+              />
+            : <Search data-icon='inline-end' aria-hidden='true' />}
           </Button>
         </form>
         <div className='grid gap-2 sm:grid-cols-2'>
           {custList.map((customer: Customer) => (
-            <Link key={customer.id} href={`/customers/${customer.id}`}>
-              <Button
-                // key={customer.id}
-                variant='outline'
-                className='h-auto justify-start py-2 text-left'
-                render={<Link href={`/customers/${customer.id}`} />}>
-                {customer.first_name} {customer.last_name}
-              </Button>
-            </Link>
+            <Button
+              key={customer.id}
+              variant='outline'
+              className='h-auto justify-between py-2 text-left'
+              nativeButton={false}
+              render={<Link href={`/customers/${customer.id}`} />}>
+              {customer.first_name} {customer.last_name}
+              <ChevronRight data-icon='inline-end' aria-hidden='true' />
+            </Button>
           ))}
           {custList.length === 0 && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>

@@ -12,6 +12,7 @@ import {
 import EstimateForm from "./estimate-form";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Eye } from "lucide-react";
 
 export default function CarDetail(params: { car: Car }) {
   const car = params.car;
@@ -28,9 +29,13 @@ export default function CarDetail(params: { car: Car }) {
         <h3 className='text-sm font-semibold'>Actions</h3>
         <div className='flex flex-wrap gap-3'>
           <EstimateForm estimate={null} car_id={car.id} />
-          <Link href={`/cars/${car.id}`}>
-            <Button>View Car</Button>
-          </Link>
+          <Button
+            variant='outline'
+            nativeButton={false}
+            render={<Link href={`/cars/${car.id}`} />}>
+            View vehicle
+            <Eye data-icon='inline-end' aria-hidden='true' />
+          </Button>
         </div>
       </CardContent>
     </Card>

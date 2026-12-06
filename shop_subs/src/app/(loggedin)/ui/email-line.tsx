@@ -3,7 +3,7 @@ import EmailForm from "./email-form";
 import { Email } from "@/types";
 import { deleteEmail } from "@/actions/email";
 import { Button } from "@/components/ui/button";
-import { Trash } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 export default function EmailLine(params: { email: Email }) {
   const email = params.email;
@@ -30,13 +30,12 @@ export default function EmailLine(params: { email: Email }) {
         <EmailForm email={email} customer_id={customer_id} />
         <Button
           type='button'
-          variant='ghost'
-          size='icon-sm'
+          variant='destructive'
+          size='sm'
           aria-label='Delete email'
-          title='Delete email'
-          className='text-destructive hover:bg-destructive/10 hover:text-destructive'
           onClick={() => deleteEmailHandler(email.id)}>
-          <Trash aria-hidden='true' />
+          Delete
+          <Trash2 data-icon='inline-end' aria-hidden='true' />
         </Button>
       </div>
     </div>

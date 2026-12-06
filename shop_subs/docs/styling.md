@@ -1,0 +1,32 @@
+# Styling guide
+
+## Stack
+
+- Tailwind CSS v4: theme tokens live in `src/app/globals.css` (no tailwind.config).
+- shadcn/ui components in `src/components/ui`. Use them before writing raw HTML controls.
+- Icons: lucide-react only.
+
+## Colors
+
+- Use semantic tokens only: `bg-card`, `text-muted-foreground`, `border`, `bg-primary`, `text-destructive`.
+- Never hard-code colors (`bg-gray-100`, `#fff`, `text-blue-600`). They break dark mode.
+- To add a color, define a CSS variable in `:root` and `.dark` in globals.css, then map it in `@theme inline`.
+
+## Layout
+
+- Page container: `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8`.
+- Spacing scale: prefer `gap-*` over margins between siblings.
+
+## Components
+
+- Forms: use `Field`, `Label`, `Input`, `Select` from `@/components/ui`.
+- Buttons: `<Button>` with `variant` (default, ghost, outline, destructive). No custom button styles.
+- Action buttons show text followed by a lucide icon with `data-icon='inline-end'`:
+  Save → `Save`, Add/Create → `Plus`, Edit → `SquarePen`, Delete → `Trash2` (variant `destructive`),
+  Print → `Printer`, View → `Eye`, Copy → `Copy`, Search → `Search`, Sign in/out → `LogIn`/`LogOut`,
+  links in a list → `ChevronRight`.
+- Form submit buttons use `SubmitButton` from `@/components/submit-button` (spinner while saving).
+- A button that navigates renders a link: `<Button nativeButton={false} render={<Link href='…' />}>`.
+  Never wrap a `<Button>` in a `<Link>`.
+- Tables: `@/components/ui/table`.
+- Merge classes with `cn()` from `@/lib/utils`.

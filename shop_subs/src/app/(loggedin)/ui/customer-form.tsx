@@ -15,7 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-import { SquarePen } from "lucide-react";
+import { SubmitButton } from "@/components/submit-button";
+import { Plus, Save, SquarePen } from "lucide-react";
 
 export default function CustomerForm(params: { customer: Customer | null }) {
   const data = params.customer;
@@ -28,7 +29,7 @@ export default function CustomerForm(params: { customer: Customer | null }) {
   // const [firstName, setFirstName] = useState(data?.first_name || "");
   // const [lastName, setLastName] = useState(data?.last_name || "");
   // const [notes, setNotes] = useState(data?.notes || "");
-  const buttonAction = data ? "Update Customer" : "Create Customer";
+  const buttonAction = data ? "Save" : "Add customer";
 
   useEffect(() => {
     if (!isPending && state.success) {
@@ -42,12 +43,12 @@ export default function CustomerForm(params: { customer: Customer | null }) {
         render={
           <Button
             variant={data ? "ghost" : "default"}
-            size={data ? "icon-sm" : "default"}
-            aria-label={data ? "Edit customer" : undefined}
-            title={data ? "Edit customer" : "Create customer"}>
+            size={data ? "sm" : "default"}
+            aria-label={data ? "Edit customer" : undefined}>
+            {data ? "Edit" : "Add customer"}
             {data ?
-              <SquarePen aria-hidden='true' />
-            : "Create Customer"}
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -88,9 +89,9 @@ export default function CustomerForm(params: { customer: Customer | null }) {
               </FieldSet>
             </FieldGroup>
           </DialogHeader>
-          <Button type='submit' disabled={isPending}>
-            {isPending ? "Saving..." : buttonAction}
-          </Button>
+          <SubmitButton icon={data ? <Save /> : <Plus />}>
+            {buttonAction}
+          </SubmitButton>
         </form>
       </DialogContent>
     </Dialog>

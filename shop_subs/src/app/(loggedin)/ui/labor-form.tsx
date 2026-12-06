@@ -12,10 +12,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { FieldGroup, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SquarePen } from "lucide-react";
+import { Plus, Save, SquarePen } from "lucide-react";
 // import { useEffect } from "react";
 
 export default function SubForm(params: {
@@ -25,8 +26,8 @@ export default function SubForm(params: {
   const data = params.labor;
   const sub_id = params.sub_id;
   const [open, setOpen] = useState(false);
-  const buttonAction = data ? "Save Changes" : "Create Labor";
-  const [state, formAction, isPending] = useActionState(saveLabor, {
+  const buttonAction = data ? "Save" : "Add labor";
+  const [state, formAction] = useActionState(saveLabor, {
     error: null,
     success: false,
     labor: null,
@@ -70,12 +71,12 @@ export default function SubForm(params: {
         render={
           <Button
             variant={data ? "ghost" : "default"}
-            size={data ? "icon-sm" : "default"}
-            aria-label={data ? "Edit labor item" : undefined}
-            title={data ? "Edit labor item" : "Create labor item"}>
+            size={data ? "sm" : "default"}
+            aria-label={data ? "Edit labor item" : undefined}>
+            {data ? "Edit" : "Add labor"}
             {data ?
-              <SquarePen aria-hidden='true' />
-            : "Create Labor"}
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -141,9 +142,9 @@ export default function SubForm(params: {
               {state.error}
             </p>
           )}
-          <Button className='sm:col-span-2' type='submit' disabled={isPending}>
-            {isPending ? "Saving..." : buttonAction}
-          </Button>
+          <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
+            {buttonAction}
+          </SubmitButton>
         </form>
       </DialogContent>
     </Dialog>

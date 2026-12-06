@@ -3,8 +3,7 @@ import CarForm from "./car-form";
 import { Car } from "@/types";
 import { deleteCar } from "@/actions/car";
 import { Button } from "@/components/ui/button";
-import { Trash } from "lucide-react";
-import { Copy } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 
 export default function CarLine(params: { car: Car }) {
   const car = params.car;
@@ -43,13 +42,12 @@ export default function CarLine(params: { car: Car }) {
           <CarForm car={car} customer_id={customer_id} />
           <Button
             type='button'
-            variant='ghost'
-            size='icon'
+            variant='destructive'
+            size='sm'
             aria-label='Delete vehicle'
-            title='Delete vehicle'
-            className='text-destructive hover:bg-destructive/10 hover:text-destructive'
             onClick={() => deleteCarHandler(car.id)}>
-            <Trash aria-hidden='true' />
+            Delete
+            <Trash2 data-icon='inline-end' aria-hidden='true' />
           </Button>
         </div>
       </div>
@@ -66,12 +64,12 @@ export default function CarLine(params: { car: Car }) {
               <Button
                 type='button'
                 variant='ghost'
-                size='icon-sm'
+                size='sm'
                 aria-label='Copy VIN'
-                title='Copy VIN'
                 className='shrink-0'
                 onClick={handleCopyVin}>
-                <Copy aria-hidden='true' />
+                Copy
+                <Copy data-icon='inline-end' aria-hidden='true' />
               </Button>
             )}
           </dd>

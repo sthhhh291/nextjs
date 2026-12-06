@@ -26,7 +26,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { SquarePen } from "lucide-react";
+import { SubmitButton } from "@/components/submit-button";
+import { Plus, Save, SquarePen } from "lucide-react";
 
 export default function EmailForm(params: {
   email: Email | null;
@@ -48,19 +49,19 @@ export default function EmailForm(params: {
       startTransition(() => setOpen(false));
     }
   }, [isPending, state.success]);
-  const buttonAction = data ? "Update Email" : "Create Email";
+  const buttonAction = data ? "Save" : "Add email";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
             variant={data ? "ghost" : "default"}
-            size={data ? "icon-sm" : "default"}
-            aria-label={data ? "Edit email" : undefined}
-            title={data ? "Edit email" : "Create email"}>
+            size={data ? "sm" : "default"}
+            aria-label={data ? "Edit email" : undefined}>
+            {data ? "Edit" : "Add email"}
             {data ?
-              <SquarePen aria-hidden='true' />
-            : "Create Email"}
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -99,9 +100,9 @@ export default function EmailForm(params: {
                   onChange={(e) => setAddress(e.target.value)}
                 />
               </Field>
-              <Button type='submit' disabled={isPending}>
-                {isPending ? "Saving..." : buttonAction}
-              </Button>
+              <SubmitButton icon={data ? <Save /> : <Plus />}>
+                {buttonAction}
+              </SubmitButton>
             </FieldSet>
           </FieldGroup>
         </form>

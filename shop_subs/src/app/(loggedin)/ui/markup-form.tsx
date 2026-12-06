@@ -4,15 +4,16 @@ import { useActionState } from "react";
 import type { Markup } from "@/types";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
-import { Trash } from "lucide-react";
+import { Plus, Save, Trash2 } from "lucide-react";
 export default function MarkupForm(params: { markup: Markup | null }) {
   const data = params.markup;
-  const [state, formAction, isPending] = useActionState(saveMarkup, {
+  const [state, formAction] = useActionState(saveMarkup, {
     error: null,
     success: false,
     markup: null,
@@ -20,7 +21,7 @@ export default function MarkupForm(params: { markup: Markup | null }) {
   const [amount, setAmount] = useState(data?.amount || "");
   const [markup_factor, setMarkupFactor] = useState(data?.markup_factor || "");
 
-  const buttonAction = data ? "Save Changes" : "Create Markup";
+  const buttonAction = data ? "Save" : "Add markup";
 
   async function handleDelete(id: number) {
     const conf = confirm("Are you sure you want to delete markup?");
@@ -83,9 +84,9 @@ export default function MarkupForm(params: { markup: Markup | null }) {
             <Label aria-hidden='true' className='invisible'>
               Action
             </Label>
-            <Button className='w-full' type='submit' disabled={isPending}>
-              {isPending ? "Saving..." : buttonAction}
-            </Button>
+            <SubmitButton className='w-full' icon={data ? <Save /> : <Plus />}>
+              {buttonAction}
+            </SubmitButton>
           </Field>
           {data && (
             <Field>
@@ -93,11 +94,10 @@ export default function MarkupForm(params: { markup: Markup | null }) {
               <Button
                 type='button'
                 variant='destructive'
-                size='icon'
-                aria-label='Delete markup rule'
-                title='Delete markup rule'
+                className='w-full'
                 onClick={() => handleDelete(data.id)}>
-                <Trash />
+                Delete
+                <Trash2 data-icon='inline-end' aria-hidden='true' />
               </Button>
             </Field>
           )}

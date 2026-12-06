@@ -7,6 +7,7 @@ import SubForm from "./sub-form";
 import { formatDate, formatCurrency } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Eye, Printer } from "lucide-react";
 
 export default function EstimateDetail(params: {
   estimate: Estimate;
@@ -103,12 +104,20 @@ export default function EstimateDetail(params: {
         <div className='flex flex-wrap gap-2 border-t pt-4'>
           <SubForm sub={null} estimate_id={estimate.id} />
           <EstimateForm estimate={estimate} car_id={estimate.car_id} />
-          <Link href={`/print/${estimate.id}`} target='_blank'>
-            <Button>Print Estimate</Button>
-          </Link>
-          <Link href={`/estimates/${estimate.id}`}>
-            <Button>View Estimate</Button>
-          </Link>
+          <Button
+            variant='outline'
+            nativeButton={false}
+            render={<Link href={`/print/${estimate.id}`} target='_blank' />}>
+            Print estimate
+            <Printer data-icon='inline-end' aria-hidden='true' />
+          </Button>
+          <Button
+            variant='outline'
+            nativeButton={false}
+            render={<Link href={`/estimates/${estimate.id}`} />}>
+            View estimate
+            <Eye data-icon='inline-end' aria-hidden='true' />
+          </Button>
         </div>
       </CardContent>
     </Card>

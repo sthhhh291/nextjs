@@ -18,6 +18,7 @@ import EmailLine from "./email-line";
 import AddressLine from "./address-line";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Eye } from "lucide-react";
 
 export default function CustomerDetail(params: {
   customer: Customer;
@@ -67,9 +68,13 @@ export default function CustomerDetail(params: {
               <EmailForm email={null} customer_id={customer.id} />
               <AddressForm address={null} customer_id={customer.id} />
               <CarForm car={null} customer_id={customer.id} />
-              <Link href={`/customers/${customer.id}`}>
-                <Button>View Customer</Button>
-              </Link>
+              <Button
+                variant='outline'
+                nativeButton={false}
+                render={<Link href={`/customers/${customer.id}`} />}>
+                View customer
+                <Eye data-icon='inline-end' aria-hidden='true' />
+              </Button>
             </div>
           </div>
         </section>

@@ -3,7 +3,8 @@ import { saveAdmin } from "@/actions/admin";
 import { useActionState } from "react";
 import type { Admin } from "@/types";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
+import { Plus, Save } from "lucide-react";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 export default function AdminForm(params: { admin: Admin | null }) {
   const data = params.admin;
-  const [state, formAction, isPending] = useActionState(saveAdmin, {
+  const [state, formAction] = useActionState(saveAdmin, {
     error: null,
     success: false,
     admin: null,
@@ -25,7 +26,7 @@ export default function AdminForm(params: { admin: Admin | null }) {
     data?.shop_fees_limit || "",
   );
 
-  const buttonAction = data ? "Save Changes" : "Create Admin";
+  const buttonAction = data ? "Save" : "Create settings";
 
   return (
     <Card>
@@ -81,9 +82,9 @@ export default function AdminForm(params: { admin: Admin | null }) {
             <Label aria-hidden='true' className='invisible'>
               Action
             </Label>
-            <Button className='w-full' type='submit' disabled={isPending}>
-              {isPending ? "Saving..." : buttonAction}
-            </Button>
+            <SubmitButton className='w-full' icon={data ? <Save /> : <Plus />}>
+              {buttonAction}
+            </SubmitButton>
           </Field>
         </FieldSet>
       </form>

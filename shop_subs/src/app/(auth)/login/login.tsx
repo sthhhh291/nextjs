@@ -1,33 +1,57 @@
 import Form from "next/form";
+import { LogIn } from "lucide-react";
 import { login } from "@/actions/auth";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/submit-button";
+
 export default function Login({ redirectTo }: { redirectTo?: string }) {
   return (
-    <div className='flex flex-col items-center min-h-screen py-2 justify-center'>
-      <Card className='w-full max-w-md p-6 border border-gray-300 rounded-lg shadow-md'>
-        <h2 className='text-xl font-bold bg-center'>Login</h2>
-        <Form
-          action={login}
-          className='flex flex-col items-center content-center space-y-2'>
-          <input type='hidden' name='redirectTo' value={redirectTo ?? "/"} />
-          <Input
-            type='text'
-            name='username'
-            placeholder='Username'
-            className='border border-gray-300 rounded px-3 py-2 mb-2'
-          />
-          <Input
-            type='password'
-            name='password'
-            placeholder='Password'
-            className='border border-gray-300 rounded px-3 py-2 mb-2'
-          />
-          <Button type='submit' className=''>
-            Login
-          </Button>
-        </Form>
+    <div className='flex min-h-screen items-center justify-center px-4 py-8'>
+      <Card className='w-full max-w-sm'>
+        <CardHeader>
+          <CardTitle className='text-xl'>Sign in</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Form action={login}>
+            <input type='hidden' name='redirectTo' value={redirectTo ?? "/"} />
+            <FieldGroup>
+              <Field>
+                <Label htmlFor='username'>Username</Label>
+                <Input
+                  id='username'
+                  type='text'
+                  name='username'
+                  autoComplete='username'
+                  required
+                />
+              </Field>
+              <Field>
+                <Label htmlFor='password'>Password</Label>
+                <Input
+                  id='password'
+                  type='password'
+                  name='password'
+                  autoComplete='current-password'
+                  required
+                />
+              </Field>
+              <SubmitButton
+                className='w-full'
+                icon={<LogIn />}
+                pendingLabel='Signing in...'>
+                Sign in
+              </SubmitButton>
+            </FieldGroup>
+          </Form>
+        </CardContent>
       </Card>
     </div>
   );

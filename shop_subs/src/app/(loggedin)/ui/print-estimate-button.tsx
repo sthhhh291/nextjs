@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from "@/components/ui/button";
+import { Printer } from "lucide-react";
 
 export default function PrintEstimateButton(params: { estimateId: number }) {
   const estimateId = params.estimateId;
@@ -18,6 +19,7 @@ export default function PrintEstimateButton(params: { estimateId: number }) {
       }
     >
       Print
+      <Printer data-icon='inline-end' aria-hidden='true' />
     </Button>
   )
 }

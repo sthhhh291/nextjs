@@ -9,6 +9,7 @@ import type { Customer, Phone, Email, Address, Car } from "@/types";
 import CustomerDetail from "@/app/(loggedin)/ui/customer-detail";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -54,14 +55,15 @@ export default async function CustomerPage({
           </CardHeader>
           <CardContent className='grid gap-2'>
             {cars.map((car) => (
-              <Link key={car.id} href={`/cars/${car.id}`}>
               <Button
-                // key={car.id}
+                key={car.id}
                 variant='outline'
-                className='h-auto w-full justify-start py-2 text-left'>
+                className='h-auto w-full justify-between py-2 text-left'
+                nativeButton={false}
+                render={<Link href={`/cars/${car.id}`} />}>
                 {car.year} {car.make} {car.car_model}
-                </Button>
-                </Link>
+                <ChevronRight data-icon='inline-end' aria-hidden='true' />
+              </Button>
             ))}
           </CardContent>
         </Card>

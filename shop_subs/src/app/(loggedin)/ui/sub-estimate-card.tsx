@@ -7,7 +7,7 @@ import { deletePart } from "@/actions/parts";
 import { deleteLabor } from "@/actions/labor";
 import { deleteOil } from "@/actions/oil";
 import { Button } from "@/components/ui/button";
-import { Trash } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import OilForm from "./oil-form";
 import { formatCurrency } from "@/lib/utils";
 
@@ -64,13 +64,12 @@ export default function SubEstimateCard(params: { sub: Sub_estimate }) {
                   <LaborForm labor={labor} sub_id={sub.id} />
                   <Button
                     type='button'
-                    variant='ghost'
-                    size='icon-sm'
+                    variant='destructive'
+                    size='sm'
                     aria-label='Delete labor item'
-                    title='Delete labor item'
-                    className='text-destructive hover:bg-destructive/10 hover:text-destructive'
                     onClick={() => handleDeleteLabor(labor.id)}>
-                    <Trash aria-hidden='true' />
+                    Delete
+                    <Trash2 data-icon='inline-end' aria-hidden='true' />
                   </Button>
                 </div>
               </div>
@@ -103,13 +102,12 @@ export default function SubEstimateCard(params: { sub: Sub_estimate }) {
                   <PartForm part={part} sub_id={sub.id} />
                   <Button
                     type='button'
-                    variant='ghost'
-                    size='icon-sm'
+                    variant='destructive'
+                    size='sm'
                     aria-label='Delete part'
-                    title='Delete part'
-                    className='text-destructive hover:bg-destructive/10 hover:text-destructive'
                     onClick={() => handleDeletePart(part.id)}>
-                    <Trash aria-hidden='true' />
+                    Delete
+                    <Trash2 data-icon='inline-end' aria-hidden='true' />
                   </Button>
                 </div>
               </div>
@@ -142,13 +140,12 @@ export default function SubEstimateCard(params: { sub: Sub_estimate }) {
                   <OilForm oil={oil} sub_id={sub.id} />
                   <Button
                     type='button'
-                    variant='ghost'
-                    size='icon-sm'
+                    variant='destructive'
+                    size='sm'
                     aria-label='Delete oil item'
-                    title='Delete oil item'
-                    className='text-destructive hover:bg-destructive/10 hover:text-destructive'
                     onClick={() => handleDeleteOil(oil.id)}>
-                    <Trash aria-hidden='true' />
+                    Delete
+                    <Trash2 data-icon='inline-end' aria-hidden='true' />
                   </Button>
                 </div>
               </div>

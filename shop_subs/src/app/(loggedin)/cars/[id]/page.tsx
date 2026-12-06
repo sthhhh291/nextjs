@@ -9,6 +9,7 @@ import type { Customer, Car, Estimate, Phone, Email, Address } from "@/types";
 import CustomerDetail from "../../ui/customer-detail";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ChevronRight } from "lucide-react";
 import CarDetail from "@/app/(loggedin)/ui/car-detail";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
@@ -65,9 +66,11 @@ export default async function CustomerPage({
                 <Button
                   key={estimate.id}
                   variant='outline'
-                  className='h-auto justify-start py-2 text-left'
+                  className='h-auto justify-between py-2 text-left'
+                  nativeButton={false}
                   render={<Link href={`/estimates/${estimate.id}`} />}>
                   {formatDate(new Date(estimate.date))}
+                  <ChevronRight data-icon='inline-end' aria-hidden='true' />
                 </Button>
               ))}
           </CardContent>

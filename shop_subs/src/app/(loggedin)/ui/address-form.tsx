@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-import { SquarePen } from "lucide-react";
+import { SubmitButton } from "@/components/submit-button";
+import { Plus, Save, SquarePen } from "lucide-react";
 
 export default function AddressForm(params: {
   address: Address | null;
@@ -38,19 +39,19 @@ export default function AddressForm(params: {
       startTransition(() => setOpen(false));
     }
   }, [isPending, state.success]);
-  const buttonAction = data ? "Update Address" : "Create Address";
+  const buttonAction = data ? "Save" : "Add address";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
             variant={data ? "ghost" : "default"}
-            size={data ? "icon-sm" : "default"}
-            aria-label={data ? "Edit address" : undefined}
-            title={data ? "Edit address" : "Create address"}>
+            size={data ? "sm" : "default"}
+            aria-label={data ? "Edit address" : undefined}>
+            {data ? "Edit" : "Add address"}
             {data ?
-              <SquarePen aria-hidden='true' />
-            : "Create Address"}
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -103,9 +104,9 @@ export default function AddressForm(params: {
                   onChange={(e) => setZipCode(e.target.value)}
                 />
               </Field>
-              <Button type='submit' disabled={isPending}>
-                {isPending ? "Saving..." : buttonAction}
-              </Button>
+              <SubmitButton icon={data ? <Save /> : <Plus />}>
+                {buttonAction}
+              </SubmitButton>
             </FieldSet>
           </FieldGroup>
         </form>

@@ -7,9 +7,5 @@ export default async function Page({
   searchParams: Promise<{ from?: string | string[] }>;
 }) {
   const { from } = await searchParams;
-  return (
-    <div className='flex flex-col items-center min-h-screen py-2'>
-      <Login redirectTo={typeof from === "string" ? from : undefined} />
-    </div>
-  );
+  return <Login redirectTo={typeof from === "string" ? from : undefined} />;
 }

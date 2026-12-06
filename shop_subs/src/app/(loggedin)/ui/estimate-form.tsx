@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,7 +32,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { ChevronDownIcon } from "lucide-react";
 import { format } from "date-fns";
-import { SquarePen } from "lucide-react";
+import { Plus, Save, SquarePen } from "lucide-react";
 import { getEmployees } from "@/actions/employees";
 
 export default function EstimateForm(params: {
@@ -56,7 +57,7 @@ export default function EstimateForm(params: {
   const [mileage, setMileage] = useState(data?.mileage || "");
   const [estimate_type, setEstimate_type] = useState(data?.estimate_type || "");
   const [open, setOpen] = useState(false);
-  const buttonAction = data?.id ? "Edit" : "Create";
+  const buttonAction = data?.id ? "Save" : "Create estimate";
 
   const estimate_types = [
     { value: "repair_order", label: "Repair Order" },
@@ -97,12 +98,12 @@ export default function EstimateForm(params: {
         render={
           <Button
             variant={data ? "ghost" : "default"}
-            size={data ? "icon-sm" : "default"}
-            aria-label={data ? "Edit estimate" : undefined}
-            title={data ? "Edit estimate" : "Create estimate"}>
+            size={data ? "sm" : "default"}
+            aria-label={data ? "Edit estimate" : undefined}>
+            {data ? "Edit" : "New estimate"}
             {data ?
-              <SquarePen aria-hidden='true' />
-            : "Create Estimate"}
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -222,9 +223,9 @@ export default function EstimateForm(params: {
               {state.error}
             </p>
           )}
-          <Button className='sm:col-span-2' type='submit' disabled={isPending}>
-            {isPending ? "Saving..." : buttonAction}
-          </Button>
+          <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
+            {buttonAction}
+          </SubmitButton>
         </form>
       </DialogContent>
     </Dialog>

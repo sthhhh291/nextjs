@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, LoaderCircle } from "lucide-react";
+import { ChevronRight, LoaderCircle, Search } from "lucide-react";
 
 export default function CarSearch() {
   const [carList, setCarList] = useState<CarCustomer[]>([]);
@@ -60,31 +60,30 @@ export default function CarSearch() {
             aria-label='Search vehicles'
             placeholder='Search Cars'
           />
-          {isPending ?
-            <Button type='submit' className='sm:w-auto' disabled>
-              <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
-              Searching...
-            </Button>
-          : <Button type='submit' className='sm:w-auto'>
-              <Search aria-hidden='true' />
-              Search
-            </Button>
-          }
+          <Button type='submit' className='sm:w-auto' disabled={isPending}>
+            {isPending ? "Searching..." : "Search"}
+            {isPending ?
+              <LoaderCircle
+                data-icon='inline-end'
+                className='animate-spin'
+                aria-hidden='true'
+              />
+            : <Search data-icon='inline-end' aria-hidden='true' />}
+          </Button>
         </form>
         <div className='grid gap-2 sm:grid-cols-2'>
           {carList.map((car: CarCustomer) => (
             <Button
               key={car.id}
               variant='outline'
-              className='h-auto justify-start py-2 text-left'>
-              <Link
-                href={`/cars/${car.id}`}
-                className='flex w-full items-center gap-2'>
-                {car.car}
-                <span className='ml-auto text-xs text-muted-foreground'>
-                  {car.customer}
-                </span>
-              </Link>
+              className='h-auto justify-start py-2 text-left'
+              nativeButton={false}
+              render={<Link href={`/cars/${car.id}`} />}>
+              {car.car}
+              <span className='ml-auto text-xs text-muted-foreground'>
+                {car.customer}
+              </span>
+              <ChevronRight data-icon='inline-end' aria-hidden='true' />
             </Button>
           ))}
           {carList.length === 0 && (

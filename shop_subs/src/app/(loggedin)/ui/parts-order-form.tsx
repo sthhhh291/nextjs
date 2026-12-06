@@ -4,15 +4,16 @@ import { useActionState } from "react";
 import type { PartsOrder } from "@/types";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
-import { Trash } from "lucide-react";
+import { Plus, Save, Trash2 } from "lucide-react";
 export default function PartsOrderForm(params: { order: PartsOrder | null }) {
   const data = params.order;
-  const [state, formAction, isPending] = useActionState(savePartsOrder, {
+  const [state, formAction] = useActionState(savePartsOrder, {
     error: null,
     success: false,
     parts_order: null,
@@ -22,7 +23,7 @@ export default function PartsOrderForm(params: { order: PartsOrder | null }) {
   const [description, setDescription] = useState(data?.description || "");
   const [price, setPrice] = useState(data?.price || "");
 
-  const buttonAction = data ? "Save Changes" : "Create PartsOrder";
+  const buttonAction = data ? "Save" : "Add order";
 
   async function handleDelete(id: number) {
     const conf = confirm("Are you sure you want to delete order?");
@@ -85,9 +86,9 @@ export default function PartsOrderForm(params: { order: PartsOrder | null }) {
             <Label aria-hidden='true' className='invisible'>
               Action
             </Label>
-            <Button className='w-full' type='submit' disabled={isPending}>
-              {isPending ? "Saving..." : buttonAction}
-            </Button>
+            <SubmitButton className='w-full' icon={data ? <Save /> : <Plus />}>
+              {buttonAction}
+            </SubmitButton>
           </Field>
           {data && (
             <Field>
@@ -95,11 +96,10 @@ export default function PartsOrderForm(params: { order: PartsOrder | null }) {
               <Button
                 type='button'
                 variant='destructive'
-                size='icon'
-                aria-label='Delete parts order'
-                title='Delete parts order'
+                className='w-full'
                 onClick={() => handleDelete(data.id)}>
-                <Trash />
+                Delete
+                <Trash2 data-icon='inline-end' aria-hidden='true' />
               </Button>
             </Field>
           )}

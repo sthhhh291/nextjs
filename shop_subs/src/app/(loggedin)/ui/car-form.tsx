@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import {
   FieldGroup,
   FieldSet,
@@ -20,7 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { SquarePen } from "lucide-react";
+import { Plus, Save, SquarePen } from "lucide-react";
 export default function CarForm(params: {
   car: Car | null;
   customer_id: number;
@@ -33,7 +34,7 @@ export default function CarForm(params: {
     car: null,
   });
   const [open, setOpen] = useState(false);
-  const buttonAction = data ? "Update Car" : "Create Car";
+  const buttonAction = data ? "Save" : "Add vehicle";
 
   useEffect(() => {
     if (!isPending && state.success) {
@@ -47,12 +48,12 @@ export default function CarForm(params: {
         render={
           <Button
             variant={data ? "ghost" : "default"}
-            size={data ? "icon-sm" : "default"}
-            aria-label={data ? "Edit vehicle" : undefined}
-            title={data ? "Edit vehicle" : "Create vehicle"}>
+            size={data ? "sm" : "default"}
+            aria-label={data ? "Edit vehicle" : undefined}>
+            {data ? "Edit" : "Add vehicle"}
             {data ?
-              <SquarePen aria-hidden='true' />
-            : "Create Car"}
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -156,9 +157,9 @@ export default function CarForm(params: {
             </Field>
             {/* </FieldSet> */}
           </FieldGroup>
-          <Button className='sm:col-span-2' type='submit' disabled={isPending}>
-            {isPending ? "Saving..." : buttonAction}
-          </Button>
+          <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
+            {buttonAction}
+          </SubmitButton>
         </form>
       </DialogContent>
     </Dialog>

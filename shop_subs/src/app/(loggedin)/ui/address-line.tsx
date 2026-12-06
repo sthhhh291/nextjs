@@ -3,7 +3,7 @@ import AddressForm from "./address-form";
 import { Address } from "@/types";
 import { deleteAddress } from "@/actions/address";
 import { Button } from "@/components/ui/button";
-import { Trash } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 export default function AddressLine(params: { address: Address }) {
   const address = params.address;
@@ -30,13 +30,12 @@ export default function AddressLine(params: { address: Address }) {
         <AddressForm address={address} customer_id={customer_id} />
         <Button
           type='button'
-          variant='ghost'
-          size='icon-sm'
+          variant='destructive'
+          size='sm'
           aria-label='Delete address'
-          title='Delete address'
-          className='text-destructive hover:bg-destructive/10 hover:text-destructive'
           onClick={() => deleteAddressHandler(address.id)}>
-          <Trash aria-hidden='true' />
+          Delete
+          <Trash2 data-icon='inline-end' aria-hidden='true' />
         </Button>
       </div>
     </div>

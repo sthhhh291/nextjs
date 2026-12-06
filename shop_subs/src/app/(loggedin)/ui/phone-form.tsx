@@ -26,7 +26,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { SquarePen } from "lucide-react";
+import { SubmitButton } from "@/components/submit-button";
+import { Plus, Save, SquarePen } from "lucide-react";
 
 export default function PhoneForm(params: {
   phone: Phone | null;
@@ -48,19 +49,19 @@ export default function PhoneForm(params: {
       startTransition(() => setOpen(false));
     }
   }, [isPending, state.success]);
-  const buttonAction = data ? "Update Phone" : "Create Phone";
+  const buttonAction = data ? "Save" : "Add phone";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
             variant={data ? "ghost" : "default"}
-            size={data ? "icon-sm" : "default"}
-            aria-label={data ? "Edit phone number" : undefined}
-            title={data ? "Edit phone number" : "Create phone number"}>
+            size={data ? "sm" : "default"}
+            aria-label={data ? "Edit phone number" : undefined}>
+            {data ? "Edit" : "Add phone"}
             {data ?
-              <SquarePen aria-hidden='true' />
-            : "Create Phone"}
+              <SquarePen data-icon='inline-end' aria-hidden='true' />
+            : <Plus data-icon='inline-end' aria-hidden='true' />}
           </Button>
         }
       />
@@ -101,9 +102,9 @@ export default function PhoneForm(params: {
                   onChange={(e) => setNumber(e.target.value)}
                 />
               </Field>
-              <Button type='submit' disabled={isPending}>
-                {isPending ? "Saving..." : buttonAction}
-              </Button>
+              <SubmitButton icon={data ? <Save /> : <Plus />}>
+                {buttonAction}
+              </SubmitButton>
             </FieldSet>
           </FieldGroup>
         </form>
