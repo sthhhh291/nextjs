@@ -2,7 +2,7 @@ import { logout } from "@/actions/auth";
 import DarkModeComponent from "@/app/(loggedin)/ui/dark-mode";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
-import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
 
@@ -36,21 +36,15 @@ export default async function Navbar() {
         <ul className='flex flex-wrap items-center gap-1'>
           {protected_links.map((link) => (
             <li key={link.href}>
-              <Link
-                href={link.href}
-                className='block rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground'>
+              <NavLink href={link.href} exact={link.href === "/"}>
                 {link.label}
-              </Link>
+              </NavLink>
             </li>
           ))}
           {isAdmin &&
             admin_links.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className='block rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground'>
-                  {link.label}
-                </Link>
+                <NavLink href={link.href}>{link.label}</NavLink>
               </li>
             ))}
           <li>

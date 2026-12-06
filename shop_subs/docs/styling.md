@@ -11,6 +11,7 @@
 - Use semantic tokens only: `bg-card`, `text-muted-foreground`, `border`, `bg-primary`, `text-destructive`.
 - Never hard-code colors (`bg-gray-100`, `#fff`, `text-blue-600`). They break dark mode.
 - To add a color, define a CSS variable in `:root` and `.dark` in globals.css, then map it in `@theme inline`.
+- Hover backgrounds use `bg-hover` (a clear step from the page in both themes), not `bg-muted`/`bg-accent`.
 
 ## Layout
 
@@ -26,6 +27,7 @@
   Print → `Printer`, View → `Eye`, Copy → `Copy`, Search → `Search`, Sign in/out → `LogIn`/`LogOut`,
   links in a list → `ChevronRight`.
 - Form submit buttons use `SubmitButton` from `@/components/submit-button` (spinner while saving).
+- Nav links use `NavLink` from `@/components/nav-link`: it highlights the current page with `bg-primary`.
 - Copy-to-clipboard uses `CopyButton` from `@/components/copy-button` (`iconOnly` inside inputs).
 - A button that navigates renders a link: `<Button nativeButton={false} render={<Link href='…' />}>`.
   Never wrap a `<Button>` in a `<Link>`.

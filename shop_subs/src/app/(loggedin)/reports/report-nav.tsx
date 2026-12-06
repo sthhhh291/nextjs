@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 
 export default async function Navbar() {
 
@@ -16,11 +16,9 @@ export default async function Navbar() {
         <ul className='flex flex-wrap items-center gap-1'>
           {links.map((link) => (
             <li key={link.href}>
-              <Link
-                href={link.href}
-                className='block rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground'>
+              <NavLink href={link.href} exact={link.href === "/reports/"}>
                 {link.label}
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>
