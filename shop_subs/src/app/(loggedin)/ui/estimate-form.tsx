@@ -111,7 +111,9 @@ export default function EstimateForm(params: {
         <DialogHeader>
           <DialogTitle>{data ? "Edit estimate" : "New estimate"}</DialogTitle>
         </DialogHeader>
-        <form
+        {/* Remount when the saved record changes so the fields pick up the new
+            defaults (Base UI warns if an uncontrolled default changes in place). */}
+        <form key={JSON.stringify(data)}
           action={formAction}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}

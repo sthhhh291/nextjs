@@ -53,7 +53,9 @@ export default function CustomerForm(params: { customer: Customer | null }) {
         }
       />
       <DialogContent>
-        <form action={formAction}>
+        {/* Remount when the saved record changes so the fields pick up the new
+            defaults (Base UI warns if an uncontrolled default changes in place). */}
+        <form key={JSON.stringify(data)} action={formAction}>
           {data && <input type='hidden' name='id' value={data.id} />}
           <DialogHeader>
             <DialogTitle>{data ? "Edit customer" : "New customer"}</DialogTitle>
