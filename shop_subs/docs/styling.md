@@ -26,6 +26,7 @@
   Print → `Printer`, View → `Eye`, Copy → `Copy`, Search → `Search`, Sign in/out → `LogIn`/`LogOut`,
   links in a list → `ChevronRight`.
 - Form submit buttons use `SubmitButton` from `@/components/submit-button` (spinner while saving).
+- Copy-to-clipboard uses `CopyButton` from `@/components/copy-button` (`iconOnly` inside inputs).
 - A button that navigates renders a link: `<Button nativeButton={false} render={<Link href='…' />}>`.
   Never wrap a `<Button>` in a `<Link>`.
 - Tables: `@/components/ui/table`.

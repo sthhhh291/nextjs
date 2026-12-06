@@ -3,7 +3,8 @@ import CarForm from "./car-form";
 import { Car } from "@/types";
 import { deleteCar } from "@/actions/car";
 import { Button } from "@/components/ui/button";
-import { Copy, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { CopyButton } from "@/components/copy-button";
 
 export default function CarLine(params: { car: Car }) {
   const car = params.car;
@@ -20,17 +21,6 @@ export default function CarLine(params: { car: Car }) {
       }
     }
   };
-
-  async function handleCopyVin() {
-    if (!car.vin) return;
-
-    try {
-      await navigator.clipboard.writeText(car.vin);
-      alert("Copied to clipboard: " + car.vin);
-    } catch (error) {
-      console.error("Unable to copy VIN:", error);
-    }
-  }
 
   return (
     <div className='space-y-4'>
@@ -61,16 +51,7 @@ export default function CarLine(params: { car: Car }) {
           <dd className='mt-1 flex min-w-0 items-center gap-1.5 text-sm text-foreground'>
             <span className='min-w-0 break-all'>{car.vin || "—"}</span>
             {car.vin && (
-              <Button
-                type='button'
-                variant='ghost'
-                size='sm'
-                aria-label='Copy VIN'
-                className='shrink-0'
-                onClick={handleCopyVin}>
-                Copy
-                <Copy data-icon='inline-end' aria-hidden='true' />
-              </Button>
+              <CopyButton value={car.vin} label='Copy VIN' className='shrink-0' />
             )}
           </dd>
         </div>

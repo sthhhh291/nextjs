@@ -7,6 +7,12 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { CopyButton } from "@/components/copy-button";
 import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
@@ -24,6 +30,7 @@ export default function PartsOrderForm(params: { order: PartsOrder | null }) {
   const [price, setPrice] = useState(data?.price || "");
 
   const buttonAction = data ? "Save" : "Add order";
+  const partNoId = `part_no-${data?.id ?? "new"}`;
 
   async function handleDelete(id: number) {
     const conf = confirm("Are you sure you want to delete order?");
@@ -63,14 +70,26 @@ export default function PartsOrderForm(params: { order: PartsOrder | null }) {
             />
           </Field>
           <Field>
-            <Label htmlFor='part_no'>Part Number</Label>
-            <Input
-              type='text'
-              name='part_no'
-              placeholder='Part Number...'
-              value={part_no}
-              onChange={(e) => setPartNo(e.target.value)}
-            />
+            <Label htmlFor={partNoId}>Part Number</Label>
+            <InputGroup>
+              <InputGroupInput
+                id={partNoId}
+                type='text'
+                name='part_no'
+                placeholder='Part Number...'
+                value={part_no}
+                onChange={(e) => setPartNo(e.target.value)}
+              />
+              {part_no && (
+                <InputGroupAddon align='inline-end'>
+                  <CopyButton
+                    value={part_no}
+                    label='Copy part number'
+                    iconOnly
+                  />
+                </InputGroupAddon>
+              )}
+            </InputGroup>
           </Field>
           <Field>
             <Label htmlFor='price'>Price</Label>
