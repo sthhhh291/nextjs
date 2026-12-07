@@ -6,12 +6,14 @@ import { useEffect } from "react";
 
 // The server runs in UTC, so "today" is worked out in the browser, in the
 // user's own time zone.
-export default function TodayRedirect() {
+export default function TodayRedirect({ basePath }: { basePath: string }) {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace(`/schedule?date=${format(new Date(), "yyyy-MM-dd")}`);
-  }, [router]);
+    router.replace(`${basePath}?date=${format(new Date(), "yyyy-MM-dd")}`, {
+      scroll: false,
+    });
+  }, [router, basePath]);
 
   return <p className='text-sm text-muted-foreground'>Loading today...</p>;
 }

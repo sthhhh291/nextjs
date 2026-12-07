@@ -12,15 +12,21 @@ function toParam(day: Date) {
 }
 
 // Calendar plus previous / today / next buttons. Changing the day updates the
-// ?date= search param, which the schedule page reads on the server.
-export default function DayPicker({ date }: { date: string }) {
+// ?date= search param on `basePath`, which that page reads on the server.
+export default function DayPicker({
+  date,
+  basePath,
+}: {
+  date: string;
+  basePath: string;
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const selected = parseISO(date);
   const today = new Date();
 
   function goTo(day: Date) {
-    startTransition(() => router.push(`/schedule?date=${toParam(day)}`));
+    startTransition(() => router.push(`${basePath}?date=${toParam(day)}`, { scroll: false }));
   }
 
   return (
