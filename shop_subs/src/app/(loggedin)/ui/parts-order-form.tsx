@@ -1,9 +1,9 @@
 "use client";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { savePartsOrder, deletePartsOrder } from "@/actions/parts-order";
 import { useActionState } from "react";
 import type { PartsOrder } from "@/types";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import { CopyButton } from "@/components/copy-button";
 import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 export default function PartsOrderForm(params: { order: PartsOrder | null }) {
   const data = params.order;
   const [state, formAction] = useActionState(savePartsOrder, {
@@ -31,13 +31,6 @@ export default function PartsOrderForm(params: { order: PartsOrder | null }) {
 
   const buttonAction = data ? "Save" : "Add order";
   const partNoId = `part_no-${data?.id ?? "new"}`;
-
-  async function handleDelete(id: number) {
-    const conf = confirm("Are you sure you want to delete order?");
-    if (conf) {
-      await deletePartsOrder(id);
-    }
-  }
 
   return (
     <Card>
@@ -112,14 +105,11 @@ export default function PartsOrderForm(params: { order: PartsOrder | null }) {
           {data && (
             <Field>
               <Label className='invisible'>Delete</Label>
-              <Button
-                type='button'
-                variant='destructive'
+              <ConfirmDeleteButton
                 className='w-full'
-                onClick={() => handleDelete(data.id)}>
-                Delete
-                <Trash2 data-icon='inline-end' aria-hidden='true' />
-              </Button>
+                title='Delete this order?'
+                onConfirm={() => deletePartsOrder(data.id)}
+              />
             </Field>
           )}
         </FieldSet>

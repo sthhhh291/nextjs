@@ -1,27 +1,13 @@
 "use client";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import CarForm from "./car-form";
 import { Car } from "@/types";
 import { deleteCar } from "@/actions/car";
-import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 
 export default function CarLine(params: { car: Car }) {
   const car = params.car;
   const customer_id = car.customer_id as number;
-  const deleteCarHandler = async (id: number) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this car number?",
-    );
-    if (confirmed) {
-      try {
-        await deleteCar(id, customer_id);
-      } catch (error) {
-        console.error("Error deleting car:", error);
-      }
-    }
-  };
-
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
@@ -30,15 +16,12 @@ export default function CarLine(params: { car: Car }) {
         </p>
         <div className='flex items-center gap-1'>
           <CarForm car={car} customer_id={customer_id} />
-          <Button
-            type='button'
-            variant='destructive'
-            size='sm'
-            aria-label='Delete vehicle'
-            onClick={() => deleteCarHandler(car.id)}>
-            Delete
-            <Trash2 data-icon='inline-end' aria-hidden='true' />
-          </Button>
+          <ConfirmDeleteButton
+          size='sm'
+          aria-label='Delete vehicle'
+          title='Delete this vehicle?'
+          onConfirm={() => deleteCar(car.id, customer_id)}
+        />
         </div>
       </div>
       <dl className='grid gap-x-6 gap-y-3 border-t pt-4 text-sm sm:grid-cols-2'>

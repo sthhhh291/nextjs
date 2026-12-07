@@ -16,9 +16,11 @@ import type { Customer } from "@/types";
 export default function CustomerComboBox({
   name = "customer_id",
   defaultCustomer = null,
+  onValueChange,
 }: {
   name?: string;
   defaultCustomer?: Customer | null;
+  onValueChange?: (customer: Customer | null) => void;
 }) {
   const [customers, setCustomers] = useState<Customer[]>(
     defaultCustomer ? [defaultCustomer] : [],
@@ -90,6 +92,7 @@ export default function CustomerComboBox({
       }
       itemToStringValue={(customer) => String(customer.id)}
       isItemEqualToValue={(item, value) => item.id === value.id}
+      onValueChange={onValueChange}
       onInputValueChange={handleCustomerSearch}>
       <ComboboxInput placeholder='Search customers...' />
       <ComboboxContent>

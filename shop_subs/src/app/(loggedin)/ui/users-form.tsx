@@ -1,16 +1,16 @@
 "use client";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { saveUser, deleteUser } from "@/actions/users";
 import { useActionState } from "react";
 import type { User } from "@/types";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 export default function UserForm(params: { user: User | null }) {
   const data = params.user;
@@ -25,13 +25,6 @@ export default function UserForm(params: { user: User | null }) {
   const [is_active, setIsActive] = useState(Boolean(data?.is_active ?? true));
 
   const buttonAction = data ? "Save" : "Add user";
-
-  async function handleDelete(id: number) {
-    const conf = confirm("Are you sure you want to delete users?");
-    if (conf) {
-      await deleteUser(id);
-    }
-  }
 
   return (
     <Card>
@@ -113,14 +106,11 @@ export default function UserForm(params: { user: User | null }) {
           {data && (
             <Field>
               <Label className='invisible'>Delete</Label>
-              <Button
-                type='button'
-                variant='destructive'
+              <ConfirmDeleteButton
                 className='w-full'
-                onClick={() => handleDelete(data.id)}>
-                Delete
-                <Trash2 data-icon='inline-end' aria-hidden='true' />
-              </Button>
+                title='Delete this user?'
+                onConfirm={() => deleteUser(data.id)}
+              />
             </Field>
           )}
         </FieldSet>

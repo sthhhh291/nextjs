@@ -1,16 +1,16 @@
 "use client";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { saveMarkup, deleteMarkup } from "@/actions/markup";
 import { useActionState } from "react";
 import type { Markup } from "@/types";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 export default function MarkupForm(params: { markup: Markup | null }) {
   const data = params.markup;
   const [state, formAction] = useActionState(saveMarkup, {
@@ -22,13 +22,6 @@ export default function MarkupForm(params: { markup: Markup | null }) {
   const [markup_factor, setMarkupFactor] = useState(data?.markup_factor || "");
 
   const buttonAction = data ? "Save" : "Add markup";
-
-  async function handleDelete(id: number) {
-    const conf = confirm("Are you sure you want to delete markup?");
-    if (conf) {
-      await deleteMarkup(id);
-    }
-  }
 
   return (
     <Card>
@@ -91,14 +84,11 @@ export default function MarkupForm(params: { markup: Markup | null }) {
           {data && (
             <Field>
               <Label className='invisible'>Delete</Label>
-              <Button
-                type='button'
-                variant='destructive'
+              <ConfirmDeleteButton
                 className='w-full'
-                onClick={() => handleDelete(data.id)}>
-                Delete
-                <Trash2 data-icon='inline-end' aria-hidden='true' />
-              </Button>
+                title='Delete this markup?'
+                onConfirm={() => deleteMarkup(data.id)}
+              />
             </Field>
           )}
         </FieldSet>

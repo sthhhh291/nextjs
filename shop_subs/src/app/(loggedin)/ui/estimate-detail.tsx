@@ -1,4 +1,5 @@
 "use client";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Estimate, Totals } from "@/types";
@@ -7,9 +8,8 @@ import SubForm from "./sub-form";
 import { formatDate, formatCurrency, parseDay } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Eye, LoaderCircle, Printer, Trash2 } from "lucide-react";
+import { Eye, Printer } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { deleteEstimate } from "@/actions/estimate";
 
 export default function EstimateDetail(params: {
@@ -20,26 +20,6 @@ export default function EstimateDetail(params: {
   const totals = params.totals;
   const estimateDate = parseDay(estimate.date);
   const router = useRouter();
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  async function handleDelete() {
-    const confirmed = window.confirm(
-      `Delete estimate #${estimate.id} and its services, labor, parts and oil? This can't be undone.`,
-    );
-    if (!confirmed) return;
-
-    setIsDeleting(true);
-    setDeleteError(null);
-    const result = await deleteEstimate(estimate.id, estimate.car_id);
-    if (result.success) {
-      // This page no longer exists, so go back to the vehicle.
-      router.push(`/cars/${estimate.car_id}`);
-    } else {
-      setDeleteError(result.error);
-      setIsDeleting(false);
-    }
-  }
 
   return (
     <Card className='min-w-0'>
@@ -142,26 +122,16 @@ export default function EstimateDetail(params: {
             View estimate
             <Eye data-icon='inline-end' aria-hidden='true' />
           </Button>
-          <Button
-            type='button'
-            variant='destructive'
-            disabled={isDeleting}
-            onClick={handleDelete}>
-            {isDeleting ? "Deleting..." : "Delete estimate"}
-            {isDeleting ?
-              <LoaderCircle
-                data-icon='inline-end'
-                className='animate-spin'
-                aria-hidden='true'
-              />
-            : <Trash2 data-icon='inline-end' aria-hidden='true' />}
-          </Button>
+          <ConfirmDeleteButton
+            label='Delete estimate'
+            title={`Delete estimate #${estimate.id}?`}
+            description="This also deletes its services, labor, parts and oil. It can't be undone."
+            confirmLabel='Delete estimate'
+            onConfirm={() => deleteEstimate(estimate.id, estimate.car_id)}
+            // This page no longer exists, so go back to the vehicle.
+            onDeleted={() => router.push(`/cars/${estimate.car_id}`)}
+          />
         </div>
-        {deleteError && (
-          <p role='alert' className='text-sm text-destructive'>
-            {deleteError}
-          </p>
-        )}
       </CardContent>
     </Card>
   );

@@ -46,6 +46,7 @@ export default async function CustomerPage({
           emails={emails}
           phones={phones}
           addresses={addresses}
+          vehicleCount={cars.length}
         />
       </div>
       <div className='min-w-0'>

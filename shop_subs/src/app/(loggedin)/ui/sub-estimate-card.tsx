@@ -1,4 +1,5 @@
 "use client";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import LaborForm from "@/app/(loggedin)/ui/labor-form";
 import PartForm from "@/app/(loggedin)/ui/part-form";
@@ -6,31 +7,11 @@ import { Sub_estimate } from "@/types";
 import { deletePart } from "@/actions/parts";
 import { deleteLabor } from "@/actions/labor";
 import { deleteOil } from "@/actions/oil";
-import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
 import OilForm from "./oil-form";
 import { formatCurrency } from "@/lib/utils";
 
 export default function SubEstimateCard(params: { sub: Sub_estimate }) {
   const sub = params.sub;
-  function handleDeletePart(id: number) {
-    const conf = confirm("Are you sure you want to delete this part?");
-    if (conf) {
-      deletePart(id, sub.id);
-    }
-  }
-  function handleDeleteLabor(id: number) {
-    const conf = confirm("Are you sure you want to delete this labor item?");
-    if (conf) {
-      deleteLabor(id, sub.id);
-    }
-  }
-  function handleDeleteOil(id: number) {
-    const conf = confirm("Are you sure you want to delete this oil item?");
-    if (conf) {
-      deleteOil(id, sub.id);
-    }
-  }
   return (
     <Card className='min-w-0'>
       <CardHeader className='border-b'>
@@ -62,15 +43,12 @@ export default function SubEstimateCard(params: { sub: Sub_estimate }) {
                     {formatCurrency(labor.price)}
                   </span>
                   <LaborForm labor={labor} sub_id={sub.id} />
-                  <Button
-                    type='button'
-                    variant='destructive'
+                  <ConfirmDeleteButton
                     size='sm'
                     aria-label='Delete labor item'
-                    onClick={() => handleDeleteLabor(labor.id)}>
-                    Delete
-                    <Trash2 data-icon='inline-end' aria-hidden='true' />
-                  </Button>
+                    title='Delete this labor item?'
+                    onConfirm={() => deleteLabor(labor.id, sub.id)}
+                  />
                 </div>
               </div>
             ))}
@@ -100,15 +78,12 @@ export default function SubEstimateCard(params: { sub: Sub_estimate }) {
                 </div>
                 <div className='flex items-center gap-1'>
                   <PartForm part={part} sub_id={sub.id} />
-                  <Button
-                    type='button'
-                    variant='destructive'
+                  <ConfirmDeleteButton
                     size='sm'
                     aria-label='Delete part'
-                    onClick={() => handleDeletePart(part.id)}>
-                    Delete
-                    <Trash2 data-icon='inline-end' aria-hidden='true' />
-                  </Button>
+                    title='Delete this part?'
+                    onConfirm={() => deletePart(part.id, sub.id)}
+                  />
                 </div>
               </div>
             ))}
@@ -138,15 +113,12 @@ export default function SubEstimateCard(params: { sub: Sub_estimate }) {
                 </div>
                 <div className='flex items-center gap-1'>
                   <OilForm oil={oil} sub_id={sub.id} />
-                  <Button
-                    type='button'
-                    variant='destructive'
+                  <ConfirmDeleteButton
                     size='sm'
                     aria-label='Delete oil item'
-                    onClick={() => handleDeleteOil(oil.id)}>
-                    Delete
-                    <Trash2 data-icon='inline-end' aria-hidden='true' />
-                  </Button>
+                    title='Delete this oil item?'
+                    onConfirm={() => deleteOil(oil.id, sub.id)}
+                  />
                 </div>
               </div>
             ))}

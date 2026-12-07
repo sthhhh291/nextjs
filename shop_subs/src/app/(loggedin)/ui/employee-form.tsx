@@ -1,16 +1,16 @@
 "use client";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { saveEmployee, deleteEmployee } from "@/actions/employees";
 import { useActionState } from "react";
 import type { Employee } from "@/types";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import CustomerComboBox from "./customer-combobox";
 import { Card } from "@/components/ui/card";
-import { LoaderCircle, Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 export default function EmployeeForm(params: { employee: Employee | null }) {
   const data = params.employee;
   const [state, formAction] = useActionState(saveEmployee, {
@@ -20,33 +20,8 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
   });
   const [title, setTitle] = useState(data?.title || "");
   const [salary, setSalary] = useState(data?.salary || "");
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const buttonAction = data ? "Save" : "Add employee";
-
-  async function handleDelete(id: number) {
-    const conf = confirm("Are you sure you want to delete employee?");
-    if (conf) {
-      setDeleteError(null);
-      setIsDeleting(true);
-      try {
-        const result = await deleteEmployee(id);
-        if (!result.success) {
-          setDeleteError(result.error);
-        }
-      } catch (error) {
-        console.error("Failed to delete employee:", error);
-        setDeleteError(
-          error instanceof Error ?
-            error.message
-          : "Failed to delete employee. Please try again.",
-        );
-      } finally {
-        setIsDeleting(false);
-      }
-    }
-  }
 
   // useEffect(() => {
   //   if (!isPending && state.success) {
@@ -61,11 +36,6 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
         {state.error && (
           <p role='alert' className='mb-4 text-sm text-destructive'>
             {state.error}
-          </p>
-        )}
-        {deleteError && (
-          <p role='alert' className='mb-4 text-sm text-destructive'>
-            {deleteError}
           </p>
         )}
         <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
@@ -118,21 +88,11 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
           {data && (
             <Field>
               <Label className='invisible'>Delete</Label>
-              <Button
-                type='button'
-                variant='destructive'
+              <ConfirmDeleteButton
                 className='w-full'
-                disabled={isDeleting}
-                onClick={() => handleDelete(data.id)}>
-                {isDeleting ? "Deleting..." : "Delete"}
-                {isDeleting ?
-                  <LoaderCircle
-                    data-icon='inline-end'
-                    className='animate-spin'
-                    aria-hidden='true'
-                  />
-                : <Trash2 data-icon='inline-end' aria-hidden='true' />}
-              </Button>
+                title='Delete this employee?'
+                onConfirm={() => deleteEmployee(data.id)}
+              />
             </Field>
           )}
         </FieldSet>

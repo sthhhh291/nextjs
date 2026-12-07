@@ -19,12 +19,15 @@ import AddressLine from "./address-line";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
+import DeleteCustomerButton from "./delete-customer-button";
 
 export default function CustomerDetail(params: {
   customer: Customer;
   phones: Phone[];
   emails: Email[];
   addresses: Address[];
+  /** Number of vehicles the customer has; pass it to show a Delete button. */
+  vehicleCount?: number;
 }) {
   const customer = params.customer;
   const emails = params.emails;
@@ -41,6 +44,12 @@ export default function CustomerDetail(params: {
               <CustomerLine customer={customer} />
             </CardDescription>
           </div>
+          {params.vehicleCount !== undefined && (
+            <DeleteCustomerButton
+              customer={customer}
+              vehicleCount={params.vehicleCount}
+            />
+          )}
         </div>
       </CardHeader>
       <CardContent className='space-y-5 pt-5'>

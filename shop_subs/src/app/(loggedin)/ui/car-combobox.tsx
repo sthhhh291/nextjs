@@ -18,9 +18,14 @@ import type { CarCustomer } from "@/types";
 export default function CarComboBox({
   name = "car_id",
   id,
+  value,
+  onValueChange,
 }: {
   name?: string;
   id?: string;
+  /** Selected vehicle, when the parent controls the selection. */
+  value?: CarCustomer | null;
+  onValueChange?: (car: CarCustomer | null) => void;
 }) {
   const [cars, setCars] = useState<CarCustomer[]>([]);
   const requestId = useRef(0);
@@ -58,10 +63,17 @@ export default function CarComboBox({
     searchTimeout.current = window.setTimeout(() => search(term.trim()), 250);
   }
 
+  // Keep a selected vehicle listed even if the last search didn't return it
+  // (e.g. one that was just created).
+  const items =
+    value && !cars.some((car) => car.id === value.id) ? [value, ...cars] : cars;
+
   return (
     <Combobox<CarCustomer>
-      items={cars}
+      items={items}
       name={name}
+      {...(value !== undefined ? { value } : {})}
+      onValueChange={onValueChange}
       itemToStringLabel={(car) => `${car.car} — ${car.customer}`}
       itemToStringValue={(car) => String(car.id)}
       isItemEqualToValue={(item, value) => item.id === value.id}

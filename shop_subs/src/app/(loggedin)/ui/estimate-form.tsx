@@ -1,7 +1,7 @@
 "use client";
 import { saveEstimate } from "@/actions/estimate";
 import { startTransition, useActionState } from "react";
-import type { Employee, Estimate } from "@/types";
+import type { CarCustomer, Employee, Estimate } from "@/types";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -33,6 +33,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { ChevronDownIcon } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import CarComboBox from "./car-combobox";
+import VehicleQuickAdd from "./vehicle-quick-add";
 import { parseDay } from "@/lib/utils";
 import { Plus, Save, SquarePen } from "lucide-react";
 import { getEmployees } from "@/actions/employees";
@@ -66,6 +67,7 @@ export default function EstimateForm(params: {
   const [mileage, setMileage] = useState(data?.mileage || "");
   const [estimate_type, setEstimate_type] = useState(data?.estimate_type || "");
   const [open, setOpen] = useState(false);
+  const [car, setCar] = useState<CarCustomer | null>(null);
   const buttonAction = data?.id ? "Save" : "Create estimate";
 
   const estimate_types = [
@@ -97,7 +99,10 @@ export default function EstimateForm(params: {
 
   useEffect(() => {
     if (!isPending && state.success) {
-      startTransition(() => setOpen(false));
+      startTransition(() => {
+        setOpen(false);
+        setCar(null);
+      });
     }
   }, [isPending, state.success]);
 
@@ -137,7 +142,14 @@ export default function EstimateForm(params: {
           {car_id === null && (
             <Field className='sm:col-span-2'>
               <Label htmlFor='estimate-car'>Vehicle</Label>
-              <CarComboBox id='estimate-car' />
+              <CarComboBox id='estimate-car' value={car} onValueChange={setCar} />
+              <div className='flex flex-wrap items-center gap-2'>
+                <span className='text-xs text-muted-foreground'>
+                  Not listed?
+                </span>
+                <VehicleQuickAdd mode='car' onCreated={setCar} />
+                <VehicleQuickAdd mode='customer' onCreated={setCar} />
+              </div>
             </Field>
           )}
           <FieldGroup>
