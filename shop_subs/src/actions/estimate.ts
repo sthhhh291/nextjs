@@ -193,6 +193,7 @@ export const saveEstimate = async (
     if (res.success && res.estimate) {
       revalidatePath(`/cars/${res.estimate.car_id}`);
       revalidatePath("/schedule");
+      revalidatePath("/");
     }
     return res;
   } else {
@@ -200,6 +201,7 @@ export const saveEstimate = async (
     if (res.success && res.estimate) {
       revalidatePath(`/cars/${res.estimate.car_id}`);
       revalidatePath("/schedule");
+      revalidatePath("/");
     }
     return res;
   }
@@ -241,6 +243,7 @@ export const deleteEstimate = async (
   }
   revalidatePath(`/cars/${carId}`);
   revalidatePath("/schedule");
+  revalidatePath("/");
   return { success: true, error: null };
 };
 

@@ -43,6 +43,8 @@ export const saveCapacity = async (input: {
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 365 * 5,
   });
+  // The schedule shows on its own page and on the home page.
   revalidatePath("/schedule");
+  revalidatePath("/");
   return { error: null };
 };

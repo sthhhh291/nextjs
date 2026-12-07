@@ -22,8 +22,7 @@ export default async function EstimatePrintPage({
     const subPromise: Promise<Sub_estimate[]> = getSubsByEstimateId(estimateId);
     const totalsPromise: Promise<Totals> = getTotalsById(estimateId);
     const [estimate, subs, totals] = await Promise.all([estimatePromise, subPromise, totalsPromise]);
-    // Wait for every section's items before rendering; a forEach with an
-    // async callback doesn't wait, so the page printed empty sections.
+    // Wait for every sub's items before rendering; forEach(async) doesn't wait.
     await Promise.all(
         subs.map(async (sub) => {
             const laborPartsOil = await getLaborPartsOilBySubId(sub.id);
