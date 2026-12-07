@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Sub_estimate, Labor, Part } from "@/types";
 import { formatCurrency } from "@/lib/utils";
 
@@ -5,14 +6,15 @@ export default function SubEstimatePrint({ subs }: { subs: Sub_estimate[]; }) {
     return (
         <table className='w-full border-collapse border border-border'>
             {subs.map((sub) => (
-                <>
-                <thead key={sub.id}>
+                <Fragment key={sub.id}>
+                <thead>
                     <tr>
                         <th className='border border-border p-2 text-left' colSpan={3}>{sub.description}</th>
                     </tr>
                 </thead>
-                <tbody key={sub.id}>
+                <tbody>
                     <tr>
+                    <td colSpan={3}>
                         <table className='w-full border-collapse border border-border'>
                             <thead>
                                 <tr>
@@ -104,9 +106,10 @@ export default function SubEstimatePrint({ subs }: { subs: Sub_estimate[]; }) {
                                 )}
                             </tbody>
                         </table>
+                    </td>
                     </tr>
                 </tbody>
-            </>
+            </Fragment>
             ))}
         </table>
     )
