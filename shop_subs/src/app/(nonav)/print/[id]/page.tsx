@@ -22,14 +22,16 @@ export default async function EstimatePrintPage({
     const subPromise: Promise<Sub_estimate[]> = getSubsByEstimateId(estimateId);
     const totalsPromise: Promise<Totals> = getTotalsById(estimateId);
     const [estimate, subs, totals] = await Promise.all([estimatePromise, subPromise, totalsPromise]);
-    subs.forEach(async (sub) => {
-        const laborPartsOilPromise = getLaborPartsOilBySubId(sub.id);
-        const laborPartsOil = await laborPartsOilPromise;
-        sub.labor = laborPartsOil.labor;
-        sub.parts = laborPartsOil.parts;
-        sub.oil = laborPartsOil.oil;
-        sub.totals = laborPartsOil.totals;
-    });
+    // Wait for every sub's items before rendering; forEach(async) doesn't wait.
+    await Promise.all(
+        subs.map(async (sub) => {
+            const laborPartsOil = await getLaborPartsOilBySubId(sub.id);
+            sub.labor = laborPartsOil.labor;
+            sub.parts = laborPartsOil.parts;
+            sub.oil = laborPartsOil.oil;
+            sub.totals = laborPartsOil.totals;
+        }),
+    );
     // const estimate = await getEstimateById(estimateId);
     const car = await getCarById(estimate.car_id);
     const customer = await getCustomerById(car.customer_id);
