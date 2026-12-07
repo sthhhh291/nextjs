@@ -8,6 +8,7 @@ import { getEstimatesByDateRange } from "@/actions/estimate";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -17,6 +18,9 @@ import type { Car, Customer, Employee, Estimate } from "@/types";
 import EstimateForm from "../ui/estimate-form";
 import DayPicker from "./day-picker";
 import TodayRedirect from "./today-redirect";
+import DayCapacity from "./capacity";
+import { CAPACITY_COOKIE, capacityFor, parseCapacity } from "@/lib/capacity";
+import { cookies } from "next/headers";
 
 const estimateTypeLabels: Record<string, string> = {
   estimate: "Estimate",
@@ -70,6 +74,15 @@ export default async function SchedulePage({
       .sort((a, b) => a.id - b.id)
       .map(loadRow),
   );
+  // Booked hours for the day, to compare against the shop's capacity.
+  const bookedHours = rows.reduce(
+    (sum, { estimate }) => sum + (Number(estimate.hours) || 0),
+    0,
+  );
+  const capacitySettings = parseCapacity(
+    (await cookies()).get(CAPACITY_COOKIE)?.value,
+  );
+  const capacity = capacityFor(capacitySettings, date);
   const employeeNames = new Map<number, string>(
     employees.map((employee: Employee) => [
       employee.id,
@@ -106,6 +119,15 @@ export default async function SchedulePage({
             <CardDescription>
               {rows.length === 1 ? "1 estimate" : `${rows.length} estimates`}
             </CardDescription>
+            <CardAction>
+              <DayCapacity
+                day={date}
+                booked={bookedHours}
+                capacity={capacity.hours}
+                isOverride={capacity.isOverride}
+                defaultCapacity={capacitySettings.default}
+              />
+            </CardAction>
           </CardHeader>
           <CardContent className='pt-5'>
             {rows.length === 0 ?
