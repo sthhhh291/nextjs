@@ -49,6 +49,28 @@ export default function EstimateDetail(params: {
             <dd className='mt-1 text-sm font-medium'>{estimate.hours}</dd>
           </div>
         </dl>
+        {(estimate.public_notes || estimate.private_notes) && (
+          <dl className='grid gap-4 sm:grid-cols-2'>
+            {estimate.public_notes && (
+              <div>
+                <dt className='text-xs text-muted-foreground'>
+                  Customer notes (printed)
+                </dt>
+                <dd className='mt-1 text-sm whitespace-pre-wrap'>
+                  {estimate.public_notes}
+                </dd>
+              </div>
+            )}
+            {estimate.private_notes && (
+              <div>
+                <dt className='text-xs text-muted-foreground'>Shop notes</dt>
+                <dd className='mt-1 text-sm whitespace-pre-wrap'>
+                  {estimate.private_notes}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
         <dl className='grid gap-4 sm:grid-cols-2'>
           <div>
             <dt className='text-xs text-muted-foreground'>Labor</dt>

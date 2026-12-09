@@ -60,6 +60,10 @@ export type Estimate = {
   hours: number;
   mileage: number;
   estimate_type: string;
+  /** Shown to the customer, including on the printed estimate. */
+  public_notes?: string | null;
+  /** Shop-only notes; never printed. */
+  private_notes?: string | null;
 };
 
 export type Sub_estimate = {

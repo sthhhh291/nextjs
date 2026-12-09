@@ -66,10 +66,23 @@ export default async function CustomerPage({
                 <Button
                   key={estimate.id}
                   variant='outline'
-                  className='h-auto justify-between py-2 text-left'
+                  className='h-auto items-start justify-between gap-3 py-2 text-left'
                   nativeButton={false}
                   render={<Link href={`/estimates/${estimate.id}`} />}>
-                  {formatDate(parseDay(estimate.date))}
+                  <span className='grid min-w-0 gap-0.5'>
+                    <span>{formatDate(parseDay(estimate.date))}</span>
+                    <span className='text-xs font-normal text-muted-foreground'>
+                      {estimate.estimate_type === "repair_order" ?
+                        "Repair order"
+                      : "Estimate"}
+                      {` · ${estimate.hours} h · #${estimate.id}`}
+                    </span>
+                    {estimate.private_notes?.trim() && (
+                      <span className='line-clamp-2 text-xs font-normal whitespace-pre-wrap'>
+                        {estimate.private_notes}
+                      </span>
+                    )}
+                  </span>
                   <ChevronRight data-icon='inline-end' aria-hidden='true' />
                 </Button>
               ))}

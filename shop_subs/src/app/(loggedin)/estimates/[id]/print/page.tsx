@@ -53,6 +53,13 @@ export default async function EstimatePrintPage({
         <EstimateHeader />
         <EstimateDetailPrint estimate={estimate} car={car} customer={customer} />
         <SubEstimatePrint subs={subs} />
+        {/* Only the customer-facing notes print; private_notes stay in the shop. */}
+        {estimate.public_notes?.trim() && (
+            <div className='mb-2 border border-border p-2'>
+                <h2 className='font-semibold'>Notes</h2>
+                <p className='whitespace-pre-wrap'>{estimate.public_notes}</p>
+            </div>
+        )}
         <TotalsPrint totals={totals} />
         {/* <EstimatePrint estimate={estimate} car={car} customer={customer} subs={subs} /> */}
         </>

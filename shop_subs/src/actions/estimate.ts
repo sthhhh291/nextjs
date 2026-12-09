@@ -99,6 +99,8 @@ export const createEstimate = async (formData: FormData) => {
   const hours = String(formData.get("hours") ?? "");
   const mileage = String(formData.get("mileage") ?? "");
   const estimate_type = String(formData.get("estimate_type") ?? "");
+  const public_notes = String(formData.get("public_notes") ?? "").trim();
+  const private_notes = String(formData.get("private_notes") ?? "").trim();
 
   if (!Number.isInteger(car_id) || car_id < 1) {
     return { error: "Choose a vehicle.", success: false, estimate: null };
@@ -123,6 +125,8 @@ export const createEstimate = async (formData: FormData) => {
       hours,
       mileage,
       estimate_type,
+      public_notes,
+      private_notes,
     }),
   });
 
@@ -146,6 +150,8 @@ export const updateEstimate = async (formData: FormData) => {
   const hours = String(formData.get("hours") ?? "");
   const mileage = String(formData.get("mileage") ?? "");
   const estimate_type = String(formData.get("estimate_type") ?? "");
+  const public_notes = String(formData.get("public_notes") ?? "").trim();
+  const private_notes = String(formData.get("private_notes") ?? "").trim();
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
@@ -163,6 +169,8 @@ export const updateEstimate = async (formData: FormData) => {
       hours,
       mileage,
       estimate_type,
+      public_notes,
+      private_notes,
     }),
   });
   console.log("updateCar response:", res);

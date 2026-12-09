@@ -138,6 +138,11 @@ export default async function ScheduleDay({
                         {employeeNames.get(estimate.employee_id) ??
                           "Unassigned"}
                       </span>
+                      {estimate.private_notes?.trim() && (
+                        <span className='line-clamp-2 text-xs font-normal whitespace-pre-wrap'>
+                          {estimate.private_notes}
+                        </span>
+                      )}
                     </span>
                     <span className='flex shrink-0 items-center gap-3 text-xs font-normal text-muted-foreground'>
                       <span>

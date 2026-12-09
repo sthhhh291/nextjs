@@ -15,6 +15,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Popover,
   PopoverContent,
@@ -249,6 +250,24 @@ export default function EstimateForm(params: {
             </SelectContent>
           </Select>
                 </FieldGroup>
+          <Field className='sm:col-span-2'>
+            <Label htmlFor='public_notes'>Customer notes</Label>
+            <Textarea
+              id='public_notes'
+              name='public_notes'
+              placeholder='Printed on the estimate...'
+              defaultValue={data?.public_notes ?? ""}
+            />
+          </Field>
+          <Field className='sm:col-span-2'>
+            <Label htmlFor='private_notes'>Shop notes</Label>
+            <Textarea
+              id='private_notes'
+              name='private_notes'
+              placeholder='Only shown in the shop, never printed...'
+              defaultValue={data?.private_notes ?? ""}
+            />
+          </Field>
           {state.error && (
             <p className='text-sm text-destructive sm:col-span-2'>
               {state.error}
