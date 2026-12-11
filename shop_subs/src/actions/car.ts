@@ -219,3 +219,55 @@ export const getEstimatesByCarId = async (carId: number) => {
   }
   return res.json();
 };
+
+// move a car to a different customer (owner). Returns an error message
+// instead of throwing, because Next.js hides thrown server action errors.
+export const changeCarOwner = async (
+  carId: number,
+  fromCustomerId: number,
+  toCustomerId: number,
+): Promise<{ success: boolean; error: string | null }> => {
+  if (!Number.isInteger(carId) || carId < 1) {
+    return { success: false, error: "Invalid vehicle ID" };
+  }
+  if (!Number.isInteger(toCustomerId) || toCustomerId < 1) {
+    return { success: false, error: "Choose the new owner." };
+  }
+  if (toCustomerId === fromCustomerId) {
+    return { success: false, error: "That customer already owns this vehicle." };
+  }
+
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    return { success: false, error: "Please sign in again." };
+  }
+
+  const res = await fetch(`${baseUrl}/cars/${carId}/update_customer`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ customer_id: toCustomerId }),
+  });
+  if (!res.ok) {
+    const errorBody = await res.text();
+    console.error("Failed to change car owner:", {
+      status: res.status,
+      body: errorBody,
+    });
+    return {
+      success: false,
+      error: `Could not change the owner (${res.status}).`,
+    };
+  }
+  revalidatePath(`/cars/${carId}`);
+  revalidatePath(`/customers/${fromCustomerId}`);
+  revalidatePath(`/customers/${toCustomerId}`);
+  revalidatePath("/cars");
+  revalidatePath("/estimates/[id]", "page");
+  revalidatePath("/schedule");
+  revalidatePath("/");
+  return { success: true, error: null };
+};

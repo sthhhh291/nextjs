@@ -4,6 +4,7 @@ import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Estimate, Totals } from "@/types";
 import EstimateForm from "./estimate-form";
+import ChangeVehicleDialog from "./change-vehicle-dialog";
 import SubForm from "./sub-form";
 import { formatDate, formatCurrency, parseDay } from "@/lib/utils";
 import Link from "next/link";
@@ -130,6 +131,7 @@ export default function EstimateDetail(params: {
         <div className='flex flex-wrap gap-2 border-t pt-4'>
           <SubForm sub={null} estimate_id={estimate.id} />
           <EstimateForm estimate={estimate} car_id={estimate.car_id} />
+          <ChangeVehicleDialog estimate={estimate} />
           <Button
             variant='outline'
             nativeButton={false}

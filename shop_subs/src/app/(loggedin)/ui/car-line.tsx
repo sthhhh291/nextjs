@@ -1,6 +1,7 @@
 "use client";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import CarForm from "./car-form";
+import ChangeOwnerDialog from "./change-owner-dialog";
 import { Car } from "@/types";
 import { deleteCar } from "@/actions/car";
 import { CopyButton } from "@/components/copy-button";
@@ -16,6 +17,7 @@ export default function CarLine(params: { car: Car }) {
         </p>
         <div className='flex items-center gap-1'>
           <CarForm car={car} customer_id={customer_id} />
+          <ChangeOwnerDialog car={car} />
           <ConfirmDeleteButton
           size='sm'
           aria-label='Delete vehicle'

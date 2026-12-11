@@ -293,3 +293,53 @@ export const getTotalsById = async (estimateId: number) => {
   }
   return res.json();
 };
+
+// move an estimate to a different vehicle. Returns an error message instead
+// of throwing, because Next.js hides thrown server action errors.
+export const changeEstimateCar = async (
+  estimateId: number,
+  fromCarId: number,
+  toCarId: number,
+): Promise<{ success: boolean; error: string | null }> => {
+  if (!Number.isInteger(estimateId) || estimateId < 1) {
+    return { success: false, error: "Invalid estimate ID" };
+  }
+  if (!Number.isInteger(toCarId) || toCarId < 1) {
+    return { success: false, error: "Choose the vehicle." };
+  }
+  if (toCarId === fromCarId) {
+    return { success: false, error: "The estimate is already on this vehicle." };
+  }
+
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    return { success: false, error: "Please sign in again." };
+  }
+
+  const res = await fetch(`${baseUrl}/estimates/${estimateId}/update_car`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ car_id: toCarId }),
+  });
+  if (!res.ok) {
+    const errorBody = await res.text();
+    console.error("Failed to change estimate vehicle:", {
+      status: res.status,
+      body: errorBody,
+    });
+    return {
+      success: false,
+      error: `Could not change the vehicle (${res.status}).`,
+    };
+  }
+  revalidatePath(`/estimates/${estimateId}`);
+  revalidatePath(`/cars/${fromCarId}`);
+  revalidatePath(`/cars/${toCarId}`);
+  revalidatePath("/schedule");
+  revalidatePath("/");
+  return { success: true, error: null };
+};
