@@ -25,7 +25,23 @@ export default function EstimateDetail(params: {
   return (
     <Card className='min-w-0'>
       <CardHeader className='border-b'>
-        <CardTitle>Estimate #{estimate.id}</CardTitle>
+        <div className='flex flex-wrap items-start justify-between gap-3'>
+          <CardTitle>Estimate #{estimate.id}</CardTitle>
+          <div className='flex items-center gap-1'>
+            <EstimateForm estimate={estimate} car_id={estimate.car_id} />
+            <ChangeVehicleDialog estimate={estimate} />
+            <ConfirmDeleteButton
+              size='sm'
+              aria-label='Delete estimate'
+              title={`Delete estimate #${estimate.id}?`}
+              description="This also deletes its services, labor, parts and oil. It can't be undone."
+              confirmLabel='Delete estimate'
+              onConfirm={() => deleteEstimate(estimate.id, estimate.car_id)}
+              // This page no longer exists, so go back to the vehicle.
+              onDeleted={() => router.push(`/cars/${estimate.car_id}`)}
+            />
+          </div>
+        </div>
       </CardHeader>
       <CardContent className='space-y-5 pt-5'>
         <dl className='grid gap-4 sm:grid-cols-2'>
@@ -130,8 +146,6 @@ export default function EstimateDetail(params: {
         </dl>
         <div className='flex flex-wrap gap-2 border-t pt-4'>
           <SubForm sub={null} estimate_id={estimate.id} />
-          <EstimateForm estimate={estimate} car_id={estimate.car_id} />
-          <ChangeVehicleDialog estimate={estimate} />
           <Button
             variant='outline'
             nativeButton={false}
@@ -146,15 +160,6 @@ export default function EstimateDetail(params: {
             View estimate
             <Eye data-icon='inline-end' aria-hidden='true' />
           </Button>
-          <ConfirmDeleteButton
-            label='Delete estimate'
-            title={`Delete estimate #${estimate.id}?`}
-            description="This also deletes its services, labor, parts and oil. It can't be undone."
-            confirmLabel='Delete estimate'
-            onConfirm={() => deleteEstimate(estimate.id, estimate.car_id)}
-            // This page no longer exists, so go back to the vehicle.
-            onDeleted={() => router.push(`/cars/${estimate.car_id}`)}
-          />
         </div>
       </CardContent>
     </Card>

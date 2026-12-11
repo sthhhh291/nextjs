@@ -58,7 +58,7 @@ export default function ChangeVehicleDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
-          <Button variant='outline'>
+          <Button variant='ghost' size='sm'>
             Change vehicle
             <CarFront data-icon='inline-end' aria-hidden='true' />
           </Button>
