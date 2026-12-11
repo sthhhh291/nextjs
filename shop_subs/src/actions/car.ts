@@ -7,7 +7,8 @@ import { cookies } from "next/headers";
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 // cars section
-// get all cars with pagination and optional search term
+// get all cars with pagination and optional search term. The API takes the
+// page size as both `size` and `pageSize` and pages by `pageSize`, so send both.
 export const getCars = async (
   page: number = 1,
   size: number = 20,
@@ -17,7 +18,7 @@ export const getCars = async (
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   const res = await fetch(
-    `${baseUrl}/cars?page=${page}&size=${size}&customerTerm=${encodeURIComponent(customerTerm)}&carTerm=${encodeURIComponent(carTerm)}`,
+    `${baseUrl}/cars?page=${page}&size=${size}&pageSize=${size}&customerTerm=${encodeURIComponent(customerTerm)}&carTerm=${encodeURIComponent(carTerm)}`,
     {
       method: "GET",
       headers: {
@@ -29,10 +30,7 @@ export const getCars = async (
     console.error("Failed to fetch cars:", res.statusText);
     throw new Error("Failed to fetch cars");
   }
-  const data = await res.json();
-  console.log("Fetched cars:", data.items);
-  console.log("pagination info:", data.total, data.page, data.size, data.pages);
-  return data;
+  return res.json();
 };
 
 // get a single car by id
@@ -294,3 +292,106 @@ export const searchCarsWithDetails = async (
     })),
   );
 };
+
+// A vehicle picker result. fleet_number is filled in when the vehicle's full
+// record was looked up (see searchVehicles).
+export type VehicleOption = CarCustomer & { fleet_number?: string | null };
+
+// How many closely matching vehicles get their full record looked up.
+const DETAIL_LOOKUPS = 40;
+
+// Vehicle picker search. The API matches a customer term and a vehicle term
+// (both together when both are given), so for a mixed search like
+// "police explorer" or "charger 12 pontoon" every pair of words is tried as
+// customer + vehicle, which the API narrows down itself. Each word and the
+// whole phrase are also searched on their own. A result is kept only if every
+// word appears in its vehicle or customer name, so word order doesn't matter.
+// The API's label leaves out fleet number, plate and VIN, so the pair results
+// also get their full record looked up: a word can then match those too
+// ("police explorer 33" finds Unit 33), and the picker can show the unit.
+export const searchVehicles = async (
+  term: string,
+): Promise<VehicleOption[]> => {
+  const words = term.trim().split(/\s+/).filter(Boolean).slice(0, 4);
+  const fetchItems = (customerTerm: string, carTerm: string, size: number) =>
+    getCars(1, size, customerTerm, carTerm)
+      .then((data) => (data.items ?? []) as CarCustomer[])
+      .catch(() => [] as CarCustomer[]);
+
+  if (words.length <= 1) {
+    const [byCustomer, byCar] = await Promise.all([
+      fetchItems(words[0] ?? "", "", 50),
+      words[0] ? fetchItems("", words[0], 50) : Promise.resolve([]),
+    ]);
+    return dedupe([...byCustomer, ...byCar]);
+  }
+
+  const pairs: Promise<CarCustomer[]>[] = [];
+  for (const customerWord of words) {
+    for (const carWord of words) {
+      if (customerWord !== carWord) {
+        pairs.push(fetchItems(customerWord, carWord, 50));
+      }
+    }
+  }
+  const whole = words.join(" ");
+  const others: Promise<CarCustomer[]>[] = [
+    fetchItems(whole, "", 20),
+    fetchItems("", whole, 20),
+    ...words.flatMap((word) => [
+      fetchItems(word, "", 100),
+      fetchItems("", word, 100),
+    ]),
+  ];
+  const [pairResults, otherResults] = await Promise.all([
+    Promise.all(pairs),
+    Promise.all(others),
+  ]);
+
+  const compact = (value: string) =>
+    value.toLowerCase().replace(/[\s#-]+/g, "");
+  const matchesAll = (fields: (string | null | undefined)[]) => {
+    const text = fields.filter(Boolean).join(" ").toLowerCase();
+    const textCompact = compact(text);
+    return words.every((word) => {
+      const lower = word.toLowerCase();
+      return text.includes(lower) || textCompact.includes(compact(lower));
+    });
+  };
+
+  const pairItems = dedupe(pairResults.flat()).slice(0, DETAIL_LOOKUPS);
+  const details = new Map<number, Car>();
+  await Promise.all(
+    pairItems.map(async (item) => {
+      const car = await getCarById(item.id).catch(() => null);
+      if (car) details.set(item.id, car);
+    }),
+  );
+
+  // Results from the pair searches are the most specific, so list them first.
+  return dedupe([...pairItems, ...otherResults.flat()])
+    .map((item): VehicleOption => {
+      const car = details.get(item.id);
+      return car ? { ...item, fleet_number: car.fleet_number } : item;
+    })
+    .filter((item) => {
+      const car = details.get(item.id);
+      return matchesAll([
+        item.car,
+        item.customer,
+        car?.fleet_number,
+        car?.license,
+        car?.vin,
+        car?.color,
+      ]);
+    })
+    .slice(0, 50);
+};
+
+function dedupe<T extends { id: number }>(items: T[]): T[] {
+  const byId = new Map<number, T>();
+  for (const item of items) {
+    if (!byId.has(item.id)) byId.set(item.id, item);
+  }
+  return [...byId.values()];
+}
