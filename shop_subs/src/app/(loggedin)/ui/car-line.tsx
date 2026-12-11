@@ -3,6 +3,7 @@ import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import CarForm from "./car-form";
 import ChangeOwnerDialog from "./change-owner-dialog";
 import { Car } from "@/types";
+import { vehicleTitle } from "@/lib/vehicle";
 import { deleteCar } from "@/actions/car";
 import { CopyButton } from "@/components/copy-button";
 
@@ -13,7 +14,7 @@ export default function CarLine(params: { car: Car }) {
     <div className='space-y-4'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <p className='text-base font-medium text-foreground'>
-          {car.year} {car.make} {car.car_model}
+          {vehicleTitle(car)}
         </p>
         <div className='flex items-center gap-1'>
           <CarForm car={car} customer_id={customer_id} />

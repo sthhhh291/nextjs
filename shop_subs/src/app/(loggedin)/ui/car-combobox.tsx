@@ -9,12 +9,18 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 
-import { getCars } from "@/actions/car";
+import { searchVehicles, type VehicleOption } from "@/actions/car";
 import { useEffect, useRef, useState } from "react";
-import type { CarCustomer } from "@/types";
 
-// Search vehicles by customer name or by year/make/model, and submit the
-// chosen vehicle's id under `name`.
+// "Unit 12 · 2006 Dodge Charger" when the fleet number is known.
+function optionTitle(option: VehicleOption) {
+  const fleet = option.fleet_number?.trim();
+  const label = option.car.trim();
+  return fleet ? `Unit ${fleet} · ${label}` : label;
+}
+
+// Search vehicles by customer name, year/make/model, or both at once (e.g.
+// "police explorer"), and submit the chosen vehicle's id under `name`.
 export default function CarComboBox({
   name = "car_id",
   id,
@@ -24,27 +30,20 @@ export default function CarComboBox({
   name?: string;
   id?: string;
   /** Selected vehicle, when the parent controls the selection. */
-  value?: CarCustomer | null;
-  onValueChange?: (car: CarCustomer | null) => void;
+  value?: VehicleOption | null;
+  onValueChange?: (car: VehicleOption | null) => void;
 }) {
-  const [cars, setCars] = useState<CarCustomer[]>([]);
+  const [cars, setCars] = useState<VehicleOption[]>([]);
   const requestId = useRef(0);
   const searchTimeout = useRef<number | undefined>(undefined);
 
   async function search(term: string) {
     const currentRequestId = ++requestId.current;
     try {
-      // The API searches customer and vehicle separately; run both and merge.
-      const [byCustomer, byCar] = await Promise.all([
-        getCars(1, 20, term, ""),
-        term ? getCars(1, 20, "", term) : Promise.resolve({ items: [] }),
-      ]);
+      // Mixed searches like "police explorer" are handled on the server.
+      const results = await searchVehicles(term);
       if (currentRequestId !== requestId.current) return;
-      const merged = new Map<number, CarCustomer>();
-      for (const car of [...byCustomer.items, ...byCar.items]) {
-        merged.set(car.id, car);
-      }
-      setCars([...merged.values()]);
+      setCars(results);
     } catch (error) {
       console.error("Error fetching vehicles:", error);
     }
@@ -69,12 +68,14 @@ export default function CarComboBox({
     value && !cars.some((car) => car.id === value.id) ? [value, ...cars] : cars;
 
   return (
-    <Combobox<CarCustomer>
+    <Combobox<VehicleOption>
       items={items}
       name={name}
       {...(value !== undefined ? { value } : {})}
       onValueChange={onValueChange}
-      itemToStringLabel={(car) => `${car.car} — ${car.customer}`}
+      itemToStringLabel={(car) =>
+        `${optionTitle(car)} — ${car.customer.trim()}`
+      }
       itemToStringValue={(car) => String(car.id)}
       isItemEqualToValue={(item, value) => item.id === value.id}
       filter={null}
@@ -82,16 +83,16 @@ export default function CarComboBox({
       <ComboboxInput
         id={id}
         className='w-full'
-        placeholder='Search customer or vehicle...'
+        placeholder='Customer, vehicle, or both (e.g. police explorer)'
       />
       <ComboboxContent>
         <ComboboxEmpty>No vehicles found.</ComboboxEmpty>
         <ComboboxList>
           {(item) => (
             <ComboboxItem key={item.id} value={item}>
-              <span className='truncate'>{item.car}</span>
+              <span className='truncate'>{optionTitle(item)}</span>
               <span className='ml-auto truncate text-xs text-muted-foreground'>
-                {item.customer}
+                {item.customer.trim()}
               </span>
             </ComboboxItem>
           )}

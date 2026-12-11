@@ -1,9 +1,10 @@
 "use client";
 
-import { getCars } from "@/actions/car";
+import { searchCarsWithDetails } from "@/actions/car";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import type { CarCustomer } from "@/types";
+import type { Car, CarCustomer } from "@/types";
+import { vehicleDetails, vehicleTitle } from "@/lib/vehicle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,7 +17,9 @@ import { Input } from "@/components/ui/input";
 import { ChevronRight, LoaderCircle, Search } from "lucide-react";
 
 export default function CarSearch() {
-  const [carList, setCarList] = useState<CarCustomer[]>([]);
+  const [carList, setCarList] = useState<
+    { item: CarCustomer; car: Car | null }[]
+  >([]);
   const [isPending, startTransition] = useTransition();
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
@@ -26,8 +29,7 @@ export default function CarSearch() {
     const customerId = formData.get("customerId") as string;
     startTransition(async () => {
       try {
-        const data = await getCars(1, 20, customerId, carId);
-        setCarList(data.items);
+        setCarList(await searchCarsWithDetails(customerId, carId));
       } catch (error) {
         console.error("Error fetching cars:", error);
       }
@@ -72,20 +74,27 @@ export default function CarSearch() {
           </Button>
         </form>
         <div className='grid gap-2 sm:grid-cols-2'>
-          {carList.map((car: CarCustomer) => (
-            <Button
-              key={car.id}
-              variant='outline'
-              className='h-auto justify-start py-2 text-left'
-              nativeButton={false}
-              render={<Link href={`/cars/${car.id}`} />}>
-              {car.car}
-              <span className='ml-auto text-xs text-muted-foreground'>
-                {car.customer}
-              </span>
-              <ChevronRight data-icon='inline-end' aria-hidden='true' />
-            </Button>
-          ))}
+          {carList.map(({ item, car }) => {
+            const details = car ? vehicleDetails(car) : "";
+            return (
+              <Button
+                key={item.id}
+                variant='outline'
+                className='h-auto justify-between gap-3 py-2 text-left'
+                nativeButton={false}
+                render={<Link href={`/cars/${item.id}`} />}>
+                <span className='grid min-w-0 gap-0.5'>
+                  <span className='truncate font-medium'>
+                    {car ? vehicleTitle(car) : item.car}
+                  </span>
+                  <span className='truncate text-xs font-normal text-muted-foreground'>
+                    {[item.customer, details].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <ChevronRight data-icon='inline-end' aria-hidden='true' />
+              </Button>
+            );
+          })}
           {carList.length === 0 && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
               Search results will appear here.
