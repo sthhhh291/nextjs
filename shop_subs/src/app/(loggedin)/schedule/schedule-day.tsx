@@ -18,6 +18,7 @@ import type { Car, Customer, Employee, Estimate } from "@/types";
 import { CAPACITY_COOKIE, capacityFor, parseCapacity } from "@/lib/capacity";
 import { cookies } from "next/headers";
 import DayCapacity from "./capacity";
+import { vehicleTitle } from "@/lib/vehicle";
 import DayPicker from "./day-picker";
 
 const estimateTypeLabels: Record<string, string> = {
@@ -127,7 +128,7 @@ export default async function ScheduleDay({
                     <span className='grid min-w-0 gap-0.5'>
                       <span className='truncate font-medium'>
                         {car ?
-                          `${car.year} ${car.make} ${car.car_model}`
+                          vehicleTitle(car)
                         : `Vehicle #${estimate.car_id}`}
                       </span>
                       <span className='truncate text-xs font-normal text-muted-foreground'>

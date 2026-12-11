@@ -1,6 +1,6 @@
 "use server";
 
-import { Car } from "@/types";
+import type { Car, CarCustomer } from "@/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -77,6 +77,7 @@ export const createCar = async (formData: FormData) => {
   const engine = String(formData.get("engine") ?? "");
   const vin = String(formData.get("vin") ?? "");
   const license = String(formData.get("license") ?? "");
+  const fleet_number = String(formData.get("fleet_number") ?? "").trim();
   const color = String(formData.get("color") ?? "");
   const notes = String(formData.get("notes") ?? "");
 
@@ -96,6 +97,7 @@ export const createCar = async (formData: FormData) => {
       engine,
       vin,
       license,
+      fleet_number,
       color,
       notes,
       customer_id,
@@ -122,6 +124,7 @@ export const updateCar = async (formData: FormData) => {
   const engine = String(formData.get("engine") ?? "");
   const vin = String(formData.get("vin") ?? "");
   const license = String(formData.get("license") ?? "");
+  const fleet_number = String(formData.get("fleet_number") ?? "").trim();
   const color = String(formData.get("color") ?? "");
   const notes = String(formData.get("notes") ?? "");
 
@@ -140,12 +143,12 @@ export const updateCar = async (formData: FormData) => {
       engine,
       vin,
       license,
+      fleet_number,
       color,
       notes,
       customer_id,
     }),
   });
-  console.log("updateCar response:", res);
   if (!res.ok) {
     return {
       error: res.statusText || "Failed to update car",
@@ -218,4 +221,76 @@ export const getEstimatesByCarId = async (carId: number) => {
     throw new Error("Failed to fetch estimates");
   }
   return res.json();
+};
+
+// Set just the fleet number of a vehicle, for editing a whole fleet from the
+// customer page. The update endpoint takes the full vehicle, so the current
+// record is fetched first and only fleet_number is changed.
+export const updateFleetNumber = async (
+  prevState: { error: string | null; success: boolean },
+  formData: FormData,
+): Promise<{ error: string | null; success: boolean }> => {
+  const id = Number(formData.get("id"));
+  const fleet_number = String(formData.get("fleet_number") ?? "").trim();
+  if (!Number.isInteger(id) || id < 1) {
+    return { success: false, error: "Invalid vehicle." };
+  }
+
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    return { success: false, error: "Please sign in again." };
+  }
+
+  let car: Car;
+  try {
+    car = await getCarById(id);
+  } catch {
+    return { success: false, error: "Could not load the vehicle." };
+  }
+
+  const res = await fetch(`${baseUrl}/cars/${id}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      year: car.year,
+      make: car.make,
+      car_model: car.car_model,
+      engine: car.engine,
+      vin: car.vin,
+      license: car.license,
+      fleet_number,
+      color: car.color,
+      notes: car.notes,
+      customer_id: car.customer_id,
+    }),
+  });
+  if (!res.ok) {
+    return {
+      success: false,
+      error: `Could not save the fleet number (${res.status}).`,
+    };
+  }
+  revalidatePath(`/customers/${car.customer_id}`);
+  revalidatePath(`/cars/${id}`);
+  return { success: true, error: null };
+};
+
+// Vehicle search with each result's full record, so the results can show
+// plate, VIN and fleet number. The search endpoint only returns a label.
+export const searchCarsWithDetails = async (
+  customerTerm: string,
+  carTerm: string,
+): Promise<{ item: CarCustomer; car: Car | null }[]> => {
+  const data = await getCars(1, 20, customerTerm, carTerm);
+  const items: CarCustomer[] = data.items ?? [];
+  return Promise.all(
+    items.map(async (item) => ({
+      item,
+      car: await getCarById(item.id).catch(() => null),
+    })),
+  );
 };

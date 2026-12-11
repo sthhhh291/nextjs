@@ -7,10 +7,7 @@ import {
 } from "@/actions/customer";
 import type { Customer, Phone, Email, Address, Car } from "@/types";
 import CustomerDetail from "@/app/(loggedin)/ui/customer-detail";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import CustomerVehicles from "@/app/(loggedin)/ui/customer-vehicles";
 import { notFound } from "next/navigation";
 
 export default async function CustomerPage({
@@ -50,24 +47,7 @@ export default async function CustomerPage({
         />
       </div>
       <div className='min-w-0'>
-        <Card>
-          <CardHeader>
-            <CardTitle>Vehicles</CardTitle>
-          </CardHeader>
-          <CardContent className='grid gap-2'>
-            {cars.map((car) => (
-              <Button
-                key={car.id}
-                variant='outline'
-                className='h-auto w-full justify-between py-2 text-left'
-                nativeButton={false}
-                render={<Link href={`/cars/${car.id}`} />}>
-                {car.year} {car.make} {car.car_model}
-                <ChevronRight data-icon='inline-end' aria-hidden='true' />
-              </Button>
-            ))}
-          </CardContent>
-        </Card>
+        <CustomerVehicles cars={cars} />
       </div>
     </section>
   );
