@@ -8,6 +8,7 @@ const protectedRoutes = [
   "/cars",
   "/estimates",
   "/parts-order",
+  "/print",
   "/schedule",
 ];
 
@@ -60,6 +61,7 @@ export const config = {
     "/cars/:path*",
     "/estimates/:path*",
     "/parts-order/:path*",
+    "/print/:path*",
     "/schedule/:path*",
     "/admin/:path*",
     "/reports/:path*",

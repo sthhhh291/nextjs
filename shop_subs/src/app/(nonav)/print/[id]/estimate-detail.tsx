@@ -1,42 +1,60 @@
-import { parseDay } from "@/lib/utils";
-import type { Estimate, Car, Customer } from "@/types";
+import { vehicleTitle } from "@/lib/vehicle";
+import type { Car, Customer, Estimate } from "@/types";
 
-export default function EstimateDetailPrint({ estimate, car, customer }: { estimate: Estimate; car: Car; customer: Customer;  }) {
+// Customer and vehicle boxes. Empty fields are left out rather than printed
+// as blank lines or bare labels.
+export default function EstimateDetailPrint({
+  estimate,
+  car,
+  customer,
+}: {
+  estimate: Estimate;
+  car: Car;
+  customer: Customer;
+}) {
+  const address = customer.addresses[0];
+  const cityLine = address ?
+      [
+        address.city,
+        [address.state, address.zip_code].filter(Boolean).join(" "),
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
+  const vehicleLines: [string, string | number | null | undefined][] = [
+    ["Engine", car.engine],
+    ["License plate", car.license],
+    ["VIN", car.vin],
+    ["Mileage", estimate.mileage ? estimate.mileage.toLocaleString() : null],
+  ];
+
   return (
-    <div>
-        {/* <h1 className='text-2xl font-bold mb-4'>{estimate?.estimate_type === 'estimate' ? 'Estimate' : 'Repair Order'} #{estimate.id}</h1> */}
-        <table className='w-full border-collapse border border-border mb-2'>
-            <thead>
-                <tr>
-                    <th className='border border-border p-2 text-left'>Customer Information</th>
-                    <th className='border border-border p-2 text-left'>Car Information</th>
-                    <th className='border border-border p-2 text-left'>Estimate Information</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td className='border border-border p-2'>
-                        <p>{customer.first_name} {customer.last_name}</p>
-                        <p>{customer.addresses[0]?.street}</p>
-                        <p>{customer.addresses[0]?.city}, {customer.addresses[0]?.state} {customer.addresses[0]?.zip_code}</p>
-                        <p>{customer.phones[0]?.number}</p>
-                        <p>{customer.emails[0]?.address}</p>
-                    </td>
-                    <td className='border border-border p-2'>
-                        <p>{car.year} {car.make} {car.car_model} </p>
-                        <p>Engine: {car.engine}</p>
-                        <p>License Plate: {car.license}</p>
-                        <p>Vehicle Identification Number: {car.vin}</p>
-                    </td>
-                    <td className='border border-border p-2'>
-                        <p>Id: {estimate.id}</p>
-                        <p>Date: {parseDay(estimate.date).toLocaleDateString()}</p>
-                        <p>Mileage: {estimate.mileage}</p>
-                        <p>Estimate Type: {estimate.estimate_type === 'estimate' ? 'Estimate' : 'Repair Order'}</p>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <div className='grid grid-cols-2 gap-4'>
+      <section className='rounded-md border p-3'>
+        <h2 className='mb-1 text-xs font-semibold uppercase text-muted-foreground'>
+          Customer
+        </h2>
+        <p className='font-medium'>
+          {customer.first_name} {customer.last_name}
+        </p>
+        {address?.street && <p>{address.street}</p>}
+        {cityLine && <p>{cityLine}</p>}
+        {customer.phones[0]?.number && <p>{customer.phones[0].number}</p>}
+        {customer.emails[0]?.address && <p>{customer.emails[0].address}</p>}
+      </section>
+      <section className='rounded-md border p-3'>
+        <h2 className='mb-1 text-xs font-semibold uppercase text-muted-foreground'>
+          Vehicle
+        </h2>
+        <p className='font-medium'>{vehicleTitle(car)}</p>
+        {vehicleLines
+          .filter(([, value]) => value !== null && value !== undefined && String(value).trim())
+          .map(([label, value]) => (
+            <p key={label}>
+              {label}: {value}
+            </p>
+          ))}
+      </section>
     </div>
   );
 }

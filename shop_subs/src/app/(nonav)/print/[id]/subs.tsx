@@ -1,116 +1,118 @@
-import { Fragment } from "react";
-import type { Sub_estimate, Labor, Part } from "@/types";
 import { formatCurrency } from "@/lib/utils";
+import type { Labor, Part, Sub_estimate } from "@/types";
 
-export default function SubEstimatePrint({ subs }: { subs: Sub_estimate[]; }) {
-    return (
-        <table className='w-full border-collapse border border-border'>
-            {subs.map((sub) => (
-                <Fragment key={sub.id}>
-                <thead>
-                    <tr>
-                        <th className='border border-border p-2 text-left' colSpan={3}>{sub.description}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                    <td colSpan={3}>
-                        <table className='w-full border-collapse border border-border'>
-                            <thead>
-                                <tr>
-                                    <th className='border border-border p-2 text-left'>Labor</th>
-                                </tr>
-                                <tr>
-                                    <th className='border border-border p-2 text-left'>Description</th>
-                                    <th className='border border-border p-2 text-left'>Price</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {sub.labor && sub.labor.length > 0 ? (
-                                    sub.labor.map((labor: Labor) => (
-                                        <tr key={labor.id}>
-                                            <td className='border border-border p-2'>{labor.description}</td>
-                                            <td className='border border-border p-2'>{formatCurrency(labor.price)}</td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td className='border border-border p-2' colSpan={2}>No labor items available.</td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                        <table className='w-full border-collapse border border-border'>
-                            <thead>
-                                <tr>
-                                    <th className='border border-border p-2 text-left'>Parts</th>
-                                </tr>
-                                <tr>
-                                    <th className='border border-border p-2 text-left'>Description</th>
-                                    <th className='border border-border p-2 text-left'>Manufacturer</th>
-                                    <th className='border border-border p-2 text-left'>Part Number</th>
-                                    <th className='border border-border p-2 text-left'>Quantity</th>
-                                    <th className='border border-border p-2 text-left'>Price</th>
-                                    <th className='border border-border p-2 text-left'>Extended</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {sub.parts && sub.parts.length > 0 ? (
-                                    sub.parts.map((part: Part) => (
-                                        <tr key={part.id}>
-                                            <td className='border border-border p-2'>{part.description}</td>
-                                            <td className='border border-border p-2'>{part.manufacturer}</td>
-                                            <td className='border border-border p-2'>{part.part_number}</td>
-                                            <td className='border border-border p-2'>{part.quantity}</td>
-                                            <td className='border border-border p-2'>{formatCurrency(part.price)}</td>
-                                            <td className='border border-border p-2'>{formatCurrency(part.price * part.quantity)}</td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td className='border border-border p-2' colSpan={6}>No parts items available.</td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                        <table className='w-full border-collapse border border-border'>
-                            <thead>
-                                <tr>
-                                    <th className='border border-border p-2 text-left'>Oil</th>
-                                </tr>
-                                <tr>
-                                    <th className='border border-border p-2 text-left'>Description</th>
-                                    <th className='border border-border p-2 text-left'>Manufacturer</th>
-                                    <th className='border border-border p-2 text-left'>Part Number</th>
-                                    <th className='border border-border p-2 text-left'>Quantity</th>
-                                    <th className='border border-border p-2 text-left'>Price</th>
-                                    <th className='border border-border p-2 text-left'>Extended</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {sub.oil && sub.oil.length > 0 ? (
-                                    sub.oil.map((oil: Part) => (
-                                        <tr key={oil.id}>
-                                            <td className='border border-border p-2'>{oil.description}</td>
-                                            <td className='border border-border p-2'>{oil.manufacturer}</td>
-                                            <td className='border border-border p-2'>{oil.part_number}</td>
-                                            <td className='border border-border p-2'>{oil.quantity}</td>
-                                            <td className='border border-border p-2'>{formatCurrency(oil.price)}</td>
-                                            <td className='border border-border p-2'>{formatCurrency(oil.price * oil.quantity)}</td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td className='border border-border p-2' colSpan={6}>No oil items available.</td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </td>
-                    </tr>
-                </tbody>
-            </Fragment>
-            ))}
-        </table>
-    )
+const cell = "border-b px-2 py-1.5 align-top";
+const money = `${cell} text-right tabular-nums whitespace-nowrap`;
+
+function PartRows({ label, items }: { label: string; items: Part[] }) {
+  return (
+    <>
+      <tr>
+        <th colSpan={5} className='px-2 pt-3 pb-1 text-left text-xs font-semibold uppercase text-muted-foreground'>
+          {label}
+        </th>
+      </tr>
+      {items.map((item) => (
+        <tr key={item.id}>
+          <td className={cell}>{item.description}</td>
+          <td className={cell}>
+            {[item.manufacturer, item.part_number].filter(Boolean).join(" ")}
+          </td>
+          <td className={`${cell} text-right tabular-nums`}>{item.quantity}</td>
+          <td className={money}>{formatCurrency(item.price)}</td>
+          <td className={money}>{formatCurrency(item.price * item.quantity)}</td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+function LaborRows({ items }: { items: Labor[] }) {
+  return (
+    <>
+      <tr>
+        <th colSpan={5} className='px-2 pt-3 pb-1 text-left text-xs font-semibold uppercase text-muted-foreground'>
+          Labor
+        </th>
+      </tr>
+      {items.map((item) => (
+        <tr key={item.id}>
+          <td className={cell} colSpan={4}>
+            {item.description}
+          </td>
+          <td className={money}>{formatCurrency(item.price)}</td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+// One table per job. Sections with no items are left out, and each job ends
+// with its own subtotal.
+export default function SubEstimatePrint({ subs }: { subs: Sub_estimate[] }) {
+  if (subs.length === 0) {
+    return <p className='text-muted-foreground'>No jobs to print.</p>;
+  }
+  return (
+    <div className='space-y-4'>
+      {subs.map((sub) => {
+        const labor = sub.labor ?? [];
+        const parts = sub.parts ?? [];
+        const oil = sub.oil ?? [];
+        const empty = !labor.length && !parts.length && !oil.length;
+        return (
+          <table
+            key={sub.id}
+            className='w-full table-fixed border-collapse break-inside-avoid rounded-md border'>
+            {/* Fixed widths so the columns line up from one job to the next. */}
+            <colgroup>
+              <col />
+              <col className='w-[24%]' />
+              <col className='w-[8%]' />
+              <col className='w-[13%]' />
+              <col className='w-[13%]' />
+            </colgroup>
+            <thead>
+              <tr className='bg-muted'>
+                <th colSpan={5} className='px-2 py-1.5 text-left text-base font-semibold'>
+                  {sub.description}
+                </th>
+              </tr>
+              {(parts.length > 0 || oil.length > 0) && (
+                <tr className='text-xs text-muted-foreground'>
+                  <th className='px-2 pt-2 text-left font-medium'>Description</th>
+                  <th className='px-2 pt-2 text-left font-medium'>Part</th>
+                  <th className='px-2 pt-2 text-right font-medium'>Qty</th>
+                  <th className='px-2 pt-2 text-right font-medium'>Price</th>
+                  <th className='px-2 pt-2 text-right font-medium'>Amount</th>
+                </tr>
+              )}
+            </thead>
+            <tbody>
+              {labor.length > 0 && <LaborRows items={labor} />}
+              {parts.length > 0 && <PartRows label='Parts' items={parts} />}
+              {oil.length > 0 && <PartRows label='Oil and fluids' items={oil} />}
+              {empty && (
+                <tr>
+                  <td colSpan={5} className='px-2 py-2 text-muted-foreground'>
+                    No items.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={4} className='px-2 py-1.5 text-right font-medium'>
+                  Job subtotal
+                </td>
+                <td className='px-2 py-1.5 text-right font-semibold tabular-nums whitespace-nowrap'>
+                  {formatCurrency(sub.totals?.sub_total)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        );
+      })}
+    </div>
+  );
 }
