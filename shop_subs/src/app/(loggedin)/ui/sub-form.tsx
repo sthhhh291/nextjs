@@ -60,6 +60,13 @@ export default function SubForm(params: {
           action={formAction}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
+          {data && (
+            <input
+              type='hidden'
+              name='is_active'
+              value={String(data.is_active ?? true)}
+            />
+          )}
           <input type='hidden' name='estimate_id' value={estimate_id} />
           <FieldGroup>
             <Field>

@@ -70,6 +70,8 @@ export type Sub_estimate = {
   id: number;
   estimate_id: number;
   description: string;
+  /** False when the job is hidden from the printed estimate. */
+  is_active?: boolean;
   labor?: Labor[];
   parts?: Part[];
   oil?: Part[];

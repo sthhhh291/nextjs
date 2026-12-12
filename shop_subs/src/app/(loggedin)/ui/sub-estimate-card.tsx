@@ -8,21 +8,71 @@ import { deletePart } from "@/actions/parts";
 import { deleteLabor } from "@/actions/labor";
 import { deleteOil } from "@/actions/oil";
 import OilForm from "./oil-form";
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { setSubEstimateActive } from "@/actions/sub-estimate";
+import { useOptimistic, useState, useTransition } from "react";
+
+// "Print this job" checkbox. Saved on the sub estimate (is_active); the print
+// page leaves unchecked jobs out, and the API leaves them out of the totals.
+function PrintToggle({ sub }: { sub: Sub_estimate }) {
+  const saved = sub.is_active ?? true;
+  const [printed, setPrinted] = useOptimistic(saved);
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function handleChange(checked: boolean) {
+    setError(null);
+    startTransition(async () => {
+      setPrinted(checked);
+      const res = await setSubEstimateActive(sub.id, checked);
+      if (!res.success) setError(res.error);
+    });
+  }
+
+  return (
+    <div className='flex flex-wrap items-center gap-2 text-sm'>
+      {/* Wrapping the checkbox in its label names it and makes the text
+          clickable; Base UI's checkbox is a button, not a native input. */}
+      <label className='flex cursor-pointer items-center gap-2 select-none'>
+        <Checkbox
+          checked={printed}
+          disabled={isPending}
+          onCheckedChange={handleChange}
+        />
+        Print this job
+      </label>
+      {!printed && (
+        <span className='text-xs text-muted-foreground'>
+          Hidden from the printed estimate
+        </span>
+      )}
+      {error && (
+        <span role='alert' className='text-xs text-destructive'>
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function SubEstimateCard(params: { sub: Sub_estimate }) {
   const sub = params.sub;
+  const printed = sub.is_active ?? true;
   return (
-    <Card className='min-w-0'>
-      <CardHeader className='border-b'>
+    <Card className={cn("min-w-0", !printed && "border-dashed")}>
+      <CardHeader className='gap-3 border-b'>
         <div className='flex flex-wrap items-start justify-between gap-3'>
-          <CardTitle>{sub.description}</CardTitle>
+          <CardTitle className={cn(!printed && "text-muted-foreground")}>
+            {sub.description}
+          </CardTitle>
           <div className='flex flex-wrap gap-2'>
             <LaborForm labor={null} sub_id={sub.id} />
             <PartForm part={null} sub_id={sub.id} />
             <OilForm oil={null} sub_id={sub.id} />
           </div>
         </div>
+        <PrintToggle sub={sub} />
       </CardHeader>
       <CardContent className='space-y-5 pt-5'>
         <section className='space-y-2'>

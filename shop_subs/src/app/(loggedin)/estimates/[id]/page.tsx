@@ -77,9 +77,6 @@ export default async function CarPage({ params }: { params: { id: string } }) {
         />
         <CarDetail car={car} />
         <EstimateDetail estimate={estimate} totals={totals} />
-        <div className='min-w-0 lg:col-span-2'>
-          {/* <PrintEstimateButton estimateId={estimate.id} /> */}
-        </div>
         <div className='grid min-w-0 gap-4 lg:col-span-2 lg:grid-cols-2'>
           {subs.map((sub) => (
             <SubEstimateCard key={sub.id} sub={sub} />

@@ -10,7 +10,7 @@ const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 export const getSubs = async () => {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access token")?.value;
+  const accessToken = cookieStore.get("access_token")?.value;
   const res = await fetch(`${baseUrl}/sub-estimates`, {
     method: "GET",
     headers: {
@@ -88,6 +88,9 @@ export const updateSubEstimate = async (formData: FormData) => {
   const id = formData.get("id");
   const estimate_id = formData.get("estimate_id");
   const description = formData.get("description");
+  // Sent back unchanged so editing the description never resets whether the
+  // job prints. Left out when the form didn't include it.
+  const isActive = formData.get("is_active");
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
@@ -101,6 +104,7 @@ export const updateSubEstimate = async (formData: FormData) => {
       id,
       estimate_id,
       description,
+      ...(isActive !== null ? { is_active: isActive === "true" } : {}),
     }),
   });
   if (!res.ok) {
@@ -198,4 +202,45 @@ export const getLaborPartsOilBySubId = async (subId: number) => {
     oil: await oil.json(),
     totals: await totals.json(),
   };
+};
+
+// Show or hide a job (sub estimate) on the printed estimate. The description
+// is sent along with is_active so nothing else about the job changes.
+export const setSubEstimateActive = async (
+  id: number,
+  isActive: boolean,
+): Promise<{ success: boolean; error: string | null }> => {
+  if (!Number.isInteger(id) || id < 1) {
+    return { success: false, error: "Invalid job." };
+  }
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    return { success: false, error: "Please sign in again." };
+  }
+
+  let sub: Sub_estimate;
+  try {
+    sub = await getSubById(id);
+  } catch {
+    return { success: false, error: "Could not load the job." };
+  }
+
+  const res = await fetch(`${baseUrl}/sub-estimates/${id}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ description: sub.description, is_active: isActive }),
+  });
+  if (!res.ok) {
+    return {
+      success: false,
+      error: `Could not save the print setting (${res.status}).`,
+    };
+  }
+  revalidatePath(`/estimates/${sub.estimate_id}`);
+  revalidatePath(`/print/${sub.estimate_id}`);
+  return { success: true, error: null };
 };
