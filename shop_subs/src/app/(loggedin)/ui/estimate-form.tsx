@@ -45,6 +45,9 @@ export default function EstimateForm(params: {
   car_id: number | null;
   /** Starting date (YYYY-MM-DD) for a new estimate; defaults to today. */
   defaultDate?: string;
+  /** Employees for the picker, when the page already has them (e.g. one
+      form per schedule row); otherwise the form loads them itself. */
+  employees?: Employee[];
 }) {
   const data = params.estimate;
   const car_id = params.car_id;
@@ -53,7 +56,9 @@ export default function EstimateForm(params: {
     success: false,
     estimate: null,
   });
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const preloadedEmployees = params.employees;
+  const [loadedEmployees, setEmployees] = useState<Employee[]>([]);
+  const employees = preloadedEmployees ?? loadedEmployees;
   const [employee_id, setEmployeeId] = useState(
     data?.employee_id ? String(data.employee_id) : "",
   );
@@ -78,6 +83,7 @@ export default function EstimateForm(params: {
   ];
 
   useEffect(() => {
+    if (preloadedEmployees) return;
     let active = true;
 
     const loadEmployees = async () => {
@@ -96,7 +102,7 @@ export default function EstimateForm(params: {
     return () => {
       active = false;
     };
-  }, []);
+  }, [preloadedEmployees]);
 
   useEffect(() => {
     if (!isPending && state.success) {
