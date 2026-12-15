@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getCarById } from "@/actions/car";
 import { getCustomerById } from "@/actions/customer";
 import { getEmployees } from "@/actions/employees";
-import { getEstimatesByDateRange } from "@/actions/estimate";
+import { getEstimatesByDateRange, getTotalsById } from "@/actions/estimate";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,12 +14,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Car, Customer, Employee, Estimate } from "@/types";
+import type { Car, Customer, Employee, Estimate, Totals } from "@/types";
+import { formatCurrency } from "@/lib/utils";
 import { CAPACITY_COOKIE, capacityFor, parseCapacity } from "@/lib/capacity";
 import { cookies } from "next/headers";
 import DayCapacity from "./capacity";
 import { vehicleTitle } from "@/lib/vehicle";
 import DayPicker from "./day-picker";
+import Workload, { type EmployeeLoad } from "./workload";
+import EstimateForm from "../ui/estimate-form";
 
 const estimateTypeLabels: Record<string, string> = {
   estimate: "Estimate",
@@ -38,14 +41,26 @@ type ScheduleRow = {
   estimate: Estimate;
   car: Car | null;
   customer: Customer | null;
+  /** The estimate's grand total, or null when it couldn't be loaded. */
+  total: number | null;
 };
 
 async function loadRow(estimate: Estimate): Promise<ScheduleRow> {
-  // A missing car or customer shouldn't hide the rest of the day.
-  const car: Car | null = await getCarById(estimate.car_id).catch(() => null);
+  // A missing car, customer or totals shouldn't hide the rest of the day.
+  const [car, totals] = await Promise.all([
+    getCarById(estimate.car_id).catch((): Car | null => null),
+    getTotalsById(estimate.id).catch((): Totals | null => null),
+  ]);
   const customer: Customer | null =
     car ? await getCustomerById(car.customer_id).catch(() => null) : null;
-  return { estimate, car, customer };
+  const total = Number(totals?.grand_total);
+  return {
+    estimate,
+    car,
+    customer,
+    // Rounded to the cent so the day total matches the rows as shown.
+    total: totals && Number.isFinite(total) ? Math.round(total * 100) / 100 : null,
+  };
 }
 
 // The day picker and the list of estimates booked on `date`. Used by the
@@ -78,6 +93,18 @@ export default async function ScheduleDay({
     (sum, { estimate }) => sum + (Number(estimate.hours) || 0),
     0,
   );
+  // The day's grand total counts repair orders only, not estimates (quotes).
+  const repairOrders = rows.filter(
+    ({ estimate }) => estimate.estimate_type === "repair_order",
+  );
+  const dayTotal =
+    repairOrders.reduce(
+      (sum, { total }) => sum + Math.round((total ?? 0) * 100),
+      0,
+    ) / 100;
+  const missingTotals = repairOrders.filter(
+    ({ total }) => total === null,
+  ).length;
   const capacitySettings = parseCapacity(
     (await cookies()).get(CAPACITY_COOKIE)?.value,
   );
@@ -89,18 +116,81 @@ export default async function ScheduleDay({
     ]),
   );
 
+  // Per-employee load for the day. Every employee is listed, so anyone with
+  // nothing booked shows up as free; estimates with no known employee are
+  // grouped as "Unassigned".
+  const loads = new Map<number | null, EmployeeLoad>(
+    employees.map((employee: Employee) => [
+      employee.id,
+      {
+        id: employee.id,
+        name: employeeNames.get(employee.id) ?? `Employee #${employee.id}`,
+        jobs: 0,
+        hours: 0,
+        repairOrderTotal: 0,
+      },
+    ]),
+  );
+  for (const { estimate, total } of rows) {
+    const key = employeeNames.has(estimate.employee_id) ?
+        estimate.employee_id
+      : null;
+    const load = loads.get(key) ?? {
+      id: null,
+      name: "Unassigned",
+      jobs: 0,
+      hours: 0,
+      repairOrderTotal: 0,
+    };
+    load.jobs += 1;
+    load.hours += Number(estimate.hours) || 0;
+    if (estimate.estimate_type === "repair_order") {
+      load.repairOrderTotal =
+        (Math.round(load.repairOrderTotal * 100) +
+          Math.round((total ?? 0) * 100)) /
+        100;
+    }
+    loads.set(key, load);
+  }
+  // Busiest first; people with nothing booked last, in name order.
+  const workload = [...loads.values()].sort(
+    (a, b) =>
+      b.hours - a.hours || b.jobs - a.jobs || a.name.localeCompare(b.name),
+  );
+
   return (
     <div className='grid min-w-0 gap-6 lg:grid-cols-[auto_minmax(0,1fr)]'>
-      <Card className='h-fit'>
-        <CardContent>
-          <DayPicker date={date} basePath={basePath} />
-        </CardContent>
-      </Card>
+      <div className='grid h-fit gap-6'>
+        <Card className='h-fit'>
+          <CardContent>
+            <DayPicker date={date} basePath={basePath} />
+          </CardContent>
+        </Card>
+        <Workload loads={workload} />
+      </div>
       <Card className='min-w-0'>
         <CardHeader className='border-b'>
           <CardTitle>{format(parseISO(date), "EEEE, MMMM d, yyyy")}</CardTitle>
-          <CardDescription>
-            {rows.length === 1 ? "1 estimate" : `${rows.length} estimates`}
+          <CardDescription className='flex flex-wrap gap-x-3 gap-y-1'>
+            <span>
+              {rows.length === 1 ? "1 estimate" : `${rows.length} estimates`}
+            </span>
+            {repairOrders.length > 0 && (
+              <span>
+                Repair orders total{" "}
+                <span className='font-semibold text-foreground tabular-nums'>
+                  {formatCurrency(dayTotal)}
+                </span>
+                {repairOrders.length > 1 && ` (${repairOrders.length})`}
+              </span>
+            )}
+            {missingTotals > 0 && (
+              <span className='text-destructive'>
+                {missingTotals === 1 ?
+                  "1 repair order's total couldn't be loaded"
+                : `${missingTotals} repair orders' totals couldn't be loaded`}
+              </span>
+            )}
           </CardDescription>
           <CardAction>
             <DayCapacity
@@ -118,11 +208,13 @@ export default async function ScheduleDay({
               Nothing booked for this day.
             </p>
           : <ul className='grid gap-2'>
-              {rows.map(({ estimate, car, customer }) => (
-                <li key={estimate.id}>
+              {rows.map(({ estimate, car, customer, total }) => (
+                // The Edit button sits beside the row's link, not inside it:
+                // a button can't be nested in a link.
+                <li key={estimate.id} className='flex items-center gap-2'>
                   <Button
                     variant='outline'
-                    className='h-auto w-full justify-between gap-4 py-2.5 text-left'
+                    className='h-auto min-w-0 flex-1 justify-between gap-4 py-2.5 text-left'
                     nativeButton={false}
                     render={<Link href={`/estimates/${estimate.id}`} />}>
                     <span className='grid min-w-0 gap-0.5'>
@@ -151,10 +243,20 @@ export default async function ScheduleDay({
                           estimate.estimate_type}
                       </span>
                       <span>{estimate.hours} h</span>
+                      {total !== null && (
+                        <span className='tabular-nums'>
+                          {formatCurrency(total)}
+                        </span>
+                      )}
                       <span className='text-foreground'>#{estimate.id}</span>
                       <ChevronRight aria-hidden='true' />
                     </span>
                   </Button>
+                  <EstimateForm
+                    estimate={estimate}
+                    car_id={estimate.car_id}
+                    employees={employees.length ? employees : undefined}
+                  />
                 </li>
               ))}
             </ul>
