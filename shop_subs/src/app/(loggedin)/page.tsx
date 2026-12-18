@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import { format, parseISO } from "date-fns";
-import CustomerSearch from "@/app/(loggedin)/ui/customer-search";
-import CarSearch from "@/app/(loggedin)/ui/car-search";
 import EstimateForm from "@/app/(loggedin)/ui/estimate-form";
 import ScheduleDay, { isDayParam } from "./schedule/schedule-day";
 import TodayRedirect from "./schedule/today-redirect";
@@ -12,7 +10,8 @@ function Loading({ label }: { label: string }) {
 }
 
 // Dashboard: the week at a glance, the selected day's schedule with each
-// employee's workload, and the customer and vehicle searches.
+// employee's workload, and the day's totals. (Customer and vehicle search
+// live on the Customers and Cars pages.)
 export default async function Home({
   searchParams,
 }: {
@@ -30,7 +29,7 @@ export default async function Home({
           <h1 className='text-2xl font-semibold'>Dashboard</h1>
           <p className='text-sm text-muted-foreground'>
             {format(parseISO(date), "EEEE, MMMM d, yyyy")}: the week ahead, the
-            day&apos;s work by employee, and customer and vehicle search.
+            day&apos;s work by employee, and the day&apos;s totals.
           </p>
         </div>
         {/* Keyed by day so a new estimate starts on the day being viewed. */}
@@ -46,12 +45,8 @@ export default async function Home({
         <WeekOverview date={date} basePath='/' />
       </Suspense>
       <Suspense fallback={<Loading label='Loading schedule...' />}>
-        <ScheduleDay date={date} basePath='/' />
+        <ScheduleDay date={date} basePath='/' showTotals />
       </Suspense>
-      <div className='grid min-w-0 gap-6 lg:grid-cols-2'>
-        <CustomerSearch />
-        <CarSearch />
-      </div>
     </section>
   );
 }
