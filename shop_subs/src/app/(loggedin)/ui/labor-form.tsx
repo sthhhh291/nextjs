@@ -1,7 +1,7 @@
 "use client";
 import { saveLabor } from "@/actions/labor";
 import { getadmin } from "@/actions/admin";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import type { Labor } from "@/types";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -24,6 +24,12 @@ function laborPrice(rate: number, hours: number) {
   return Math.round(rate * hours * 100) / 100;
 }
 
+type SaveState = {
+  error: string | null;
+  success: boolean;
+  labor: Labor | null;
+};
+
 export default function SubForm(params: {
   labor: Labor | null;
   sub_id: number;
@@ -34,17 +40,34 @@ export default function SubForm(params: {
   const sub_id = params.sub_id;
   const [open, setOpen] = useDialogOpen(params.control);
   const buttonAction = data ? "Save" : "Add labor";
-  const [state, formAction] = useActionState(saveLabor, {
-    error: null,
-    success: false,
-    labor: null,
-  });
+  const [state, formAction] = useActionState(
+    async (prev: SaveState, formData: FormData): Promise<SaveState> => {
+      let result: SaveState;
+      try {
+        result = await saveLabor(prev, formData);
+      } catch {
+        result = {
+          error: "Couldn't save. Check your connection and try again.",
+          success: false,
+          labor: null,
+        };
+      }
+      // Stay open if the save failed, so the error can be read.
+      if (result.success) startTransition(() => setOpen(false));
+      return result;
+    },
+    { error: null, success: false, labor: null },
+  );
+  // A result from before the dialog was last opened; its error is not shown.
+  const [oldState, setOldState] = useState<typeof state>();
+  const error = state === oldState ? null : state.error;
   const [description, setDescription] = useState(data?.description || "");
   const [hours, setHours] = useState(data?.hours || 0);
   const [rate, setRate] = useState(data?.rate || 0);
   const [price, setPrice] = useState(data?.price || 0);
   // Hours as last typed, for when the labor rate arrives after typing starts.
   const latestHours = useRef(hours);
+  const shopRate = useRef(0);
   const isNew = !data;
 
   // Start new items at the shop's labor rate. Saved items keep their own rate
@@ -57,6 +80,7 @@ export default function SubForm(params: {
       try {
         const admin = await getadmin();
         if (active) {
+          shopRate.current = admin.labor_rate;
           setRate(admin.labor_rate);
           setPrice(laborPrice(admin.labor_rate, latestHours.current));
         }
@@ -85,8 +109,23 @@ export default function SubForm(params: {
     setPrice(laborPrice(rate, next));
   }
 
+  // "Add labor" starts blank every time, not with the last item added.
+  function changeOpen(next: boolean) {
+    if (next) {
+      setOldState(state);
+      if (isNew) {
+        latestHours.current = 0;
+        setDescription("");
+        setHours(0);
+        setRate(shopRate.current);
+        setPrice(0);
+      }
+    }
+    setOpen(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       {!params.control && (
         <DialogTrigger
           render={
@@ -105,7 +144,6 @@ export default function SubForm(params: {
         </DialogHeader>
         <form
           action={formAction}
-          onSubmit={() => setOpen(false)}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
           <input type='hidden' name='sub_estimate_id' value={sub_id} />
@@ -154,9 +192,9 @@ export default function SubForm(params: {
               />
             </Field>
           </FieldGroup>
-          {state.error && (
+          {error && (
             <p className='text-sm text-destructive sm:col-span-2'>
-              {state.error}
+              {error}
             </p>
           )}
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>

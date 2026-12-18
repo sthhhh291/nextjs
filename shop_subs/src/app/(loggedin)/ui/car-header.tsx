@@ -66,7 +66,7 @@ export default function CarHeader({
                   title={`Delete ${vehicleTitle(car)}?`}
                   description={
                     estimateCount > 0 ?
-                      `This vehicle has ${estimates}. Deleting it can't be undone.`
+                      `This also deletes its ${estimates}, including all services, labor, parts and oil. This can't be undone.`
                     : undefined
                   }
                   confirmLabel='Delete vehicle'
