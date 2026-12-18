@@ -1,6 +1,6 @@
 "use client";
 import { saveOil } from "@/actions/oil";
-import { useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import type { Part } from "@/types";
 import {
   Dialog,
@@ -18,6 +18,29 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Save } from "lucide-react";
 
+// What was typed in the form, in the shape of a saved item.
+function typedOil(formData: FormData): Part {
+  const text = (name: string) => String(formData.get(name) ?? "");
+  const number = (name: string) => Number(formData.get(name) ?? 0);
+  return {
+    id: number("id"),
+    sub_estimate_id: number("sub_estimate_id"),
+    description: text("description"),
+    manufacturer: text("manufacturer"),
+    part_number: text("part_number"),
+    quantity: number("quantity"),
+    cost: number("cost"),
+    list: number("list"),
+    price: number("price"),
+  };
+}
+
+type SaveState = {
+  error: string | null;
+  success: boolean;
+  oil: Part | null;
+};
+
 export default function SubForm(params: {
   oil: Part | null;
   sub_id: number;
@@ -28,27 +51,41 @@ export default function SubForm(params: {
   const sub_id = params.sub_id;
   const [open, setOpen] = useDialogOpen(params.control);
   const buttonAction = data ? "Save" : "Add oil";
-  const [state, formAction] = useActionState(saveOil, {
-    error: null,
-    success: false,
-    oil: data || null,
-  });
-  // const [description, setDescription] = useState(data?.description || "");
-  // const [manufacturer, setManufacturer] = useState(data?.manufacturer || "");
-  // const [part_number, setpartNumber] = useState(data?.part_number || "");
-  // const [quantity, setQuantity] = useState(data?.quantity || 0);
-  // const [cost, setCost] = useState(data?.cost || 0);
-  // const [list, setList] = useState(data?.list || 0);
-  // const [price, setPrice] = useState(data?.price || 0);
+  const [state, formAction] = useActionState(
+    async (prev: SaveState, formData: FormData): Promise<SaveState> => {
+      let result: SaveState;
+      try {
+        result = await saveOil(prev, formData);
+      } catch {
+        result = {
+          error: "Couldn't save. Check your connection and try again.",
+          success: false,
+          oil: null,
+        };
+      }
+      // Stay open if the save failed, so the error can be read.
+      if (!result.success) return { ...result, oil: typedOil(formData) };
+      startTransition(() => setOpen(false));
+      return result;
+    },
+    { error: null, success: false, oil: null },
+  );
+  // A result from before the dialog was last opened; its error is not shown.
+  const [oldState, setOldState] = useState<typeof state>();
+  const error = state === oldState ? null : state.error;
+  // The form is cleared after every save, so a failed one refills it with what
+  // was typed.
+  const values = error ? state.oil : data;
 
-  // useEffect(() => {
-  //   if (!isPending && state.success) {
-  //     startTransition(() => setOpen(false));
-  //   }
-  // }, [isPending, state.success, setOpen]);
+  function changeOpen(next: boolean) {
+    if (next) {
+      setOldState(state);
+    }
+    setOpen(next);
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       {!params.control && (
         <DialogTrigger
           render={
@@ -65,7 +102,6 @@ export default function SubForm(params: {
         </DialogHeader>
         <form
           action={formAction}
-          onSubmit={() => setOpen(false)}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
           <input type='hidden' name='sub_estimate_id' value={sub_id} />
@@ -76,9 +112,7 @@ export default function SubForm(params: {
                 type='text'
                 name='description'
                 placeholder='Description...'
-                defaultValue={data?.description || ""}
-                // value={description}
-                // onChange={(e) => setDescription(e.target.value)}
+                defaultValue={values?.description || ""}
               />
             </Field>
             <Field>
@@ -87,9 +121,7 @@ export default function SubForm(params: {
                 type='text'
                 name='manufacturer'
                 placeholder='Manufacturer Number...'
-                defaultValue={data?.manufacturer || ""}
-                // value={manufacturer}
-                // onChange={(e) => setManufacturer(e.target.value)}
+                defaultValue={values?.manufacturer || ""}
               />
             </Field>
             <Field>
@@ -98,9 +130,7 @@ export default function SubForm(params: {
                 type='text'
                 name='part_number'
                 placeholder='Part Number...'
-                defaultValue={data?.part_number || ""}
-                // value={part_number}
-                // onChange={(e) => setpartNumber(e.target.value)}
+                defaultValue={values?.part_number || ""}
               />
             </Field>
             <Field>
@@ -110,9 +140,7 @@ export default function SubForm(params: {
                 step={1}
                 name='quantity'
                 placeholder='Quantity...'
-                defaultValue={data?.quantity || 1}
-                // value={quantity}
-                // onChange={(e) => setQuantity(Number(e.target.value))}
+                defaultValue={values?.quantity ?? 1}
               />
             </Field>
             <Field>
@@ -122,9 +150,7 @@ export default function SubForm(params: {
                 step={0.01}
                 name='cost'
                 placeholder='Oil Cost...'
-                defaultValue={data?.cost || 0}
-                // value={cost}
-                // onChange={(e) => setCost(Number(e.target.value))}
+                defaultValue={values?.cost || 0}
               />
             </Field>
             <Field>
@@ -134,9 +160,7 @@ export default function SubForm(params: {
                 name='list'
                 step={0.01}
                 placeholder='Price...'
-                defaultValue={data?.list || 0}
-                // value={list}
-                // onChange={(e) => setList(Number(e.target.value))}
+                defaultValue={values?.list || 0}
               />
             </Field>
             <Field>
@@ -146,15 +170,13 @@ export default function SubForm(params: {
                 name='price'
                 step={0.01}
                 placeholder='Price...'
-                defaultValue={data?.price || 0}
-                // value={price}
-                // onChange={(e) => setPrice(Number(e.target.value))}
+                defaultValue={values?.price || 0}
               />
             </Field>
           </FieldGroup>
-          {state.error && (
+          {error && (
             <p className='text-sm text-destructive sm:col-span-2'>
-              {state.error}
+              {error}
             </p>
           )}
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>

@@ -20,6 +20,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Save } from "lucide-react";
 
+const DEFAULT_MARKUP = 1.86;
+
 function roundCents(value: number) {
   return Math.round(value * 100) / 100;
 }
@@ -86,6 +88,9 @@ export default function SubForm(params: {
     success: false,
     parts: null,
   });
+  // A result from before the dialog was last opened; its error is not shown.
+  const [oldState, setOldState] = useState<typeof state>();
+  const error = state === oldState ? null : state.error;
   const [description, setDescription] = useState(data?.description || "");
   const [manufacturer, setManufacturer] = useState(data?.manufacturer || "");
   const [part_number, setPartNumber] = useState(data?.part_number || "");
@@ -96,7 +101,7 @@ export default function SubForm(params: {
   const [markups, setMarkups] = useState<Markup[]>([]);
   // For a saved part, the markup its price works out to.
   const [markup, setMarkup] = useState(
-    data && data.cost > 0 ? roundCents(data.price / data.cost) : 1.86,
+    data && data.cost > 0 ? roundCents(data.price / data.cost) : DEFAULT_MARKUP,
   );
   const savedCost = data?.cost || 0;
   const latestCost = useRef(savedCost);
@@ -147,8 +152,27 @@ export default function SubForm(params: {
     applyMarkup(markupFor(next, markups), next);
   }
 
+  // "Add part" starts blank every time, not with the last item added.
+  function changeOpen(next: boolean) {
+    if (next) {
+      setOldState(state);
+      if (!data) {
+        latestCost.current = 0;
+        setDescription("");
+        setManufacturer("");
+        setPartNumber("");
+        setQuantity(0);
+        setCost(0);
+        setList(0);
+        setPrice(0);
+        setMarkup(DEFAULT_MARKUP);
+      }
+    }
+    setOpen(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       {!params.control && (
         <DialogTrigger
           render={
@@ -255,9 +279,9 @@ export default function SubForm(params: {
               />
             </Field>
           </FieldGroup>
-          {state.error && (
+          {error && (
             <p className='text-sm text-destructive sm:col-span-2'>
-              {state.error}
+              {error}
             </p>
           )}
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
