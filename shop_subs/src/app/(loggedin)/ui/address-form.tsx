@@ -5,7 +5,6 @@ import type { Address } from "@/types";
 import { useState, useEffect } from "react";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -13,13 +12,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
+import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
-import { Plus, Save, SquarePen } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 
 export default function AddressForm(params: {
   address: Address | null;
   customer_id: number;
+  /** The menu that opens this dialog. */
+  control: DialogControl;
 }) {
   const data = params.address;
   const id = params.address?.id;
@@ -33,28 +34,15 @@ export default function AddressForm(params: {
   const [city, setCity] = useState(data?.city || "");
   const [stateAd, setStateAd] = useState(data?.state || "");
   const [zip_code, setZipCode] = useState(data?.zip_code || "");
-  const [open, setOpen] = useState(false);
+  const { open, onOpenChange: setOpen } = params.control;
   useEffect(() => {
     if (!isPending && state.success) {
       startTransition(() => setOpen(false));
     }
-  }, [isPending, state.success]);
+  }, [isPending, state.success, setOpen]);
   const buttonAction = data ? "Save" : "Add address";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
-            aria-label={data ? "Edit address" : undefined}>
-            {data ? "Edit" : "Add address"}
-            {data ?
-              <SquarePen data-icon='inline-end' aria-hidden='true' />
-            : <Plus data-icon='inline-end' aria-hidden='true' />}
-          </Button>
-        }
-      />
       <DialogContent>
         <form action={formAction}>
           <DialogHeader className='mb-5'>

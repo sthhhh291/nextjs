@@ -25,6 +25,8 @@ import { Plus, Save, SquarePen } from "lucide-react";
 export default function CarForm(params: {
   car: Car | null;
   customer_id: number;
+  /** Show the Edit button as a full-size outlined button, for page headers. */
+  outlined?: boolean;
 }) {
   const data = params.car;
   const customer_id = params.customer_id;
@@ -47,8 +49,13 @@ export default function CarForm(params: {
       <DialogTrigger
         render={
           <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
+            variant={
+              !data ? "default"
+              : params.outlined ?
+                "outline"
+              : "ghost"
+            }
+            size={data && !params.outlined ? "sm" : "default"}
             aria-label={data ? "Edit vehicle" : undefined}>
             {data ? "Edit" : "Add vehicle"}
             {data ?

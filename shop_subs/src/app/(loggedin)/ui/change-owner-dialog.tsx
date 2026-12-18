@@ -1,33 +1,37 @@
 "use client";
 
 import { changeCarOwner } from "@/actions/car";
+import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import type { Car, Customer } from "@/types";
-import { Save, UserPen } from "lucide-react";
+import { Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import CustomerComboBox from "./customer-combobox";
 
 // Move a vehicle to a different customer. Its estimates go with it.
-export default function ChangeOwnerDialog({ car }: { car: Car }) {
+export default function ChangeOwnerDialog({
+  car,
+  control,
+}: {
+  car: Car;
+  control: DialogControl;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [owner, setOwner] = useState<Customer | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    control.onOpenChange(next);
     if (!next) {
       setOwner(null);
       setError(null);
@@ -47,15 +51,7 @@ export default function ChangeOwnerDialog({ car }: { car: Car }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          <Button variant='ghost' size='sm'>
-            Change owner
-            <UserPen data-icon='inline-end' aria-hidden='true' />
-          </Button>
-        }
-      />
+    <Dialog open={control.open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Change owner</DialogTitle>
