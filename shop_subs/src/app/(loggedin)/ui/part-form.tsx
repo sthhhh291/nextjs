@@ -3,7 +3,7 @@ import { savePart } from "@/actions/parts";
 import { getMarkup } from "@/actions/markup";
 import { startTransition, useActionState } from "react";
 import type { Markup, Part } from "@/types";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,16 +12,74 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useDialogOpen } from "@/lib/use-dialog-open";
+import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldGroup, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Save, SquarePen } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 
-export default function SubForm(params: { part: Part | null; sub_id: number }) {
+function roundCents(value: number) {
+  return Math.round(value * 100) / 100;
+}
+
+// Markup factor for a part cost, interpolated between the rows of the shop's
+// markup table and rounded to 2 decimals.
+function markupFor(num: number, markups: Markup[]): number {
+  return roundCents(interpolateMarkup(num, markups));
+}
+
+function interpolateMarkup(num: number, markups: Markup[]): number {
+  const sortedMarkups = [...markups]
+    .filter(
+      (markup) =>
+        Number.isFinite(Number(markup.amount)) &&
+        Number.isFinite(Number(markup.markup_factor)),
+    )
+    .sort((a, b) => Number(a.amount) - Number(b.amount));
+
+  if (sortedMarkups.length === 0) {
+    return 1;
+  }
+
+  const first = sortedMarkups[0];
+  const last = sortedMarkups[sortedMarkups.length - 1];
+
+  if (num <= Number(first.amount)) {
+    return Number(first.markup_factor);
+  }
+
+  if (num >= Number(last.amount)) {
+    return Number(last.markup_factor);
+  }
+
+  for (let index = 1; index < sortedMarkups.length; index++) {
+    const lower = sortedMarkups[index - 1];
+    const upper = sortedMarkups[index];
+
+    const lowAmount = Number(lower.amount);
+    const highAmount = Number(upper.amount);
+    if (num <= highAmount) {
+      const position = (num - lowAmount) / (highAmount - lowAmount);
+      const lowFactor = Number(lower.markup_factor);
+      const highFactor = Number(upper.markup_factor);
+      return lowFactor + position * (highFactor - lowFactor);
+    }
+  }
+
+  return Number(last.markup_factor);
+}
+
+export default function SubForm(params: {
+  part: Part | null;
+  sub_id: number;
+  /** Set when a menu opens this dialog; hides its own button. */
+  control?: DialogControl;
+}) {
   const data = params.part;
   const sub_id = params.sub_id;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDialogOpen(params.control);
   const buttonAction = data ? "Save" : "Add part";
   const [state, formAction, isPending] = useActionState(savePart, {
     error: null,
@@ -36,13 +94,18 @@ export default function SubForm(params: { part: Part | null; sub_id: number }) {
   const [list, setList] = useState(data?.list || 0);
   const [price, setPrice] = useState(data?.price || 0);
   const [markups, setMarkups] = useState<Markup[]>([]);
-  const [markup, setMarkup] = useState(1.86);
+  // For a saved part, the markup its price works out to.
+  const [markup, setMarkup] = useState(
+    data && data.cost > 0 ? roundCents(data.price / data.cost) : 1.86,
+  );
+  const savedCost = data?.cost || 0;
+  const latestCost = useRef(savedCost);
 
   useEffect(() => {
     if (!isPending && state.success) {
       startTransition(() => setOpen(false));
     }
-  }, [isPending, state.success]);
+  }, [isPending, state.success, setOpen]);
 
   // load markup tables
   useEffect(() => {
@@ -50,12 +113,15 @@ export default function SubForm(params: { part: Part | null; sub_id: number }) {
 
     const loadMarkup = async () => {
       try {
-        const data = await getMarkup();
-        if (active) {
-          setMarkups(data);
+        const table: Markup[] = await getMarkup();
+        if (!active) return;
+        setMarkups(table);
+        // The cost may have been typed before the table arrived.
+        if (latestCost.current !== savedCost) {
+          applyMarkup(markupFor(latestCost.current, table), latestCost.current);
         }
       } catch (error) {
-        console.error("Failed to load admin:", error);
+        console.error("Failed to load markup:", error);
       }
     };
 
@@ -64,80 +130,35 @@ export default function SubForm(params: { part: Part | null; sub_id: number }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [savedCost]);
 
-  // calculate price when cost changes
-  useEffect(() => {
-    function calculateMarkup(num: number): number {
-      const sortedMarkups = [...markups]
-        .filter(
-          (markup) =>
-            Number.isFinite(Number(markup.amount)) &&
-            Number.isFinite(Number(markup.markup_factor)),
-        )
-        .sort((a, b) => Number(a.amount) - Number(b.amount));
+  function applyMarkup(nextMarkup: number, nextCost: number) {
+    const nextPrice = roundCents(nextMarkup * nextCost);
+    setMarkup(nextMarkup);
+    setPrice(nextPrice);
+    setList(nextPrice);
+  }
 
-      if (sortedMarkups.length === 0) {
-        return 1;
-      }
-
-      const first = sortedMarkups[0];
-      const last = sortedMarkups[sortedMarkups.length - 1];
-
-      if (num <= Number(first.amount)) {
-        return Number(first.markup_factor);
-      }
-
-      if (num >= Number(last.amount)) {
-        return Number(last.markup_factor);
-      }
-
-      for (let index = 1; index < sortedMarkups.length; index++) {
-        const lower = sortedMarkups[index - 1];
-        const upper = sortedMarkups[index];
-
-        const lowAmount = Number(lower.amount);
-        const highAmount = Number(upper.amount);
-        if (num <= highAmount) {
-          const position = (num - lowAmount) / (highAmount - lowAmount);
-          const lowFactor = Number(lower.markup_factor);
-          const highFactor = Number(upper.markup_factor);
-          return lowFactor + position * (highFactor - lowFactor);
-        }
-      }
-
-      return Number(last.markup_factor);
-    }
-
-    const factor = Math.round(calculateMarkup(cost) * 100) / 100;
-    startTransition(() => {
-      // setPrice(cost * factor)
-      setMarkup(factor);
-    });
-  }, [cost, markups]);
-
-  useEffect(() => {
-    startTransition(() => {
-      setPrice(Math.round(markup * cost * 100) / 100);
-      setList(Math.round(markup * cost * 100) / 100);
-    });
-  }, [markup, cost]);
+  // Prices are recalculated only when the cost or markup is edited, so opening
+  // a saved part never changes a price that was set by hand.
+  function changeCost(next: number) {
+    latestCost.current = next;
+    setCost(next);
+    applyMarkup(markupFor(next, markups), next);
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
-            aria-label={data ? "Edit part" : undefined}>
-            {data ? "Edit" : "Add part"}
-            {data ?
-              <SquarePen data-icon='inline-end' aria-hidden='true' />
-            : <Plus data-icon='inline-end' aria-hidden='true' />}
-          </Button>
-        }
-      />
+      {!params.control && (
+        <DialogTrigger
+          render={
+            <Button variant='outline' size='sm'>
+              Add part
+              <Plus data-icon='inline-end' aria-hidden='true' />
+            </Button>
+          }
+        />
+      )}
       <DialogContent className='sm:max-w-2xl'>
         <DialogHeader>
           <DialogTitle>{data ? "Edit part" : "New part"}</DialogTitle>
@@ -197,7 +218,7 @@ export default function SubForm(params: { part: Part | null; sub_id: number }) {
                 name='markup'
                 placeholder='Part Markup...'
                 value={markup}
-                onChange={(e) => setMarkup(Number(e.target.value))}
+                onChange={(e) => applyMarkup(Number(e.target.value), cost)}
               />
             </Field>
             <Field>
@@ -208,7 +229,7 @@ export default function SubForm(params: { part: Part | null; sub_id: number }) {
                 name='cost'
                 placeholder='Part Cost...'
                 value={cost}
-                onChange={(e) => setCost(Number(e.target.value))}
+                onChange={(e) => changeCost(Number(e.target.value))}
               />
             </Field>
             <Field>

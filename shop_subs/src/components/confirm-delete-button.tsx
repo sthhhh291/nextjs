@@ -4,6 +4,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { useState, useTransition } from "react";
 import { LoaderCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useDialogOpen } from "@/lib/use-dialog-open";
+import type { DialogControl } from "@/components/dialog-menu";
 import {
   Dialog,
   DialogClose,
@@ -38,6 +40,8 @@ type ConfirmDeleteButtonProps = {
    * and offers only Cancel.
    */
   blockedReason?: string;
+  /** Set when a menu opens this dialog; hides its own button. */
+  control?: DialogControl;
 } & Pick<ComponentProps<typeof Button>, "size" | "className" | "aria-label">;
 
 // A destructive "Delete" button that asks for confirmation in a dialog
@@ -51,9 +55,10 @@ export function ConfirmDeleteButton({
   label = "Delete",
   confirmLabel = "Delete",
   blockedReason,
+  control,
   ...triggerProps
 }: ConfirmDeleteButtonProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDialogOpen(control);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -86,11 +91,15 @@ export function ConfirmDeleteButton({
         setOpen(next);
         if (!next) setError(null);
       }}>
-      <DialogTrigger
-        render={<Button type='button' variant='destructive' {...triggerProps} />}>
-        {label}
-        <Trash2 data-icon='inline-end' aria-hidden='true' />
-      </DialogTrigger>
+      {!control && (
+        <DialogTrigger
+          render={
+            <Button type='button' variant='destructive' {...triggerProps} />
+          }>
+          {label}
+          <Trash2 data-icon='inline-end' aria-hidden='true' />
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

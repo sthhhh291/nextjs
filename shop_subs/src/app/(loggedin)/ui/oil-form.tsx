@@ -1,8 +1,7 @@
 "use client";
 import { saveOil } from "@/actions/oil";
-import { startTransition, useActionState } from "react";
+import { useActionState } from "react";
 import type { Part } from "@/types";
-import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,16 +10,23 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useDialogOpen } from "@/lib/use-dialog-open";
+import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldGroup, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Save, SquarePen } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 
-export default function SubForm(params: { oil: Part | null; sub_id: number }) {
+export default function SubForm(params: {
+  oil: Part | null;
+  sub_id: number;
+  /** Set when a menu opens this dialog; hides its own button. */
+  control?: DialogControl;
+}) {
   const data = params.oil;
   const sub_id = params.sub_id;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDialogOpen(params.control);
   const buttonAction = data ? "Save" : "Add oil";
   const [state, formAction] = useActionState(saveOil, {
     error: null,
@@ -39,23 +45,20 @@ export default function SubForm(params: { oil: Part | null; sub_id: number }) {
   //   if (!isPending && state.success) {
   //     startTransition(() => setOpen(false));
   //   }
-  // }, [isPending, state.success]);
+  // }, [isPending, state.success, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
-            aria-label={data ? "Edit oil item" : undefined}>
-            {data ? "Edit" : "Add oil"}
-            {data ?
-              <SquarePen data-icon='inline-end' aria-hidden='true' />
-            : <Plus data-icon='inline-end' aria-hidden='true' />}
-          </Button>
-        }
-      />
+      {!params.control && (
+        <DialogTrigger
+          render={
+            <Button variant='outline' size='sm'>
+              Add oil
+              <Plus data-icon='inline-end' aria-hidden='true' />
+            </Button>
+          }
+        />
+      )}
       <DialogContent className='sm:max-w-2xl'>
         <DialogHeader>
           <DialogTitle>{data ? "Edit oil item" : "New oil item"}</DialogTitle>

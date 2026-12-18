@@ -143,10 +143,17 @@ export const saveSubEstimate = async (
   }
 };
 
-// delete a car by id
-export const deleteSubEstimate = async (id: number, estimateId: number) => {
+// delete a job by id. Returns an error message instead of throwing, because
+// Next.js hides the message of errors thrown from server actions.
+export const deleteSubEstimate = async (
+  id: number,
+  estimateId: number,
+): Promise<{ success: boolean; error: string | null }> => {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    return { success: false, error: "Please sign in again." };
+  }
   const res = await fetch(`${baseUrl}/sub-estimates/${id}`, {
     method: "DELETE",
     headers: {
@@ -160,9 +167,14 @@ export const deleteSubEstimate = async (id: number, estimateId: number) => {
       statusText: res.statusText,
       body: errorBody,
     });
-    throw new Error(`Failed to delete sub (${res.status})`);
+    return {
+      success: false,
+      error: `Could not delete the service (${res.status}).`,
+    };
   }
   revalidatePath(`/estimates/${estimateId}`);
+  revalidatePath(`/print/${estimateId}`);
+  return { success: true, error: null };
 };
 
 // get labor, parts, oils by sub id

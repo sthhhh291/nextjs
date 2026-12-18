@@ -2,21 +2,20 @@
 
 import { changeEstimateCar } from "@/actions/estimate";
 import { SubmitButton } from "@/components/submit-button";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import type { CarCustomer, Estimate } from "@/types";
-import { CarFront, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import type { DialogControl } from "@/components/dialog-menu";
 import CarComboBox from "./car-combobox";
 import VehicleQuickAdd from "./vehicle-quick-add";
 
@@ -24,18 +23,20 @@ import VehicleQuickAdd from "./vehicle-quick-add";
 // the spot (for an existing customer or a new one).
 export default function ChangeVehicleDialog({
   estimate,
+  control,
 }: {
   estimate: Estimate;
+  /** Opened from the estimate's "⋯" menu. */
+  control: DialogControl;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [car, setCar] = useState<CarCustomer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inputId = useId();
   const sameCar = car?.id === estimate.car_id;
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    control.onOpenChange(next);
     if (!next) {
       setCar(null);
       setError(null);
@@ -55,15 +56,7 @@ export default function ChangeVehicleDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          <Button variant='ghost' size='sm'>
-            Change vehicle
-            <CarFront data-icon='inline-end' aria-hidden='true' />
-          </Button>
-        }
-      />
+    <Dialog open={control.open} onOpenChange={handleOpenChange}>
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>Change vehicle</DialogTitle>

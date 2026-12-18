@@ -2,7 +2,7 @@
 import { saveSubEstimate } from "@/actions/sub-estimate";
 import { startTransition, useActionState } from "react";
 import type { Sub_estimate } from "@/types";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,8 +11,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useDialogOpen } from "@/lib/use-dialog-open";
+import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
-import { Plus, Save, SquarePen } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 import { FieldGroup, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,36 +22,37 @@ import { Label } from "@/components/ui/label";
 export default function SubForm(params: {
   sub: Sub_estimate | null;
   estimate_id: number;
+  /** Set when a menu opens this dialog; hides its own button. */
+  control?: DialogControl;
 }) {
   const data = params.sub;
   const estimate_id = params.estimate_id;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDialogOpen(params.control);
   const buttonAction = data ? "Save" : "Add service";
   const [state, formAction, isPending] = useActionState(saveSubEstimate, {
     error: null,
     success: false,
     sub: null,
   });
-  const [description, setDescription] = useState(data?.description || "");
 
   useEffect(() => {
     if (!isPending && state.success) {
       startTransition(() => setOpen(false));
     }
-  }, [isPending, state.success]);
+  }, [isPending, state.success, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button variant={data ? "outline" : "default"}>
-            {data ? "Edit service" : "Add service"}
-            {data ?
-              <SquarePen data-icon='inline-end' aria-hidden='true' />
-            : <Plus data-icon='inline-end' aria-hidden='true' />}
-          </Button>
-        }
-      />
+      {!params.control && (
+        <DialogTrigger
+          render={
+            <Button>
+              Add service
+              <Plus data-icon='inline-end' aria-hidden='true' />
+            </Button>
+          }
+        />
+      )}
       <DialogContent className='sm:max-w-2xl'>
         <DialogHeader>
           <DialogTitle>{data ? "Edit service" : "New service"}</DialogTitle>

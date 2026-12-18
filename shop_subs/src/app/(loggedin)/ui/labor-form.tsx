@@ -1,9 +1,9 @@
 "use client";
 import { saveLabor } from "@/actions/labor";
 import { getadmin } from "@/actions/admin";
-import { startTransition, useActionState } from "react";
+import { useActionState } from "react";
 import type { Labor } from "@/types";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,20 +12,27 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useDialogOpen } from "@/lib/use-dialog-open";
+import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldGroup, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Save, SquarePen } from "lucide-react";
-// import { useEffect } from "react";
+import { Plus, Save } from "lucide-react";
+
+function laborPrice(rate: number, hours: number) {
+  return Math.round(rate * hours * 100) / 100;
+}
 
 export default function SubForm(params: {
   labor: Labor | null;
   sub_id: number;
+  /** Set when a menu opens this dialog; hides its own button. */
+  control?: DialogControl;
 }) {
   const data = params.labor;
   const sub_id = params.sub_id;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDialogOpen(params.control);
   const buttonAction = data ? "Save" : "Add labor";
   const [state, formAction] = useActionState(saveLabor, {
     error: null,
@@ -36,17 +43,22 @@ export default function SubForm(params: {
   const [hours, setHours] = useState(data?.hours || 0);
   const [rate, setRate] = useState(data?.rate || 0);
   const [price, setPrice] = useState(data?.price || 0);
-  // const [admin, setAdmin] = useState<Admin>();
+  // Hours as last typed, for when the labor rate arrives after typing starts.
+  const latestHours = useRef(hours);
+  const isNew = !data;
 
-  // load labor rate from admin
+  // Start new items at the shop's labor rate. Saved items keep their own rate
+  // and price until someone changes them.
   useEffect(() => {
+    if (!isNew) return;
     let active = true;
 
     const loadAdmin = async () => {
       try {
-        const data = await getadmin();
+        const admin = await getadmin();
         if (active) {
-          setRate(data.labor_rate);
+          setRate(admin.labor_rate);
+          setPrice(laborPrice(admin.labor_rate, latestHours.current));
         }
       } catch (error) {
         console.error("Failed to load admin:", error);
@@ -58,28 +70,33 @@ export default function SubForm(params: {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isNew]);
 
-  // calculate labor price on hours/rate change
-  useEffect(() => {
-    startTransition(() => setPrice(rate * hours));
-  }, [rate, hours]);
+  // The price is recalculated only here, when the rate or hours are edited, so
+  // opening a saved item never changes it.
+  function changeRate(next: number) {
+    setRate(next);
+    setPrice(laborPrice(next, hours));
+  }
+
+  function changeHours(next: number) {
+    latestHours.current = next;
+    setHours(next);
+    setPrice(laborPrice(rate, next));
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
-            aria-label={data ? "Edit labor item" : undefined}>
-            {data ? "Edit" : "Add labor"}
-            {data ?
-              <SquarePen data-icon='inline-end' aria-hidden='true' />
-            : <Plus data-icon='inline-end' aria-hidden='true' />}
-          </Button>
-        }
-      />
+      {!params.control && (
+        <DialogTrigger
+          render={
+            <Button variant='outline' size='sm'>
+              Add labor
+              <Plus data-icon='inline-end' aria-hidden='true' />
+            </Button>
+          }
+        />
+      )}
       <DialogContent className='sm:max-w-2xl'>
         <DialogHeader>
           <DialogTitle>
@@ -107,11 +124,11 @@ export default function SubForm(params: {
               <Label htmlFor='rate'>Labor Rate</Label>
               <Input
                 type='number'
-                step={5}
+                step='any'
                 name='rate'
                 placeholder='Labor Rate...'
                 value={rate}
-                onChange={(e) => setRate(Number(e.target.value))}
+                onChange={(e) => changeRate(Number(e.target.value))}
               />
             </Field>
             <Field>
@@ -122,7 +139,7 @@ export default function SubForm(params: {
                 name='hours'
                 placeholder='Labor Hours...'
                 value={hours}
-                onChange={(e) => setHours(Number(e.target.value))}
+                onChange={(e) => changeHours(Number(e.target.value))}
               />
             </Field>
             <Field>

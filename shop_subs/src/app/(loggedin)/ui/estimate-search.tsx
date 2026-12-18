@@ -7,6 +7,7 @@ import {
 } from "@/actions/estimate";
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { estimateTypeLabel } from "@/lib/estimate";
 import { formatDate, parseDay } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -146,9 +147,7 @@ export default function EstimateSearch() {
                   ].join(" · ")}
                 </span>
                 <span className='truncate text-xs font-normal text-muted-foreground'>
-                  {estimate.estimate_type === "repair_order" ?
-                    "Repair order"
-                  : "Estimate"}
+                  {estimateTypeLabel(estimate.estimate_type)}
                   {` · ${estimate.hours} h · #${estimate.id}`}
                 </span>
                 {estimate.private_notes?.trim() && (

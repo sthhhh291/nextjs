@@ -4,84 +4,105 @@ import {
   getTotalsById,
 } from "@/actions/estimate";
 import { getCarById } from "@/actions/car";
-import { getLaborPartsOilBySubId } from "@/actions/sub-estimate";
-import type {
-  Estimate,
-  Car,
-  Customer,
-  Sub_estimate,
-  Phone,
-  Email,
-  Address,
-  Totals,
-} from "@/types";
-import EstimateDetail from "@/app/(loggedin)/ui/estimate-detail";
-import CarDetail from "@/app/(loggedin)/ui/car-detail";
 import {
-  getCustomerAddresses,
   getCustomerById,
   getCustomerEmails,
   getCustomerPhones,
 } from "@/actions/customer";
-import CustomerDetail from "../../ui/customer-detail";
-import SubEstimateCard from "../../ui/sub-estimate-card";
+import { getEmployees } from "@/actions/employees";
+import { getLaborPartsOilBySubId } from "@/actions/sub-estimate";
+import type {
+  Car,
+  Customer,
+  Email,
+  Employee,
+  Estimate,
+  Phone,
+  Sub_estimate,
+  Totals,
+} from "@/types";
+import EstimateHeader from "@/app/(loggedin)/ui/estimate-header";
+import {
+  CustomerSummary,
+  EstimateNotes,
+  TotalsCard,
+  VehicleSummary,
+} from "@/app/(loggedin)/ui/estimate-summary";
+import SubEstimateCard from "@/app/(loggedin)/ui/sub-estimate-card";
+import SubForm from "@/app/(loggedin)/ui/sub-form";
 import { notFound } from "next/navigation";
 
-export default async function CarPage({ params }: { params: { id: string } }) {
+export default async function EstimatePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const estimateId = Number((await params).id);
   const estimatePromise: Promise<Estimate> = getEstimateById(estimateId);
   const subsPromise: Promise<Sub_estimate[]> = getSubsByEstimateId(estimateId);
   const totalsPromise: Promise<Totals> = getTotalsById(estimateId);
-  const [estimate, subs, totals] = await Promise.all([
+  // The page still works without employee names.
+  const employeesPromise: Promise<Employee[]> = getEmployees().catch(() => []);
+  const [estimate, subs, totals, employees] = await Promise.all([
     estimatePromise,
     subsPromise,
     totalsPromise,
+    employeesPromise,
   ]);
   if (!estimate) {
     return notFound();
   }
   const car: Car = await getCarById(estimate.car_id);
-  const customer: Customer = await getCustomerById(car.customer_id);
-  const phonesPromise: Promise<Phone[]> = getCustomerPhones(customer.id);
-  const emailsPromise: Promise<Email[]> = getCustomerEmails(customer.id);
-  const addressesPromise: Promise<Address[]> = getCustomerAddresses(
-    customer.id,
+  const customerPromise: Promise<Customer> = getCustomerById(car.customer_id);
+  const phonesPromise: Promise<Phone[]> = getCustomerPhones(car.customer_id);
+  const emailsPromise: Promise<Email[]> = getCustomerEmails(car.customer_id);
+  const jobsPromise: Promise<Sub_estimate[]> = Promise.all(
+    subs.map(async (sub) => ({
+      ...sub,
+      ...(await getLaborPartsOilBySubId(sub.id)),
+    })),
   );
-  const [phones, emails, addresses] = await Promise.all([
+  const [customer, phones, emails, jobs] = await Promise.all([
+    customerPromise,
     phonesPromise,
     emailsPromise,
-    addressesPromise,
+    jobsPromise,
   ]);
-  for (const sub of subs) {
-    const temp = await getLaborPartsOilBySubId(sub.id);
-    sub.labor = temp.labor;
-    sub.parts = temp.parts;
-    sub.oil = temp.oil;
-    sub.totals = temp.totals;
-  }
 
   return (
     <section className='space-y-6'>
-      <header className='space-y-1'>
-        <h1 className='text-2xl font-semibold'>Estimate details</h1>
-        <p className='text-sm text-muted-foreground'>
-          Customer, vehicle, and service breakdown.
-        </p>
-      </header>
-      <div className='grid min-w-0 gap-6 lg:grid-cols-3'>
-        <CustomerDetail
-          customer={customer}
-          phones={phones}
-          addresses={addresses}
-          emails={emails}
-        />
-        <CarDetail car={car} />
-        <EstimateDetail estimate={estimate} totals={totals} />
-        <div className='grid min-w-0 gap-4 lg:col-span-2 lg:grid-cols-2'>
-          {subs.map((sub) => (
-            <SubEstimateCard key={sub.id} sub={sub} />
+      <EstimateHeader
+        estimate={estimate}
+        car={car}
+        customer={customer}
+        employees={employees}
+      />
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-6'>
+        <div className='grid min-w-0 grid-cols-1 gap-4'>
+          {jobs.map((job) => (
+            <SubEstimateCard key={job.id} sub={job} />
           ))}
+          {jobs.length === 0 && (
+            <p className='rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground'>
+              No services yet. Add one to start listing labor, parts and oil.
+            </p>
+          )}
+          <div>
+            <SubForm sub={null} estimate_id={estimate.id} />
+          </div>
         </div>
+        {/* On small screens the side column dissolves into the page's grid, so
+            the totals can move above the jobs while the rest stays below. */}
+        <aside className='contents lg:sticky lg:top-20 lg:grid lg:gap-4'>
+          <TotalsCard
+            totals={totals}
+            hours={estimate.hours}
+            className='max-lg:order-first'
+          />
+          <CustomerSummary customer={customer} phones={phones} emails={emails} />
+          <VehicleSummary car={car} mileage={estimate.mileage} />
+          <EstimateNotes estimate={estimate} />
+        </aside>
       </div>
     </section>
   );

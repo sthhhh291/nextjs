@@ -1,6 +1,7 @@
 "use client";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import DialogMenu, { type DialogControl } from "@/components/dialog-menu";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import LaborForm from "@/app/(loggedin)/ui/labor-form";
 import PartForm from "@/app/(loggedin)/ui/part-form";
 import { Sub_estimate } from "@/types";
@@ -8,10 +9,12 @@ import { deletePart } from "@/actions/parts";
 import { deleteLabor } from "@/actions/labor";
 import { deleteOil } from "@/actions/oil";
 import OilForm from "./oil-form";
+import SubForm from "./sub-form";
 import { cn, formatCurrency } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
-import { setSubEstimateActive } from "@/actions/sub-estimate";
-import { useOptimistic, useState, useTransition } from "react";
+import { deleteSubEstimate, setSubEstimateActive } from "@/actions/sub-estimate";
+import { SquarePen, Trash2 } from "lucide-react";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 
 // "Print this job" checkbox. Saved on the sub estimate (is_active); the print
 // page leaves unchecked jobs out, and the API leaves them out of the totals.
@@ -56,152 +59,194 @@ function PrintToggle({ sub }: { sub: Sub_estimate }) {
   );
 }
 
+// A titled list of lines; left out when there are none.
+function LineGroup({ title, children }: { title: string; children: ReactNode[] }) {
+  if (children.length === 0) return null;
+  return (
+    <section>
+      <h3 className='text-xs font-medium text-muted-foreground'>{title}</h3>
+      <ul className='divide-y'>{children}</ul>
+    </section>
+  );
+}
+
+// One labor, part or oil line: description, how the price was reached, price,
+// and a menu to edit or delete it.
+function Line({
+  description,
+  detail,
+  price,
+  noun,
+  editForm,
+  onDelete,
+}: {
+  description: string;
+  detail: string;
+  price: number;
+  /** What the line is, e.g. "part", for the menu and delete dialog. */
+  noun: string;
+  editForm: (control: DialogControl) => ReactNode;
+  onDelete: () => Promise<void>;
+}) {
+  const name = description?.trim();
+  return (
+    <li className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-1.5 sm:grid-cols-[minmax(0,1fr)_9rem_6rem_auto]'>
+      <span className={cn("wrap-break-word", !name && "text-muted-foreground")}>
+        {name || "No description"}
+      </span>
+      <span className='text-xs text-muted-foreground tabular-nums max-sm:col-start-1 max-sm:row-start-2 sm:text-right'>
+        {detail}
+      </span>
+      <span className='text-right font-medium tabular-nums'>
+        {formatCurrency(price)}
+      </span>
+      <DialogMenu
+        label={`Actions for ${name || `this ${noun}`}`}
+        items={[
+          { label: "Edit", icon: <SquarePen />, dialog: editForm },
+          {
+            label: "Delete",
+            icon: <Trash2 />,
+            destructive: true,
+            dialog: (control) => (
+              <ConfirmDeleteButton
+                control={control}
+                title={`Delete this ${noun}?`}
+                description={
+                  name ? `"${name}" will be deleted. This can't be undone.` : undefined
+                }
+                onConfirm={onDelete}
+              />
+            ),
+          },
+        ]}
+      />
+    </li>
+  );
+}
+
 export default function SubEstimateCard(params: { sub: Sub_estimate }) {
   const sub = params.sub;
   const printed = sub.is_active ?? true;
+  const { labor = [], parts = [], oil = [], totals } = sub;
+  const isEmpty = labor.length + parts.length + oil.length === 0;
+
   return (
-    <Card className={cn("min-w-0", !printed && "border-dashed")}>
-      <CardHeader className='gap-3 border-b'>
-        <div className='flex flex-wrap items-start justify-between gap-3'>
-          <CardTitle className={cn(!printed && "text-muted-foreground")}>
-            {sub.description}
+    <Card className={cn("min-w-0", !printed && "border border-dashed ring-0")}>
+      <CardContent className='space-y-4'>
+        <div className='flex items-start justify-between gap-3'>
+          <CardTitle
+            className={cn(
+              "min-w-0 wrap-break-word",
+              !printed && "text-muted-foreground",
+            )}>
+            {sub.description?.trim() || "Untitled service"}
           </CardTitle>
+          <div className='flex shrink-0 items-start gap-3'>
+            <div className='text-right'>
+              <p className='text-base leading-snug font-semibold tabular-nums'>
+                {formatCurrency(totals?.grand_total)}
+              </p>
+              {!isEmpty && (
+                <p className='text-xs text-muted-foreground tabular-nums'>
+                  incl. {formatCurrency(totals?.tax)} tax,{" "}
+                  {formatCurrency(totals?.shop_fees)} fees
+                </p>
+              )}
+            </div>
+            <DialogMenu
+              label={`Actions for ${sub.description?.trim() || "this service"}`}
+              items={[
+                {
+                  label: "Edit service",
+                  icon: <SquarePen />,
+                  dialog: (control) => (
+                    <SubForm
+                      sub={sub}
+                      estimate_id={sub.estimate_id}
+                      control={control}
+                    />
+                  ),
+                },
+                {
+                  label: "Delete service",
+                  icon: <Trash2 />,
+                  destructive: true,
+                  dialog: (control) => (
+                    <ConfirmDeleteButton
+                      control={control}
+                      title={`Delete "${sub.description?.trim() || "this service"}"?`}
+                      description="This also deletes its labor, parts and oil. It can't be undone."
+                      confirmLabel='Delete service'
+                      onConfirm={() => deleteSubEstimate(sub.id, sub.estimate_id)}
+                    />
+                  ),
+                },
+              ]}
+            />
+          </div>
+        </div>
+        {isEmpty && (
+          <p className='text-muted-foreground'>No labor, parts or oil yet.</p>
+        )}
+        <LineGroup title='Labor'>
+          {labor.map((item) => (
+            <Line
+              key={item.id}
+              noun='labor item'
+              description={item.description}
+              // Older records have a price but no hours.
+              detail={
+                item.hours > 0 ?
+                  `${item.hours} h × ${formatCurrency(item.rate)}`
+                : ""
+              }
+              price={item.price}
+              editForm={(control) => (
+                <LaborForm labor={item} sub_id={sub.id} control={control} />
+              )}
+              onDelete={() => deleteLabor(item.id, sub.id)}
+            />
+          ))}
+        </LineGroup>
+        <LineGroup title='Parts'>
+          {parts.map((item) => (
+            <Line
+              key={item.id}
+              noun='part'
+              description={item.description}
+              detail={`${item.quantity} × ${formatCurrency(item.price)}`}
+              price={item.quantity * item.price}
+              editForm={(control) => (
+                <PartForm part={item} sub_id={sub.id} control={control} />
+              )}
+              onDelete={() => deletePart(item.id, sub.id)}
+            />
+          ))}
+        </LineGroup>
+        <LineGroup title='Oil and fluids'>
+          {oil.map((item) => (
+            <Line
+              key={item.id}
+              noun='oil item'
+              description={item.description}
+              detail={`${item.quantity} × ${formatCurrency(item.price)}`}
+              price={item.quantity * item.price}
+              editForm={(control) => (
+                <OilForm oil={item} sub_id={sub.id} control={control} />
+              )}
+              onDelete={() => deleteOil(item.id, sub.id)}
+            />
+          ))}
+        </LineGroup>
+        <div className='flex flex-wrap items-center justify-between gap-3 border-t pt-3'>
           <div className='flex flex-wrap gap-2'>
             <LaborForm labor={null} sub_id={sub.id} />
             <PartForm part={null} sub_id={sub.id} />
             <OilForm oil={null} sub_id={sub.id} />
           </div>
+          <PrintToggle sub={sub} />
         </div>
-        <PrintToggle sub={sub} />
-      </CardHeader>
-      <CardContent className='space-y-5 pt-5'>
-        <section className='space-y-2'>
-          <h3 className='text-sm font-semibold'>Labor</h3>
-          <div className='divide-y rounded-lg border'>
-            {sub.labor?.map((labor) => (
-              <div
-                key={labor.id}
-                className='flex flex-wrap items-center justify-between gap-3 px-3 py-2.5'>
-                <div className='min-w-0 flex-1'>
-                  <p className='text-sm font-medium'>{labor.description}</p>
-                  <p className='text-xs text-muted-foreground'>
-                    {labor.hours} hours at {labor.rate}
-                  </p>
-                </div>
-                <div className='flex items-center gap-1'>
-                  <span className='mr-1 text-sm font-medium'>
-                    {formatCurrency(labor.price)}
-                  </span>
-                  <LaborForm labor={labor} sub_id={sub.id} />
-                  <ConfirmDeleteButton
-                    size='sm'
-                    aria-label='Delete labor item'
-                    title='Delete this labor item?'
-                    onConfirm={() => deleteLabor(labor.id, sub.id)}
-                  />
-                </div>
-              </div>
-            ))}
-            {!sub.labor?.length && (
-              <p className='px-3 py-3 text-sm text-muted-foreground'>
-                No labor items.
-              </p>
-            )}
-          </div>
-          <p className='text-right text-sm text-muted-foreground'>
-            Labor total: {formatCurrency(sub.totals?.labor_total)}
-          </p>
-        </section>
-        <section className='space-y-2'>
-          <h3 className='text-sm font-semibold'>Parts</h3>
-          <div className='divide-y rounded-lg border'>
-            {sub.parts?.map((part) => (
-              <div
-                key={part.id}
-                className='flex flex-wrap items-center justify-between gap-3 px-3 py-2.5'>
-                <div className='min-w-0 flex-1'>
-                  <p className='text-sm font-medium'>{part.description}</p>
-                  <p className='text-xs text-muted-foreground'>
-                    Qty {part.quantity} at {part.price} | Extended{" "}
-                    {formatCurrency(part.quantity * part.price)}
-                  </p>
-                </div>
-                <div className='flex items-center gap-1'>
-                  <PartForm part={part} sub_id={sub.id} />
-                  <ConfirmDeleteButton
-                    size='sm'
-                    aria-label='Delete part'
-                    title='Delete this part?'
-                    onConfirm={() => deletePart(part.id, sub.id)}
-                  />
-                </div>
-              </div>
-            ))}
-            {!sub.parts?.length && (
-              <p className='px-3 py-3 text-sm text-muted-foreground'>
-                No parts.
-              </p>
-            )}
-          </div>
-          <p className='text-right text-sm text-muted-foreground'>
-            Parts total: {formatCurrency(sub.totals?.parts_total)}
-          </p>
-        </section>
-        <section className='space-y-2'>
-          <h3 className='text-sm font-semibold'>Oil and fluids</h3>
-          <div className='divide-y rounded-lg border'>
-            {sub.oil?.map((oil) => (
-              <div
-                key={oil.id}
-                className='flex flex-wrap items-center justify-between gap-3 px-3 py-2.5'>
-                <div className='min-w-0 flex-1'>
-                  <p className='text-sm font-medium'>{oil.description}</p>
-                  <p className='text-xs text-muted-foreground'>
-                    Qty {oil.quantity} at {formatCurrency(oil.price)} | Extended{" "}
-                    {formatCurrency(oil.quantity * oil.price)}
-                  </p>
-                </div>
-                <div className='flex items-center gap-1'>
-                  <OilForm oil={oil} sub_id={sub.id} />
-                  <ConfirmDeleteButton
-                    size='sm'
-                    aria-label='Delete oil item'
-                    title='Delete this oil item?'
-                    onConfirm={() => deleteOil(oil.id, sub.id)}
-                  />
-                </div>
-              </div>
-            ))}
-            {!sub.oil?.length && (
-              <p className='px-3 py-3 text-sm text-muted-foreground'>
-                No oil items.
-              </p>
-            )}
-          </div>
-          <p className='text-right text-sm text-muted-foreground'>
-            Oil total: {formatCurrency(sub.totals?.oil_total)}
-          </p>
-        </section>
-        <dl className='grid gap-3 rounded-lg bg-muted/50 p-3 text-sm sm:grid-cols-2'>
-          <div>
-            <dt className='text-muted-foreground'>Subtotal</dt>
-            <dd className='mt-1 font-medium'>{formatCurrency(sub.totals?.sub_total)}</dd>
-          </div>
-          <div>
-            <dt className='text-muted-foreground'>Tax</dt>
-            <dd className='mt-1 font-medium'>{formatCurrency(sub.totals?.tax)}</dd>
-          </div>
-          <div>
-            <dt className='text-muted-foreground'>Shop fees</dt>
-            <dd className='mt-1 font-medium'>{formatCurrency(sub.totals?.shop_fees)}</dd>
-          </div>
-          <div>
-            <dt className='text-muted-foreground'>Total</dt>
-            <dd className='mt-1 text-base font-semibold'>
-              {formatCurrency(sub.totals?.grand_total)}
-            </dd>
-          </div>
-        </dl>
       </CardContent>
     </Card>
   );
