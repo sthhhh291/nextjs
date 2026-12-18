@@ -48,6 +48,8 @@ export default function EstimateForm(params: {
   /** Employees for the picker, when the page already has them (e.g. one
       form per schedule row); otherwise the form loads them itself. */
   employees?: Employee[];
+  /** Show the Edit button as a full-size outlined button, for page headers. */
+  outlined?: boolean;
 }) {
   const data = params.estimate;
   const car_id = params.car_id;
@@ -118,8 +120,13 @@ export default function EstimateForm(params: {
       <DialogTrigger
         render={
           <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
+            variant={
+              !data ? "default"
+              : params.outlined ?
+                "outline"
+              : "ghost"
+            }
+            size={data && !params.outlined ? "sm" : "default"}
             aria-label={data ? "Edit estimate" : undefined}>
             {data ? "Edit" : "New estimate"}
             {data ?
