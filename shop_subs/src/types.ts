@@ -66,6 +66,15 @@ export type Estimate = {
   private_notes?: string | null;
 };
 
+/** An estimate in search results, with its customer and vehicle names. */
+export type EstimateListItem = Omit<Estimate, "car_id" | "employee_id"> & {
+  car_id: number | null;
+  employee_id: number | null;
+  customer_id?: number | null;
+  customer?: string | null;
+  car?: string | null;
+};
+
 export type Sub_estimate = {
   id: number;
   estimate_id: number;
