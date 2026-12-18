@@ -18,7 +18,11 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { Plus, Save, SquarePen } from "lucide-react";
 
-export default function CustomerForm(params: { customer: Customer | null }) {
+export default function CustomerForm(params: {
+  customer: Customer | null;
+  /** Show the Edit button as a full-size outlined button, for page headers. */
+  outlined?: boolean;
+}) {
   const data = params.customer;
   const [open, setOpen] = useState(false);
   const [state, formAction, isPending] = useActionState(saveCustomer, {
@@ -42,8 +46,13 @@ export default function CustomerForm(params: { customer: Customer | null }) {
       <DialogTrigger
         render={
           <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
+            variant={
+              !data ? "default"
+              : params.outlined ?
+                "outline"
+              : "ghost"
+            }
+            size={data && !params.outlined ? "sm" : "default"}
             aria-label={data ? "Edit customer" : undefined}>
             {data ? "Edit" : "Add customer"}
             {data ?

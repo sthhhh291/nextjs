@@ -2,6 +2,7 @@
 
 import { deleteCustomer } from "@/actions/customer";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import type { DialogControl } from "@/components/dialog-menu";
 import type { Customer } from "@/types";
 import { useRouter } from "next/navigation";
 
@@ -11,16 +12,18 @@ import { useRouter } from "next/navigation";
 export default function DeleteCustomerButton({
   customer,
   vehicleCount,
+  control,
 }: {
   customer: Customer;
   vehicleCount: number;
+  control: DialogControl;
 }) {
   const router = useRouter();
   const name = `${customer.first_name} ${customer.last_name}`.trim();
 
   return (
     <ConfirmDeleteButton
-      size='sm'
+      control={control}
       title={`Delete ${name || "this customer"}?`}
       description="This removes the customer and their phone numbers, emails and addresses. It can't be undone."
       confirmLabel='Delete customer'

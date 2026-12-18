@@ -5,7 +5,6 @@ import type { Email } from "@/types";
 import { useState, useEffect } from "react";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -25,13 +24,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
+import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
-import { Plus, Save, SquarePen } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 
 export default function EmailForm(params: {
   email: Email | null;
   customer_id: number;
+  /** The menu that opens this dialog. */
+  control: DialogControl;
 }) {
   const data = params.email;
   const id = params.email?.id;
@@ -43,28 +44,15 @@ export default function EmailForm(params: {
   });
   const [type, setType] = useState(data?.type || "");
   const [address, setAddress] = useState(data?.address || "");
-  const [open, setOpen] = useState(false);
+  const { open, onOpenChange: setOpen } = params.control;
   useEffect(() => {
     if (!isPending && state.success) {
       startTransition(() => setOpen(false));
     }
-  }, [isPending, state.success]);
+  }, [isPending, state.success, setOpen]);
   const buttonAction = data ? "Save" : "Add email";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant={data ? "ghost" : "default"}
-            size={data ? "sm" : "default"}
-            aria-label={data ? "Edit email" : undefined}>
-            {data ? "Edit" : "Add email"}
-            {data ?
-              <SquarePen data-icon='inline-end' aria-hidden='true' />
-            : <Plus data-icon='inline-end' aria-hidden='true' />}
-          </Button>
-        }
-      />
       <DialogContent>
         <form action={formAction}>
           <DialogHeader className='mb-5'>

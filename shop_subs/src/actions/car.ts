@@ -168,6 +168,7 @@ export const saveCar = async (
     const res = await updateCar(formData);
     if (res.success && res.car) {
       revalidatePath(`/customers/${res.car.customer_id}`);
+      revalidatePath(`/cars/${id}`);
     }
     return res;
   } else {
@@ -179,8 +180,13 @@ export const saveCar = async (
   }
 };
 
-// delete a car by id
-export const deleteCar = async (id: number, customerId: number) => {
+// delete a car by id. Returns an error message instead of throwing, because
+// Next.js hides thrown server action errors. The car's own page isn't
+// revalidated: it no longer exists.
+export const deleteCar = async (
+  id: number,
+  customerId: number,
+): Promise<{ success: boolean; error: string | null }> => {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   const res = await fetch(`${baseUrl}/cars/${id}`, {
@@ -196,9 +202,14 @@ export const deleteCar = async (id: number, customerId: number) => {
       statusText: res.statusText,
       body: errorBody,
     });
-    throw new Error(`Failed to delete car (${res.status})`);
+    return {
+      success: false,
+      error: `The vehicle couldn't be deleted (error ${res.status}).`,
+    };
   }
   revalidatePath(`/customers/${customerId}`);
+  revalidatePath("/cars");
+  return { success: true, error: null };
 };
 
 // get estimates by car id

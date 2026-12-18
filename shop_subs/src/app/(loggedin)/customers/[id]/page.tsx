@@ -6,7 +6,9 @@ import {
   getCustomerCars,
 } from "@/actions/customer";
 import type { Customer, Phone, Email, Address, Car } from "@/types";
-import CustomerDetail from "@/app/(loggedin)/ui/customer-detail";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ContactCard from "@/app/(loggedin)/ui/contact-card";
+import CustomerHeader from "@/app/(loggedin)/ui/customer-header";
 import CustomerVehicles from "@/app/(loggedin)/ui/customer-vehicles";
 import { notFound } from "next/navigation";
 
@@ -36,18 +38,34 @@ export default async function CustomerPage({
   }
 
   return (
-    <section className='grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(16rem,0.7fr)]'>
-      <div className='min-w-0'>
-        <CustomerDetail
-          customer={customer}
-          emails={emails}
-          phones={phones}
-          addresses={addresses}
-          vehicleCount={cars.length}
-        />
-      </div>
-      <div className='min-w-0'>
-        <CustomerVehicles cars={cars} />
+    <section className='space-y-6'>
+      <CustomerHeader
+        customer={customer}
+        phones={phones}
+        vehicleCount={cars.length}
+      />
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6'>
+        <div className='min-w-0'>
+          <CustomerVehicles cars={cars} customerId={customer.id} />
+        </div>
+        <aside className='grid min-w-0 gap-4 lg:sticky lg:top-20'>
+          <ContactCard
+            customerId={customer.id}
+            phones={phones}
+            emails={emails}
+            addresses={addresses}
+          />
+          {customer.notes?.trim() && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Notes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className='whitespace-pre-wrap'>{customer.notes}</p>
+              </CardContent>
+            </Card>
+          )}
+        </aside>
       </div>
     </section>
   );

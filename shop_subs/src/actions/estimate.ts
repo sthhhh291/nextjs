@@ -1,8 +1,9 @@
 "use server";
 
+import { summarizeJob, type JobSummary } from "@/lib/estimate";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import type { Estimate, EstimateListItem } from "@/types";
+import type { Estimate, EstimateListItem, Sub_estimate } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
@@ -342,6 +343,41 @@ export const getTotalsById = async (estimateId: number) => {
     throw new Error("Failed to fetch totals");
   }
   return res.json();
+};
+
+// The total and a short description of each job, for lists of estimates.
+export const getEstimateWork = async (
+  estimateId: number,
+): Promise<{ total: number | null; jobs: JobSummary[] }> => {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  const items = async (subId: number, kind: "labor" | "parts" | "oil") => {
+    const res = await fetch(`${baseUrl}/sub-estimates/${subId}/${kind}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch ${kind} (${res.status})`);
+    }
+    return res.json();
+  };
+  const loadJobs = async () => {
+    const subs: Sub_estimate[] = await getSubsByEstimateId(estimateId);
+    return Promise.all(
+      subs.map(async (sub) => {
+        const [labor, parts, oil] = await Promise.all([
+          items(sub.id, "labor"),
+          items(sub.id, "parts"),
+          items(sub.id, "oil"),
+        ]);
+        return summarizeJob(sub, labor, parts, oil);
+      }),
+    );
+  };
+  const [totals, jobs] = await Promise.all([
+    getTotalsById(estimateId),
+    loadJobs(),
+  ]);
+  return { total: totals?.grand_total ?? null, jobs };
 };
 
 // move an estimate to a different vehicle. Returns an error message instead

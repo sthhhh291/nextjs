@@ -31,12 +31,15 @@ export default function DialogMenu({
   items,
   size = "icon-sm",
   variant = "ghost",
+  trigger,
 }: {
   /** Accessible name of the button, e.g. "Actions for Brake pads". */
   label: string;
   items: DialogMenuItem[];
-  size?: "icon" | "icon-sm";
+  size?: "icon" | "icon-sm" | "sm";
   variant?: "ghost" | "outline";
+  /** Button content to show in place of the "⋯" icon. */
+  trigger?: ReactNode;
 }) {
   const [active, setActive] = useState<{ index: number; key: number }>();
   const [open, setOpen] = useState(false);
@@ -48,7 +51,7 @@ export default function DialogMenu({
           render={
             <Button type='button' variant={variant} size={size} aria-label={label} />
           }>
-          <Ellipsis aria-hidden='true' />
+          {trigger ?? <Ellipsis aria-hidden='true' />}
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-auto min-w-40'>
           {items.map((item, index) => (

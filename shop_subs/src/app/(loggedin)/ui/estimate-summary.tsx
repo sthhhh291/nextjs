@@ -117,18 +117,24 @@ export function CustomerSummary({
   );
 }
 
-// The vehicle. Blank details are left out; it's edited on its own page.
+// The vehicle. Blank details are left out; it's edited on its own page, where
+// `isCurrentPage` shows a plain title instead of a link to itself.
 export function VehicleSummary({
   car,
   mileage,
+  isCurrentPage = false,
   className,
 }: {
   car: Car;
   mileage: number;
+  isCurrentPage?: boolean;
   className?: string;
 }) {
   const details = [
-    { label: "Mileage", value: mileage > 0 ? mileage.toLocaleString("en-US") : "" },
+    {
+      label: isCurrentPage ? "Last mileage" : "Mileage",
+      value: mileage > 0 ? mileage.toLocaleString("en-US") : "",
+    },
     { label: "Plate", value: car.license },
     { label: "Engine", value: car.engine },
     { label: "Color", value: car.color },
@@ -138,7 +144,9 @@ export function VehicleSummary({
   return (
     <Card className={className}>
       <CardContent className='space-y-1.5'>
-        <CardLink href={`/cars/${car.id}`}>{vehicleTitle(car)}</CardLink>
+        {isCurrentPage ?
+          <h2 className='font-medium'>Vehicle</h2>
+        : <CardLink href={`/cars/${car.id}`}>{vehicleTitle(car)}</CardLink>}
         {details.length > 0 && (
           <dl className='space-y-1'>
             {details.map(({ label, value }) => (

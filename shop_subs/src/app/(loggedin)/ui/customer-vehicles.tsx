@@ -31,6 +31,7 @@ import {
   type VehicleSort,
 } from "@/lib/vehicle";
 import type { Car } from "@/types";
+import CarForm from "./car-form";
 
 // Customers with more vehicles than this get the filter and sort controls.
 const FILTER_THRESHOLD = 5;
@@ -99,7 +100,13 @@ function FleetNumberRow({ car }: { car: Car }) {
   );
 }
 
-export default function CustomerVehicles({ cars }: { cars: Car[] }) {
+export default function CustomerVehicles({
+  cars,
+  customerId,
+}: {
+  cars: Car[];
+  customerId: number;
+}) {
   const hasFleetNumbers = cars.some((car) => car.fleet_number?.trim());
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<VehicleSort>(
@@ -132,11 +139,10 @@ export default function CustomerVehicles({ cars }: { cars: Car[] }) {
             "1 vehicle"
           : `${cars.length} vehicles`}
         </CardDescription>
-        {cars.length > 0 && (
-          <CardAction>
+        <CardAction className='flex gap-2 max-sm:col-start-1 max-sm:col-end-3 max-sm:row-span-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start'>
+          {cars.length > 0 && (
             <Button
               variant='ghost'
-              size='sm'
               aria-pressed={editing}
               onClick={() =>
                 setEditOrder(
@@ -150,12 +156,13 @@ export default function CustomerVehicles({ cars }: { cars: Car[] }) {
                 <Check data-icon='inline-end' aria-hidden='true' />
               : <SquarePen data-icon='inline-end' aria-hidden='true' />}
             </Button>
-          </CardAction>
-        )}
+          )}
+          <CarForm car={null} customer_id={customerId} />
+        </CardAction>
       </CardHeader>
       <CardContent className='grid gap-3'>
         {showControls && (
-          <div className='grid gap-2'>
+          <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_13rem]'>
             <label htmlFor='vehicle-filter' className='sr-only'>
               Filter vehicles
             </label>
