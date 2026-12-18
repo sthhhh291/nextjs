@@ -279,18 +279,35 @@ export const updateFleetNumber = async (
 
 // Vehicle search with each result's full record, so the results can show
 // plate, VIN and fleet number. The search endpoint only returns a label.
+export type CarSearchPage = {
+  rows: { item: CarCustomer; car: Car | null }[];
+  page: number;
+  pages: number;
+  total: number;
+};
+
+// One page of vehicle search results, each with its full record (for fleet
+// number, plate and VIN).
 export const searchCarsWithDetails = async (
   customerTerm: string,
   carTerm: string,
-): Promise<{ item: CarCustomer; car: Car | null }[]> => {
-  const data = await getCars(1, 20, customerTerm, carTerm);
+  page: number = 1,
+  size: number = 20,
+): Promise<CarSearchPage> => {
+  const data = await getCars(page, size, customerTerm, carTerm);
   const items: CarCustomer[] = data.items ?? [];
-  return Promise.all(
+  const rows = await Promise.all(
     items.map(async (item) => ({
       item,
       car: await getCarById(item.id).catch(() => null),
     })),
   );
+  return {
+    rows,
+    page: Number(data.page) || page,
+    pages: Number(data.pages) || 1,
+    total: Number(data.total) || rows.length,
+  };
 };
 
 // A vehicle picker result. fleet_number is filled in when the vehicle's full

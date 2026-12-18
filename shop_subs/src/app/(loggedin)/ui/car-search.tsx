@@ -1,9 +1,8 @@
 "use client";
 
-import { searchCarsWithDetails } from "@/actions/car";
+import { searchCarsWithDetails, type CarSearchPage } from "@/actions/car";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import type { Car, CarCustomer } from "@/types";
 import { vehicleDetails, vehicleTitle } from "@/lib/vehicle";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,26 +13,43 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import Pager from "@/components/pager";
 import { ChevronRight, LoaderCircle, Search } from "lucide-react";
 
+type Results = CarSearchPage & {
+  /** The search the results are for, reused when changing pages. */
+  customerTerm: string;
+  carTerm: string;
+};
+
 export default function CarSearch() {
-  const [carList, setCarList] = useState<
-    { item: CarCustomer; car: Car | null }[]
-  >([]);
+  // null until the first search.
+  const [results, setResults] = useState<Results | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const carList = results?.rows ?? [];
+
+  const search = (customerTerm: string, carTerm: string, page: number) => {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const data = await searchCarsWithDetails(customerTerm, carTerm, page);
+        setResults({ ...data, customerTerm, carTerm });
+      } catch (error) {
+        console.error("Error fetching cars:", error);
+        setError("Couldn't search vehicles. Try again.");
+      }
+    });
+  };
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const carId = formData.get("carId") as string;
-    const customerId = formData.get("customerId") as string;
-    startTransition(async () => {
-      try {
-        setCarList(await searchCarsWithDetails(customerId, carId));
-      } catch (error) {
-        console.error("Error fetching cars:", error);
-      }
-    });
+    search(
+      String(formData.get("customerId") ?? "").trim(),
+      String(formData.get("carId") ?? "").trim(),
+      1,
+    );
   };
 
   return (
@@ -73,7 +89,26 @@ export default function CarSearch() {
             : <Search data-icon='inline-end' aria-hidden='true' />}
           </Button>
         </form>
-        <div className='grid gap-2 sm:grid-cols-2'>
+        {error && (
+          <p role='alert' className='text-sm text-destructive'>
+            {error}
+          </p>
+        )}
+        {results && (
+          <Pager
+            page={results.page}
+            pages={results.pages}
+            total={results.total}
+            noun='vehicle'
+            disabled={isPending}
+            onPageChange={(page) =>
+              search(results.customerTerm, results.carTerm, page)
+            }
+          />
+        )}
+        <div
+          className='grid gap-2 sm:grid-cols-2'
+          aria-busy={isPending}>
           {carList.map(({ item, car }) => {
             const details = car ? vehicleDetails(car) : "";
             return (
@@ -97,7 +132,7 @@ export default function CarSearch() {
           })}
           {carList.length === 0 && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
-              Search results will appear here.
+              {results ? "No vehicles found." : "Search results will appear here."}
             </p>
           )}
         </div>

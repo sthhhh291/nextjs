@@ -94,7 +94,9 @@ export const getCustomers = async (
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   const res = await fetch(
-    `${baseUrl}/customers?page=${page}&size=${size}&searchTerm=${encodeURIComponent(searchTerm)}`,
+    // The API's page size parameter is page_size; size is sent too, as the
+    // API also declares it.
+    `${baseUrl}/customers?page=${page}&size=${size}&page_size=${size}&searchTerm=${encodeURIComponent(searchTerm)}`,
     {
       method: "GET",
       headers: {
