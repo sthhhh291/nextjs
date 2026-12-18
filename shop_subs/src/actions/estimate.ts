@@ -2,25 +2,75 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import type { Estimate } from "@/types";
+import type { Estimate, EstimateListItem } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 // estimates area
-export const getEstimates = async () => {
+export type EstimateSearchTerms = {
+  customer: string;
+  car: string;
+  job: string;
+  labor: string;
+  parts: string;
+  oil: string;
+};
+
+export type EstimateSearchPage = {
+  items: EstimateListItem[];
+  page: number;
+  pages: number;
+  total: number;
+};
+
+// One page of estimates matching the search terms; blank terms are ignored.
+export const searchEstimates = async (
+  terms: EstimateSearchTerms,
+  page: number = 1,
+  size: number = 20,
+): Promise<EstimateSearchPage> => {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access token")?.value;
-  const res = await fetch(`${baseUrl}/estimates`, {
+  const accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    throw new Error("Authentication required");
+  }
+
+  // The API takes the page size as both `size` and `page_size`, so send both.
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+    page_size: String(size),
+  });
+  const filters = {
+    customerTerm: terms.customer,
+    carTerm: terms.car,
+    subEstimateTerm: terms.job,
+    laborTerm: terms.labor,
+    partsTerm: terms.parts,
+    oilTerm: terms.oil,
+  };
+  for (const [name, value] of Object.entries(filters)) {
+    if (value.trim()) params.set(name, value.trim());
+  }
+
+  const res = await fetch(`${baseUrl}/estimates/?${params}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
+    cache: "no-store",
   });
   if (!res.ok) {
-    console.error("Failed to fetch estimates:", res.statusText);
-    throw new Error("Failed to fetch estimates");
+    console.error("Failed to search estimates:", res.status, res.statusText);
+    throw new Error(`Failed to search estimates (${res.status})`);
   }
-  return res.json();
+  const data = await res.json();
+  return {
+    items: data.items,
+    page: Number(data.page) || page,
+    pages: Number(data.pages) || 1,
+    total: Number(data.total) || 0,
+  };
 };
 
 // get estimates whose date falls between start and end (YYYY-MM-DD, inclusive)
