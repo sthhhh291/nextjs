@@ -14,25 +14,51 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import Pager from "@/components/pager";
 import { ChevronRight, LoaderCircle, Search } from "lucide-react";
 
+const PAGE_SIZE = 20;
+
+type Results = {
+  /** The search the results are for, reused when changing pages. */
+  term: string;
+  items: Customer[];
+  page: number;
+  pages: number;
+  total: number;
+};
+
 export default function CustomerSearch() {
-  const [custList, setCustList] = useState<Customer[]>([]);
+  // null until the first search.
+  const [results, setResults] = useState<Results | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const custList = results?.items ?? [];
+
+  const search = (term: string, page: number) => {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const data = await getCustomers(page, PAGE_SIZE, term);
+        const items: Customer[] = data.items ?? [];
+        setResults({
+          term,
+          items,
+          page: Number(data.page) || page,
+          pages: Number(data.pages) || 1,
+          total: Number(data.total) || items.length,
+        });
+      } catch (error) {
+        console.error("Error fetching customers:", error);
+        setError("Couldn't search customers. Try again.");
+      }
+    });
+  };
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const customerId = formData.get("customerId") as string;
-
-    startTransition(async () => {
-      try {
-        const data = await getCustomers(1, 20, customerId);
-        setCustList(data.items);
-      } catch (error) {
-        console.error("Error fetching customers:", error);
-      }
-    });
+    search(String(formData.get("customerId") ?? "").trim(), 1);
   };
 
   return (
@@ -69,7 +95,24 @@ export default function CustomerSearch() {
             : <Search data-icon='inline-end' aria-hidden='true' />}
           </Button>
         </form>
-        <div className='grid gap-2 sm:grid-cols-2'>
+        {error && (
+          <p role='alert' className='text-sm text-destructive'>
+            {error}
+          </p>
+        )}
+        {results && (
+          <Pager
+            page={results.page}
+            pages={results.pages}
+            total={results.total}
+            noun='customer'
+            disabled={isPending}
+            onPageChange={(page) => search(results.term, page)}
+          />
+        )}
+        <div
+          className='grid gap-2 sm:grid-cols-2'
+          aria-busy={isPending}>
           {custList.map((customer: Customer) => (
             <Button
               key={customer.id}
@@ -83,7 +126,9 @@ export default function CustomerSearch() {
           ))}
           {custList.length === 0 && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
-              No customers found. Try searching by name or customer ID.
+              {results ?
+                "No customers found. Try searching by name or customer ID."
+              : "Search by name or customer ID."}
             </p>
           )}
         </div>
