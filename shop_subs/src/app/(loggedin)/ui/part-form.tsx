@@ -94,7 +94,7 @@ export default function SubForm(params: {
   const [description, setDescription] = useState(data?.description || "");
   const [manufacturer, setManufacturer] = useState(data?.manufacturer || "");
   const [part_number, setPartNumber] = useState(data?.part_number || "");
-  const [quantity, setQuantity] = useState(data?.quantity || 0);
+  const [quantity, setQuantity] = useState(data?.quantity ?? 1);
   const [cost, setCost] = useState(data?.cost || 0);
   const [list, setList] = useState(data?.list || 0);
   const [price, setPrice] = useState(data?.price || 0);
@@ -161,7 +161,7 @@ export default function SubForm(params: {
         setDescription("");
         setManufacturer("");
         setPartNumber("");
-        setQuantity(0);
+        setQuantity(1);
         setCost(0);
         setList(0);
         setPrice(0);
