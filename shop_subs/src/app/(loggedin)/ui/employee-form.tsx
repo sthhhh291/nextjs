@@ -19,7 +19,7 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
     employee: null,
   });
   const [title, setTitle] = useState(data?.title || "");
-  const [salary, setSalary] = useState(data?.salary || "");
+  const [salary, setSalary] = useState(data?.salary?.toString() ?? "");
 
   const buttonAction = data ? "Save" : "Add employee";
 
@@ -36,6 +36,11 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
         {state.error && (
           <p role='alert' className='mb-4 text-sm text-destructive'>
             {state.error}
+          </p>
+        )}
+        {state.success && (
+          <p role='status' className='mb-4 text-sm text-muted-foreground'>
+            {data ? "Saved." : "Employee added."}
           </p>
         )}
         <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>

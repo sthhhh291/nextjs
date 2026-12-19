@@ -58,41 +58,87 @@ export const getEmployeeById = async (id: number) => {
   return res.json();
 };
 
+type EmployeeResult = {
+  error: string | null;
+  success: boolean;
+  employee: Employee | null;
+};
+
+const failed = (error: string): EmployeeResult => ({
+  error,
+  success: false,
+  employee: null,
+});
+
+// Reads the form into the types the API expects (it rejects an empty string
+// as a number). `salary` is undefined when left blank.
+function parseEmployee(formData: FormData) {
+  const customer_id = Number(formData.get("customer_id"));
+  if (!Number.isInteger(customer_id) || customer_id < 1) {
+    return { error: "Pick a person." } as const;
+  }
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) return { error: "Enter a title." } as const;
+
+  // Allow "$52,000" as well as "52000".
+  const rawSalary = String(formData.get("salary") ?? "").replace(/[$,\s]/g, "");
+  const salary = rawSalary === "" ? undefined : Number(rawSalary);
+  if (salary !== undefined && (!Number.isFinite(salary) || salary < 0)) {
+    return { error: "Salary must be a number." } as const;
+  }
+  return { error: null, values: { customer_id, title, salary } } as const;
+}
+
+// The API's own reason for a failed request: `detail` is a message, or a list
+// of invalid fields.
+async function failureMessage(res: Response, fallback: string) {
+  const detail = await res
+    .json()
+    .then((body) => body?.detail)
+    .catch(() => null);
+  const reason =
+    typeof detail === "string" ? detail
+    : Array.isArray(detail) ?
+      detail
+        .map((item) => `${item?.loc?.at?.(-1) ?? "field"}: ${item?.msg}`)
+        .join("; ")
+    : res.statusText;
+  return `${fallback} (${res.status})${reason ? `: ${reason}` : ""}`;
+}
+
 // create a new employee
-export const createEmployee = async (formData: FormData) => {
-  const customer_id = formData.get("customer_id");
-  const title = String(formData.get("title") ?? "");
-  const salary = String(formData.get("salary") ?? "");
+export const createEmployee = async (
+  formData: FormData,
+): Promise<EmployeeResult> => {
+  const parsed = parseEmployee(formData);
+  if (parsed.error !== null) return failed(parsed.error);
+  if (parsed.values.salary === undefined) return failed("Enter a salary.");
+
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
-
   const res = await fetch(`${baseUrl}/employees`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ customer_id, title, salary }),
+    body: JSON.stringify(parsed.values),
   });
-
   if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to create employee",
-      success: false,
-      employee: null,
-    };
+    return failed(await failureMessage(res, "Could not add the employee"));
   }
   return { success: true, error: null, employee: await res.json() };
 };
 
-// update employee for a customer
-export const updateEmployee = async (formData: FormData) => {
-  const id = formData.get("id");
-  const customer_id = formData.get("customer_id");
-  // const first_name = String(formData.get("first_name") ?? "");
-  // const last_name = String(formData.get("last_name") ?? "");
-  const title = String(formData.get("title") ?? "");
-  const salary = String(formData.get("salary") ?? "");
+// update an employee. The API hides salaries from non-admins, so a blank
+// salary is left out of the request instead of being sent as empty.
+export const updateEmployee = async (
+  formData: FormData,
+): Promise<EmployeeResult> => {
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id < 1) return failed("Invalid employee.");
+  const parsed = parseEmployee(formData);
+  if (parsed.error !== null) return failed(parsed.error);
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
@@ -102,58 +148,27 @@ export const updateEmployee = async (formData: FormData) => {
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      customer_id,
-      title,
-      salary,
-    }),
+    body: JSON.stringify(parsed.values),
   });
-  // const res2 = await fetch(`${baseUrl}/customers/${customer_id}`, {
-  //   method: "PUT",
-  //   headers: {
-  //     Authorization: `Bearer ${accessToken}`,
-  //     "Content-Type": "application/json",
-  //   },
-  //   body: JSON.stringify({
-  //     first_name,
-  //     last_name,
-  //   }),
-  // });
-  console.log("updateEmployee response:", res);
   if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to update employee",
-      success: false,
-      employee: null,
-    };
+    return failed(await failureMessage(res, "Could not save the employee"));
   }
-
   return { success: true, error: null, employee: await res.json() };
 };
 
 // save employee form data (create or update)
 export const saveEmployee = async (
-  prevState: {
-    error: string | null;
-    success: boolean;
-    employee: Employee | null;
-  },
+  prevState: EmployeeResult,
   formData: FormData,
-) => {
-  const id = formData.get("id") || null;
-  if (id) {
-    const res = await updateEmployee(formData);
-    if (res.success && res.employee) {
-      revalidatePath(`/customers/${res.employee.customer_id}`);
-    }
-    return res;
-  } else {
-    const res = await createEmployee(formData);
-    if (res.success && res.employee) {
-      revalidatePath(`/customers/${res.employee.customer_id}`);
-    }
-    return res;
+): Promise<EmployeeResult> => {
+  const res = await (formData.get("id") ?
+    updateEmployee(formData)
+  : createEmployee(formData));
+  if (res.success) {
+    revalidatePath("/employees");
+    if (res.employee) revalidatePath(`/customers/${res.employee.customer_id}`);
   }
+  return res;
 };
 
 // delete a employee by id

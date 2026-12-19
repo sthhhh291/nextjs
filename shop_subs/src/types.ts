@@ -149,7 +149,8 @@ export type Employee = {
   first_name: string;
   last_name: string;
   title: string;
-  salary: number;
+  /** null unless the signed-in user is an admin. */
+  salary: number | null;
 };
 
 export type User = {
