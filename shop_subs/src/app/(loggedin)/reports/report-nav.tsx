@@ -11,7 +11,7 @@ export default async function Navbar() {
     { href: "/reports/all", label: "All results" },
   ];
   return (
-    <nav className='sticky top-0 z-40 border-b bg-card text-card-foreground'>
+    <nav className='z-40 border-b md:sticky md:top-0 bg-card text-card-foreground'>
       <div className='mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:px-8'>
         <ul className='flex flex-wrap items-center gap-1'>
           {links.map((link) => (
