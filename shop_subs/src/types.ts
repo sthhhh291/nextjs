@@ -132,7 +132,8 @@ export type Income = {
   payee: string;
   date: string;
   payment_type: string;
-  amount: 0;
+  /** Money in is positive, money out is negative. */
+  amount: number;
 };
 
 export type PartsOrder = {
