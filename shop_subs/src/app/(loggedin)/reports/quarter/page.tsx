@@ -1,7 +1,20 @@
-"use client";
-import { getTotalsByQuarter } from "@/actions/totals";
-import Quarter from "./quarter";
+import { shopToday } from "@/lib/income";
+import { quartersOf, parseYear, reportYears } from "@/lib/reports";
+import { YearPicker } from "../report-controls";
+import ReportView from "../report-view";
 
-export default function QuarterPage() {
-  return <Quarter />;
+export default async function QuarterReportPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ year?: string | string[] }>;
+}) {
+  const today = shopToday();
+  const year = parseYear((await searchParams).year, today);
+  return (
+    <ReportView
+      title={`${year} by quarter`}
+      periods={quartersOf(year)}
+      controls={<YearPicker year={year} years={reportYears(today)} />}
+    />
+  );
 }
