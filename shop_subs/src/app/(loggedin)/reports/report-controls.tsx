@@ -21,18 +21,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-// Opens the same report for other dates. The old report stays on screen until
-// the new one has loaded.
+// Opens the same report with some of its choices changed. The old report stays
+// on screen until the new one has loaded.
 function useReportNavigation() {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
-  const open = (query: Record<string, string>) =>
+  const open = (changes: Record<string, string>) => {
+    const query = new URLSearchParams(window.location.search);
+    for (const [name, value] of Object.entries(changes)) query.set(name, value);
     startTransition(() =>
-      router.push(`${pathname}?${new URLSearchParams(query)}`, {
-        scroll: false,
-      }),
+      router.push(`${pathname}?${query}`, { scroll: false }),
     );
+  };
   return [isPending, open] as const;
 }
 
@@ -70,6 +71,40 @@ export function YearPicker({ year, years }: { year: number; years: number[] }) {
           </SelectGroup>
         </SelectContent>
       </Select>
+    </div>
+  );
+}
+
+/** Picks one employee's report, or "all" for the comparison. */
+export function EmployeePicker({
+  value,
+  employees,
+}: {
+  value: string;
+  employees: { value: string; label: string }[];
+}) {
+  const [isPending, open] = useReportNavigation();
+  const items = [{ value: "all", label: "All employees" }, ...employees];
+  return (
+    <div className='flex items-center gap-2'>
+      <Select
+        items={items}
+        value={value}
+        onValueChange={(next) => next && open({ employee: next })}>
+        <SelectTrigger aria-label='Employee' className='w-48'>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {items.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <Pending show={isPending} />
     </div>
   );
 }
