@@ -10,53 +10,32 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { sumCash } from "@/lib/income";
 import { createLimiter } from "@/lib/limit";
 import {
   cashByPayee,
   entriesBetween,
   sumTotals,
-  type EstimateSums,
   type Period,
 } from "@/lib/reports";
-import { cn, formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import type { Income, Totals } from "@/types";
+import {
+  chartColumns,
+  EstimateFigures,
+  FiguresTable,
+  LoadError,
+  periodNames,
+  Section,
+  Tiles,
+} from "./report-parts";
 
-const LOADED_AT_ONCE = 8;
-
-const estimateSeries: ChartSeries[] = [
-  { key: "labor_total", label: "Labor", color: "var(--chart-1)" },
-  { key: "parts_total", label: "Parts", color: "var(--chart-2)" },
-  { key: "oil_total", label: "Oil", color: "var(--chart-3)" },
-  { key: "shop_fees", label: "Shop fees", color: "var(--chart-4)" },
-  { key: "tax", label: "Tax", color: "var(--chart-5)" },
-];
+/** How many periods to ask the API for at a time. */
+export const LOADED_AT_ONCE = 8;
 
 const cashSeries: ChartSeries[] = [
   { key: "moneyIn", label: "Money in", color: "var(--chart-1)" },
   { key: "moneyOut", label: "Money out", color: "var(--chart-2)" },
-];
-
-const estimateColumns: [keyof EstimateSums, string][] = [
-  ["labor_total", "Labor"],
-  ["parts_total", "Parts"],
-  ["oil_total", "Oil"],
-  ["sub_total", "Subtotal"],
-  ["shop_fees", "Shop fees"],
-  ["tax", "Tax"],
-  ["grand_total", "Total"],
-  ["cost_total", "Cost"],
-  ["margin", "Margin"],
-  ["parts_margin", "Parts margin"],
 ];
 
 const cashColumns: [keyof ReturnType<typeof sumCash>, string][] = [
@@ -64,84 +43,6 @@ const cashColumns: [keyof ReturnType<typeof sumCash>, string][] = [
   ["moneyOut", "Money out"],
   ["net", "Net"],
 ];
-
-function Tiles({ items }: { items: [label: string, value: number][] }) {
-  return (
-    <dl
-      className={cn(
-        "grid grid-cols-2 gap-3",
-        items.length === 3 ? "sm:grid-cols-3" : "lg:grid-cols-4",
-      )}>
-      {items.map(([label, value]) => (
-        <div key={label} className='rounded-xl border bg-card p-4'>
-          <dt className='text-sm text-muted-foreground'>{label}</dt>
-          <dd
-            className={cn(
-              "text-lg font-semibold sm:text-2xl",
-              value < 0 && "text-destructive",
-            )}>
-            {formatCurrency(value)}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-// The figures behind a chart: a row per period and a total.
-function FiguresTable<Key extends string>({
-  periods,
-  rows,
-  total,
-  columns,
-}: {
-  periods: Period[];
-  rows: Record<Key, number>[];
-  total: Record<Key, number>;
-  columns: [Key, string][];
-}) {
-  const cells = (row: Record<Key, number>) =>
-    columns.map(([key]) => (
-      <TableCell
-        key={key}
-        className={cn(
-          "text-right tabular-nums",
-          row[key] < 0 && "text-destructive",
-        )}>
-        {formatCurrency(row[key])}
-      </TableCell>
-    ));
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Period</TableHead>
-          {columns.map(([key, label]) => (
-            <TableHead key={key} className='text-right'>
-              {label}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {periods.map((period, i) => (
-          <TableRow key={period.begin}>
-            <TableHead scope='row' className='font-normal'>
-              {period.name}
-            </TableHead>
-            {cells(rows[i])}
-          </TableRow>
-        ))}
-      </TableBody>
-      <TableFooter>
-        <TableRow>
-          <TableHead scope='row'>Total</TableHead>
-          {cells(total)}
-        </TableRow>
-      </TableFooter>
-    </Table>
-  );
-}
 
 // Who money came from or went to, as ranked bars.
 function PayeeCard({
@@ -206,36 +107,6 @@ function PayeeCard({
   );
 }
 
-function Section({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className='space-y-4'>
-      <div className='space-y-1'>
-        <h2 className='text-lg font-semibold'>{title}</h2>
-        <p className='text-sm text-muted-foreground'>{description}</p>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function LoadError({ what }: { what: string }) {
-  return (
-    <p
-      role='alert'
-      className='rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground'>
-      Couldn&apos;t load {what}. Reload the page to try again.
-    </p>
-  );
-}
-
 // A report on the given periods: cash in and out from the income page, and the
 // work on estimates. The two are kept apart, because an estimate and the
 // payment for it are the same money.
@@ -268,15 +139,6 @@ export default async function ReportView({
     );
   const cash = entries && sumCash(entries);
   const estimateRows = totals && totals.map((item) => sumTotals([item]));
-  const estimates = estimateRows && sumTotals(estimateRows);
-
-  const toColumns = (rows: Record<string, number>[]) =>
-    periods.map((period, i) => ({
-      id: period.begin,
-      label: period.label,
-      name: period.name,
-      values: rows[i],
-    }));
 
   return (
     <div className='space-y-8 pt-6'>
@@ -306,10 +168,10 @@ export default async function ReportView({
                   label='Money in and money out for each period'
                   layout='grouped'
                   series={cashSeries}
-                  columns={toColumns(cashRows)}
+                  columns={chartColumns(periods, cashRows)}
                 />
                 <FiguresTable
-                  periods={periods}
+                  names={periodNames(periods)}
                   rows={cashRows}
                   total={cash}
                   columns={cashColumns}
@@ -327,37 +189,8 @@ export default async function ReportView({
       <Section
         title='Estimates'
         description='All estimates dated in each period, whether or not they have been paid.'>
-        {estimates && estimateRows ?
-          <>
-            <Tiles
-              items={[
-                ["Total", estimates.grand_total],
-                ["Subtotal", estimates.sub_total],
-                ["Cost", estimates.cost_total],
-                ["Margin", estimates.margin],
-              ]}
-            />
-            <Card>
-              <CardHeader>
-                <CardTitle>What estimates are made up of</CardTitle>
-              </CardHeader>
-              <CardContent className='grid grid-cols-1 gap-6'>
-                <ColumnChart
-                  label='Labor, parts, oil, shop fees and tax on estimates for each period'
-                  layout='stacked'
-                  series={estimateSeries}
-                  columns={toColumns(estimateRows)}
-                  totalLabel='Total'
-                />
-                <FiguresTable
-                  periods={periods}
-                  rows={estimateRows}
-                  total={estimates}
-                  columns={estimateColumns}
-                />
-              </CardContent>
-            </Card>
-          </>
+        {estimateRows ?
+          <EstimateFigures periods={periods} rows={estimateRows} />
         : <LoadError what='estimate totals' />}
       </Section>
     </div>

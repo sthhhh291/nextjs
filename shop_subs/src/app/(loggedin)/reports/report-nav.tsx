@@ -9,6 +9,7 @@ export default async function Navbar() {
     { href: "/reports/month", label: "Month" },
     { href: "/reports/year", label: "Year" },
     { href: "/reports/all", label: "All results" },
+    { href: "/reports/employees", label: "By employee" },
   ];
   return (
     <nav className='z-40 border-b md:sticky md:top-0 bg-card text-card-foreground'>
