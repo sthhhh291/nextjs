@@ -3,6 +3,7 @@ import DarkModeComponent from "@/app/(loggedin)/ui/dark-mode";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 import { NavLink } from "@/components/nav-link";
+import MobileNav from "./mobile-nav";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
 
@@ -33,8 +34,17 @@ export default async function Navbar() {
   ];
   return (
     <nav className='sticky top-0 z-40 border-b bg-card text-card-foreground'>
-      <div className='mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:px-8'>
-        <ul className='flex flex-wrap items-center gap-1'>
+      <div className='mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2 sm:px-6 md:py-3 lg:px-8'>
+        {/* Phones get a slide-out menu instead of the row of links. */}
+        <div className='flex items-center gap-2 md:hidden'>
+          <MobileNav
+            links={protected_links}
+            adminLinks={isAdmin ? admin_links : []}
+            username={username}
+          />
+          <span className='font-medium'>Chuck&apos;s Car Care</span>
+        </div>
+        <ul className='hidden flex-wrap items-center gap-1 md:flex'>
           {protected_links.map((link) => (
             <li key={link.href}>
               <NavLink href={link.href} exact={link.href === "/"}>
@@ -62,7 +72,11 @@ export default async function Navbar() {
         </ul>
         <div className='ml-auto flex items-center gap-3'>
           <DarkModeComponent />
-          {username && <span className='text-sm font-medium'>{username}</span>}
+          {username && (
+            <span className='hidden text-sm font-medium md:inline'>
+              {username}
+            </span>
+          )}
         </div>
       </div>
     </nav>
