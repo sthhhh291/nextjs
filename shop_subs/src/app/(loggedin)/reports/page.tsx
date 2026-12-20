@@ -1,11 +1,26 @@
+import { shopToday } from "@/lib/income";
+import { parseRange, presetRanges, splitRange } from "@/lib/reports";
+import { RangePicker } from "./report-controls";
+import ReportView from "./report-view";
 
-import Report from './report';
-
-export default function ReportsPage() {
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    from?: string | string[];
+    to?: string | string[];
+  }>;
+}) {
+  const params = await searchParams;
+  const today = shopToday();
+  const { from, to } = parseRange(params.from, params.to, today);
   return (
-    <div className='p-4'>
-      <h1 className='text-2xl font-bold mb-4'>Reports</h1>
-      <Report />
-    </div>
+    <ReportView
+      title='Report'
+      periods={splitRange(from, to)}
+      controls={
+        <RangePicker from={from} to={to} presets={presetRanges(today)} />
+      }
+    />
   );
 }
