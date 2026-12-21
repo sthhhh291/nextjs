@@ -74,40 +74,69 @@ export const createUser = async (
   return { success: true, error: null };
 };
 
-// Sets a new password for a user.
-export const resetUserPassword = async (
+// Changes a user's username, admin access and, when one is given, password.
+// Renaming yourself keeps you signed in under the new name.
+export const updateUser = async (
   _prev: UserResult,
   formData: FormData,
 ): Promise<UserResult> => {
-  const username = String(formData.get("username") ?? "");
-  const password = String(formData.get("new_password") ?? "");
-  if (!password) return { success: false, error: "Enter a new password." };
+  const id = Number(formData.get("id"));
+  const username = String(formData.get("username") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const isAdmin = formData.get("is_admin") === "on";
+  if (!Number.isInteger(id) || id < 1) {
+    return { success: false, error: "This user couldn't be found." };
+  }
+  if (!username) return { success: false, error: "Enter a username." };
+
+  const you = await getSignedInUsername();
+  const isYou = formData.get("current_username") === you;
+  if (isYou && !isAdmin) {
+    return {
+      success: false,
+      error: "You can't remove admin access from your own account.",
+    };
+  }
   try {
-    const res = await fetch(
-      `${baseUrl}/auth/users/${encodeURIComponent(username)}/password`,
-      {
-        method: "PUT",
-        headers: await authHeaders(),
-        body: JSON.stringify({ new_password: password }),
-      },
-    );
-    if (!res.ok) return failure(res, "Couldn't reset the password");
+    const res = await fetch(`${baseUrl}/auth/users/${id}`, {
+      method: "PUT",
+      headers: await authHeaders(),
+      body: JSON.stringify({
+        username,
+        is_admin: isAdmin,
+        // Left out when blank, so the password stays as it is.
+        ...(password ? { password } : {}),
+      }),
+    });
+    if (!res.ok) return failure(res, "Couldn't save the user");
   } catch {
     return { success: false, error: "Couldn't reach the server. Try again." };
   }
+  if (isYou && username !== you) {
+    (await cookies()).set("username", username, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+    });
+  }
+  revalidatePath("/users");
   return { success: true, error: null };
 };
 
-// Deletes a user. The API finds users by username.
-export const deleteUser = async (username: string): Promise<UserResult> => {
-  if (username === (await getSignedInUsername())) {
+// Deletes a user.
+export const deleteUser = async (user: {
+  id: number;
+  username: string;
+}): Promise<UserResult> => {
+  if (user.username === (await getSignedInUsername())) {
     return { success: false, error: "You can't delete your own account." };
   }
   try {
-    const res = await fetch(
-      `${baseUrl}/auth/users/${encodeURIComponent(username)}`,
-      { method: "DELETE", headers: await authHeaders() },
-    );
+    const res = await fetch(`${baseUrl}/auth/users/${user.id}`, {
+      method: "DELETE",
+      headers: await authHeaders(),
+    });
     if (!res.ok) return failure(res, "Couldn't delete the user");
   } catch {
     return { success: false, error: "Couldn't reach the server. Try again." };
