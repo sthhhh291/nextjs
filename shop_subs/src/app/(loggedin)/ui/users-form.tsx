@@ -1,101 +1,76 @@
 "use client";
+
+import {
+  createUser,
+  deleteUser,
+  resetUserPassword,
+  type UserResult,
+} from "@/actions/users";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
-import { saveUser, deleteUser } from "@/actions/users";
-import { useActionState } from "react";
-import type { User } from "@/types";
-import { useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
-import { FieldSet, Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Field, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { User } from "@/types";
+import { KeyRound, Plus } from "lucide-react";
+import { useActionState, useId, useRef, useState } from "react";
 
-import { Card } from "@/components/ui/card";
-import { Plus, Save } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
-export default function UserForm(params: { user: User | null }) {
-  const data = params.user;
-  const [state, formAction] = useActionState(saveUser, {
-    error: null,
-    success: false,
-    markup: null,
-  });
-  const [username, setUsername] = useState(data?.username || "");
-  const [password, setPassword] = useState("");
-  const [is_admin, setIsAdmin] = useState(Boolean(data?.is_admin));
-  const [is_active, setIsActive] = useState(Boolean(data?.is_active ?? true));
+const blank: UserResult = { success: false, error: null };
 
-  const buttonAction = data ? "Save" : "Add user";
+// Adds a user. Clears itself after a user is added.
+export function NewUserForm() {
+  const id = useId();
+  const form = useRef<HTMLFormElement>(null);
+  const [state, formAction] = useActionState(
+    async (prev: UserResult, data: FormData) => {
+      const result = await createUser(prev, data);
+      if (result.success) form.current?.reset();
+      return result;
+    },
+    blank,
+  );
 
   return (
     <Card>
-      <form action={formAction} className='p-4 sm:p-5'>
-        {data && <input type='hidden' name='id' value={data.id} />}
-        <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
+      <form ref={form} action={formAction} className='p-4 sm:p-5'>
+        <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
           <Field>
-            <Label htmlFor='username'>Username</Label>
+            <Label htmlFor={`${id}-username`}>Username</Label>
             <Input
-              type='text'
+              id={`${id}-username`}
               name='username'
-              placeholder='Username...'
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              autoComplete='off'
+              required
             />
           </Field>
-          {!data && (
-            <Field>
-              <Label htmlFor='password'>password</Label>
-              <Input
-                type='password'
-                name='password'
-                placeholder='Password...'
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </Field>
-          )}
-          <Field orientation='horizontal' className='h-8 self-end'>
-            <Checkbox
-              id={`is_admin-${data?.id ?? "new"}`}
-              name='is_admin'
-              checked={is_admin}
-              onCheckedChange={(next) => setIsAdmin(Boolean(next))}
-              value={String(is_admin)}
-            />
-            <Label htmlFor={`is_admin-${data?.id ?? "new"}`}>Admin</Label>
-            {/* <Input
-              type='text'
-              name='is_admin'
-              placeholder='Admin?...'
-              value={is_admin}
-              onChange={(e) => setIsAdmin(e.target.value)}
-            /> */}
-          </Field>
-          <Field orientation='horizontal' className='h-8 self-end'>
-            <Checkbox
-              id={`is_active-${data?.id ?? "new"}`}
-              name='is_active'
-              checked={is_active}
-              onCheckedChange={(next) => setIsActive(Boolean(next))}
-              value={String(is_active)}
-            />
-            <Label htmlFor={`is_active-${data?.id ?? "new"}`}>Active</Label>
-          </Field>
-          {/* <Field>
-            <Label htmlFor='shop_fees_limit'>shop_fees_limit</Label>
-            <Input
-              type='text'
-              name='shop_fees_limit'
-              placeholder='Shop fees upper limit...'
-              value={shop_fees_limit}
-              onChange={(e) => setShopFeesLimit(e.target.value)}
-            />
-          </Field> */}
           <Field>
-            <Label aria-hidden='true' className='invisible'>
-              Action
-            </Label>
-            <SubmitButton className='w-full' icon={data ? <Save /> : <Plus />}>
-              {buttonAction}
+            <Label htmlFor={`${id}-password`}>Password</Label>
+            <Input
+              id={`${id}-password`}
+              type='password'
+              name='password'
+              autoComplete='new-password'
+              required
+            />
+          </Field>
+          <Field orientation='horizontal' className='h-8 self-end'>
+            <Checkbox id={`${id}-admin`} name='is_admin' />
+            <Label htmlFor={`${id}-admin`}>Admin</Label>
+          </Field>
+          <Field className='self-end'>
+            <SubmitButton className='w-full' icon={<Plus />}>
+              Add user
             </SubmitButton>
           </Field>
           {state.error && (
@@ -103,18 +78,125 @@ export default function UserForm(params: { user: User | null }) {
               {state.error}
             </p>
           )}
-          {data && (
-            <Field>
-              <Label className='invisible'>Delete</Label>
-              <ConfirmDeleteButton
-                className='w-full'
-                title='Delete this user?'
-                onConfirm={() => deleteUser(data.id)}
-              />
-            </Field>
-          )}
         </FieldSet>
       </form>
+    </Card>
+  );
+}
+
+// The dialog's form. Mounted each time the dialog opens, so it starts blank.
+function ResetPasswordFields({
+  username,
+  onDone,
+}: {
+  username: string;
+  onDone: () => void;
+}) {
+  const id = useId();
+  const [state, formAction] = useActionState(
+    async (prev: UserResult, data: FormData) => {
+      const result = await resetUserPassword(prev, data);
+      if (result.success) onDone();
+      return result;
+    },
+    blank,
+  );
+  return (
+    <form action={formAction} className='grid gap-4'>
+      <input type='hidden' name='username' value={username} />
+      <Field>
+        <Label htmlFor={`${id}-password`}>New password</Label>
+        <Input
+          id={`${id}-password`}
+          type='password'
+          name='new_password'
+          autoComplete='new-password'
+          required
+          autoFocus
+        />
+      </Field>
+      {state.error && (
+        <p role='alert' className='text-sm text-destructive'>
+          {state.error}
+        </p>
+      )}
+      <SubmitButton icon={<KeyRound />}>Reset password</SubmitButton>
+    </form>
+  );
+}
+
+function ResetPasswordButton({ username }: { username: string }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  return (
+    <div className='flex items-center gap-3'>
+      {done && (
+        <p role='status' className='text-sm text-muted-foreground'>
+          Password reset.
+        </p>
+      )}
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (next) setDone(false);
+        }}>
+        <DialogTrigger render={<Button variant='outline' />}>
+          Reset password
+          <KeyRound data-icon='inline-end' />
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset password for {username}</DialogTitle>
+            <DialogDescription>
+              They&apos;ll use this password the next time they sign in.
+            </DialogDescription>
+          </DialogHeader>
+          {open && (
+            <ResetPasswordFields
+              username={username}
+              onDone={() => {
+                setOpen(false);
+                setDone(true);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// An existing user: who they are, what they can do, and the changes the API
+// allows (a new password, or deleting them).
+export function UserRow({ user, isYou }: { user: User; isYou: boolean }) {
+  return (
+    <Card className='flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5'>
+      <div className='flex flex-wrap items-center gap-2'>
+        <span className='font-medium wrap-anywhere'>{user.username}</span>
+        {isYou && <span className='text-sm text-muted-foreground'>(you)</span>}
+        {user.is_admin && (
+          <span className='rounded-full border px-2 py-0.5 text-xs'>Admin</span>
+        )}
+        {!user.is_active && (
+          <span className='rounded-full border px-2 py-0.5 text-xs text-muted-foreground'>
+            Inactive
+          </span>
+        )}
+      </div>
+      <div className='flex flex-wrap items-center justify-end gap-2'>
+        <ResetPasswordButton username={user.username} />
+        <ConfirmDeleteButton
+          title={`Delete ${user.username}?`}
+          description="They won't be able to sign in. This can't be undone."
+          blockedReason={
+            isYou ? "You can't delete the account you're signed in with." : (
+              undefined
+            )
+          }
+          onConfirm={() => deleteUser(user.username)}
+        />
+      </div>
     </Card>
   );
 }
