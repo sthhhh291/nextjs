@@ -90,16 +90,19 @@ export const createPartsOrder = async (formData: FormData) => {
   return { success: true, error: null, parts_order: await res.json() };
 };
 
-// update parts_order for a customer
+// update an existing parts_order
 export const updatePartsOrder = async (formData: FormData) => {
-  // const id = formData.get("id");
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id < 1) {
+    return { error: "Invalid parts order ID", success: false, parts_order: null };
+  }
   const mfr_no = formData.get("mfr_no");
   const part_no = String(formData.get("part_no") ?? "");
   const description = String(formData.get("description") ?? "");
   const price = String(formData.get("price") ?? "");
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/parts_order/`, {
+  const res = await fetch(`${baseUrl}/parts_order/${id}`, {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -112,7 +115,6 @@ export const updatePartsOrder = async (formData: FormData) => {
       price
     }),
   });
-  console.log("updatePartsOrder response:", res);
   if (!res.ok) {
     return {
       error: res.statusText || "Failed to update parts_order",
@@ -137,13 +139,13 @@ export const savePartsOrder = async (
   if (id) {
     const res = await updatePartsOrder(formData);
     if (res.success && res.parts_order) {
-      revalidatePath(`/customers/${res.parts_order.customer_id}`);
+      revalidatePath("/parts-order");
     }
     return res;
   } else {
     const res = await createPartsOrder(formData);
     if (res.success && res.parts_order) {
-      revalidatePath(`/customers/${res.parts_order.customer_id}`);
+      revalidatePath("/parts-order");
     }
     return res;
   }
