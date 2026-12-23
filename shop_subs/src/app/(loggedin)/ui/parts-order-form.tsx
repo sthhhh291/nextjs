@@ -19,15 +19,27 @@ import { Card } from "@/components/ui/card";
 import { Plus, Save } from "lucide-react";
 export default function PartsOrderForm(params: { order: PartsOrder | null }) {
   const data = params.order;
-  const [state, formAction] = useActionState(savePartsOrder, {
-    error: null,
-    success: false,
-    parts_order: null,
-  });
   const [mfr_no, setMfr_no] = useState(data?.mfr_no || "");
   const [part_no, setPartNo] = useState(data?.part_no || "");
   const [description, setDescription] = useState(data?.description || "");
   const [price, setPrice] = useState(data?.price || "");
+  const [state, formAction] = useActionState(
+    async (
+      prevState: Parameters<typeof savePartsOrder>[0],
+      formData: FormData,
+    ) => {
+      const result = await savePartsOrder(prevState, formData);
+      // Blank the add form for the next order; a failed save keeps the values.
+      if (result.success && !data) {
+        setMfr_no("");
+        setPartNo("");
+        setDescription("");
+        setPrice("");
+      }
+      return result;
+    },
+    { error: null, success: false, parts_order: null },
+  );
 
   const buttonAction = data ? "Save" : "Add order";
   const partNoId = `part_no-${data?.id ?? "new"}`;
