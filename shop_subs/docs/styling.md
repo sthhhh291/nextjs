@@ -21,6 +21,7 @@
 ## Components
 
 - Forms: use `Field`, `Label`, `Input`, `Select` from `@/components/ui`.
+- Repair order / estimate labels: `JobTypeBadge` from `@/components/job-type-badge`.
 - Buttons: `<Button>` with `variant` (default, ghost, outline, destructive). No custom button styles.
 - Action buttons show text followed by a lucide icon with `data-icon='inline-end'`:
   Save → `Save`, Add/Create → `Plus`, Edit → `SquarePen`, Delete → `Trash2` (variant `destructive`),

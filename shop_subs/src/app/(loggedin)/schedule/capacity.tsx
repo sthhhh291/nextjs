@@ -78,7 +78,7 @@ export default function DayCapacity({
   }
 
   return (
-    <div className='grid w-44 gap-1.5 text-right'>
+    <div className='grid w-32 gap-1.5 text-right sm:w-44'>
       <p className='text-2xl leading-none font-semibold tabular-nums'>
         {formatHours(booked)}
         {capacity !== null && (
