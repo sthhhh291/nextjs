@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getEmployees } from "@/actions/employees";
 import { getTotalsByEmployee } from "@/actions/totals";
@@ -25,6 +26,8 @@ import {
   Section,
 } from "../report-parts";
 import { LOADED_AT_ONCE } from "../report-view";
+
+export const metadata: Metadata = { title: "Report by employee" };
 
 // Estimates without an employee are listed under this key.
 const UNASSIGNED = "none";

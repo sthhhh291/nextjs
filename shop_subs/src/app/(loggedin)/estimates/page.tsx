@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import EstimateSearch from "@/app/(loggedin)/ui/estimate-search";
+
+export const metadata: Metadata = { title: "Estimates" };
 
 export default function EstimatesPage() {
   return (

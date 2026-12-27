@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   getCustomerById,
   getCustomerPhones,
@@ -11,6 +12,19 @@ import ContactCard from "@/app/(loggedin)/ui/contact-card";
 import CustomerHeader from "@/app/(loggedin)/ui/customer-header";
 import CustomerVehicles from "@/app/(loggedin)/ui/customer-vehicles";
 import { notFound } from "next/navigation";
+
+// The page itself reports a record that can't be loaded.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const id = Number((await params).id);
+  const customer: Customer | null = await getCustomerById(id).catch(() => null);
+  const name =
+    customer && `${customer.first_name} ${customer.last_name}`.trim();
+  return { title: name || "Customer" };
+}
 
 export default async function CustomerPage({
   params,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getCarById, getEstimatesByCarId } from "@/actions/car";
 import {
   getCustomerById,
@@ -12,6 +13,18 @@ import {
 } from "@/app/(loggedin)/ui/estimate-summary";
 import type { Car, Customer, Email, Estimate, Phone } from "@/types";
 import { notFound } from "next/navigation";
+import { vehicleTitle } from "@/lib/vehicle";
+
+// The page itself reports a record that can't be loaded.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const id = Number((await params).id);
+  const car: Car | null = await getCarById(id).catch(() => null);
+  return { title: (car && vehicleTitle(car)) || "Vehicle" };
+}
 
 export default async function CarPage({
   params,

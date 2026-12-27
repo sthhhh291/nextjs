@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { getMarkup } from "@/actions/markup";
 import type { Markup } from "@/types";
 import MarkupForm from "../ui/markup-form";
+
+export const metadata: Metadata = { title: "Markup rules" };
 
 export default async function MarkupsPage() {
   const markups: Markup[] = await getMarkup();

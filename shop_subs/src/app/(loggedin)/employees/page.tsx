@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { getEmployees } from "@/actions/employees";
 import type { Employee } from "@/types";
 import EmployeeForm from "../ui/employee-form";
+
+export const metadata: Metadata = { title: "Employees" };
 
 export default async function EmployeesPage() {
   const employees: Employee[] = await getEmployees();

@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { shopToday } from "@/lib/income";
 import { parseRange, presetRanges, splitRange } from "@/lib/reports";
 import { RangePicker } from "./report-controls";
 import ReportView from "./report-view";
+
+export const metadata: Metadata = { title: "Report" };
 
 export default async function ReportsPage({
   searchParams,

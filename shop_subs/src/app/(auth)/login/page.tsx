@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 // import Login from "../ui/login";
 import Login from "@/app/(auth)/login/login";
+
+export const metadata: Metadata = { title: "Sign in" };
 
 export default async function Page({
   searchParams,

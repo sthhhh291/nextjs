@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { getPartsOrder } from "@/actions/parts-order";
 import type { PartsOrder } from "@/types";
 import PartsOrderForm from "../ui/parts-order-form";
+
+export const metadata: Metadata = { title: "Parts orders" };
 
 export default async function PartsOrdersPage() {
   const orders: PartsOrder[] = await getPartsOrder();

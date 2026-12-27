@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import CustomerSearch from "@/app/(loggedin)/ui/customer-search";
+
+export const metadata: Metadata = { title: "Customers" };
 
 export default function CustomersPage() {
   return (

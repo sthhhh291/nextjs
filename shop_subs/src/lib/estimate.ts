@@ -43,3 +43,18 @@ export function summarizeJob(
     parts: unique([...parts, ...oil].map(({ description }) => description)),
   };
 }
+
+// Imported estimates carry empty rows: no description, no quantity, no price.
+// A part number keeps a row, unless it's the import's "Unknown".
+export function isBlankPart(part: Part): boolean {
+  const named = [part.description, part.manufacturer, part.part_number].some(
+    (text) => text?.trim() && !/^unknown$/i.test(text.trim()),
+  );
+  return !named && !Number(part.quantity) && !Number(part.price);
+}
+
+export function isBlankLabor(labor: Labor): boolean {
+  return (
+    !labor.description?.trim() && !Number(labor.hours) && !Number(labor.price)
+  );
+}

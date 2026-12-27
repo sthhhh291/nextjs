@@ -1,4 +1,6 @@
-import Form from "next/form";
+"use client";
+
+import { useActionState, useState } from "react";
 import { LogIn } from "lucide-react";
 import { login } from "@/actions/auth";
 import {
@@ -13,6 +15,10 @@ import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/submit-button";
 
 export default function Login({ redirectTo }: { redirectTo?: string }) {
+  const [state, formAction] = useActionState(login, { error: null });
+  // Controlled, so a failed sign-in keeps the username.
+  const [username, setUsername] = useState("");
+
   return (
     <div className='flex min-h-screen items-center justify-center px-4 py-8'>
       <Card className='w-full max-w-sm'>
@@ -20,7 +26,7 @@ export default function Login({ redirectTo }: { redirectTo?: string }) {
           <CardTitle className='text-xl'>Sign in</CardTitle>
         </CardHeader>
         <CardContent>
-          <Form action={login}>
+          <form action={formAction}>
             <input type='hidden' name='redirectTo' value={redirectTo ?? "/"} />
             <FieldGroup>
               <Field>
@@ -31,6 +37,8 @@ export default function Login({ redirectTo }: { redirectTo?: string }) {
                   name='username'
                   autoComplete='username'
                   required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                 />
               </Field>
               <Field>
@@ -43,6 +51,11 @@ export default function Login({ redirectTo }: { redirectTo?: string }) {
                   required
                 />
               </Field>
+              {state.error && (
+                <p role='alert' className='text-sm text-destructive'>
+                  {state.error}
+                </p>
+              )}
               <SubmitButton
                 className='w-full'
                 icon={<LogIn />}
@@ -50,7 +63,7 @@ export default function Login({ redirectTo }: { redirectTo?: string }) {
                 Sign in
               </SubmitButton>
             </FieldGroup>
-          </Form>
+          </form>
         </CardContent>
       </Card>
     </div>

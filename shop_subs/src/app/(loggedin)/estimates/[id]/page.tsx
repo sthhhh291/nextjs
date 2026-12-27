@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   getEstimateById,
   getSubsByEstimateId,
@@ -31,6 +32,14 @@ import {
 import SubEstimateCard from "@/app/(loggedin)/ui/sub-estimate-card";
 import SubForm from "@/app/(loggedin)/ui/sub-form";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  return { title: `Estimate #${(await params).id}` };
+}
 
 export default async function EstimatePage({
   params,

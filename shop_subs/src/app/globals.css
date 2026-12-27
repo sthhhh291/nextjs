@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* .light keeps part of the app light in dark mode, such as printouts. */
+@custom-variant dark (&:is(.dark *):not(.light, .light *));
 
 @theme inline {
   --color-background: var(--background);
@@ -50,7 +51,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+:root,
+.light {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -135,5 +137,9 @@
   }
   html {
     @apply font-sans;
+  }
+  /* The paper around a printout is white too. */
+  body:has(> .light) {
+    background: oklch(1 0 0);
   }
 }

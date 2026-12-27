@@ -1,3 +1,4 @@
+import { isBlankLabor, isBlankPart } from "@/lib/estimate";
 import { formatCurrency } from "@/lib/utils";
 import type { Labor, Part, Sub_estimate } from "@/types";
 
@@ -47,8 +48,8 @@ function LaborRows({ items }: { items: Labor[] }) {
   );
 }
 
-// One table per job. Sections with no items are left out, and each job ends
-// with its own subtotal.
+// One table per job. Blank rows and sections with no items are left out, and
+// each job ends with its own subtotal.
 export default function SubEstimatePrint({ subs }: { subs: Sub_estimate[] }) {
   if (subs.length === 0) {
     return <p className='text-muted-foreground'>No jobs to print.</p>;
@@ -56,9 +57,9 @@ export default function SubEstimatePrint({ subs }: { subs: Sub_estimate[] }) {
   return (
     <div className='space-y-4'>
       {subs.map((sub) => {
-        const labor = sub.labor ?? [];
-        const parts = sub.parts ?? [];
-        const oil = sub.oil ?? [];
+        const labor = (sub.labor ?? []).filter((item) => !isBlankLabor(item));
+        const parts = (sub.parts ?? []).filter((item) => !isBlankPart(item));
+        const oil = (sub.oil ?? []).filter((item) => !isBlankPart(item));
         const empty = !labor.length && !parts.length && !oil.length;
         return (
           <table
