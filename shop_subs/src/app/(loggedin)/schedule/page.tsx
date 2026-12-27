@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import EstimateForm from "../ui/estimate-form";
 import ScheduleDay, { isDayParam } from "./schedule-day";
 import TodayRedirect from "./today-redirect";
+
+export const metadata: Metadata = { title: "Schedule" };
 
 export default async function SchedulePage({
   searchParams,

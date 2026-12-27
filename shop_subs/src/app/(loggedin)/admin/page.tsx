@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import AdminForm from "../ui/admin-form";
 import { getadmin } from "@/actions/admin";
+
+export const metadata: Metadata = { title: "Shop settings" };
 export default async function AdminPage() {
   const admin = await getadmin();
   return (

@@ -45,7 +45,7 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
         )}
         <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
           <Field>
-            <Label htmlFor='Customer'>Pick a Person</Label>
+            <Label htmlFor='Customer'>Person</Label>
             <CustomerComboBox
               defaultCustomer={
                 data ?

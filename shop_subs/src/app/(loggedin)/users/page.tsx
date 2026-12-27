@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { getSignedInUsername, getUsers } from "@/actions/users";
 import { NewUserForm, UserRow } from "../ui/users-form";
+
+export const metadata: Metadata = { title: "Users" };
 
 export default async function UsersPage() {
   const [users, you] = await Promise.all([getUsers(), getSignedInUsername()]);

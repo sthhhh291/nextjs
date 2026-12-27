@@ -33,7 +33,7 @@ import type { Income } from "@/types";
 import EntryMenu from "./entry-menu";
 import IncomeForm from "./income-form";
 
-export const metadata: Metadata = { title: "Income - Chuck's Car Care" };
+export const metadata: Metadata = { title: "Income" };
 
 const filters = [
   ["all", "All"],

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import CarSearch from "@/app/(loggedin)/ui/car-search";
 import VinDecoder from "@/app/(loggedin)/ui/vin-decoder";
+
+export const metadata: Metadata = { title: "Vehicles" };
 
 export default function CarsPage() {
   return (

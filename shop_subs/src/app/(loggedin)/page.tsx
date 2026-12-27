@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { format, parseISO } from "date-fns";
 import EstimateForm from "@/app/(loggedin)/ui/estimate-form";
 import ScheduleDay, { isDayParam } from "./schedule/schedule-day";
 import TodayRedirect from "./schedule/today-redirect";
 import WeekOverview from "./schedule/week-overview";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 function Loading({ label }: { label: string }) {
   return <p className='text-sm text-muted-foreground'>{label}</p>;

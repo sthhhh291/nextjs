@@ -10,10 +10,12 @@ import { deleteLabor } from "@/actions/labor";
 import { deleteOil } from "@/actions/oil";
 import OilForm from "./oil-form";
 import SubForm from "./sub-form";
+import { isBlankLabor, isBlankPart } from "@/lib/estimate";
 import { cn, formatCurrency } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { deleteSubEstimate, setSubEstimateActive } from "@/actions/sub-estimate";
-import { SquarePen, Trash2 } from "lucide-react";
+import { Eye, EyeOff, SquarePen, Trash2 } from "lucide-react";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 
 // "Print this job" checkbox. Saved on the sub estimate (is_active); the print
@@ -128,7 +130,16 @@ function Line({
 export default function SubEstimateCard(params: { sub: Sub_estimate }) {
   const sub = params.sub;
   const printed = sub.is_active ?? true;
-  const { labor = [], parts = [], oil = [], totals } = sub;
+  const { labor: allLabor = [], parts: allParts = [], oil: allOil = [] } = sub;
+  const { totals } = sub;
+  // Blank rows are hidden, but can be shown to fill them in or delete them.
+  const [showBlank, setShowBlank] = useState(false);
+  const blankCount =
+    allLabor.filter(isBlankLabor).length +
+    [...allParts, ...allOil].filter(isBlankPart).length;
+  const labor = allLabor.filter((item) => showBlank || !isBlankLabor(item));
+  const parts = allParts.filter((item) => showBlank || !isBlankPart(item));
+  const oil = allOil.filter((item) => showBlank || !isBlankPart(item));
   const isEmpty = labor.length + parts.length + oil.length === 0;
 
   return (
@@ -239,6 +250,22 @@ export default function SubEstimateCard(params: { sub: Sub_estimate }) {
             />
           ))}
         </LineGroup>
+        {blankCount > 0 && (
+          <div className='flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
+            {blankCount} blank {blankCount === 1 ? "line" : "lines"}
+            {showBlank ? " shown, but not printed" : " hidden"}
+            <Button
+              type='button'
+              variant='ghost'
+              size='sm'
+              onClick={() => setShowBlank(!showBlank)}>
+              {showBlank ? "Hide" : "Show"}
+              {showBlank ?
+                <EyeOff data-icon='inline-end' aria-hidden='true' />
+              : <Eye data-icon='inline-end' aria-hidden='true' />}
+            </Button>
+          </div>
+        )}
         <div className='flex flex-wrap items-center justify-between gap-3 border-t pt-3'>
           <div className='flex flex-wrap gap-2'>
             <LaborForm labor={null} sub_id={sub.id} />

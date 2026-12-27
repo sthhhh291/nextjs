@@ -38,7 +38,7 @@ export default function MarkupForm(params: { markup: Markup | null }) {
             <Input
               type='number'
               name='amount'
-              placeholder='Amount...'
+              placeholder='100'
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
@@ -48,7 +48,7 @@ export default function MarkupForm(params: { markup: Markup | null }) {
             <Input
               type='text'
               name='markup_factor'
-              placeholder='Labor Rate...'
+              placeholder='1.5'
               value={markup_factor}
               onChange={(e) => setMarkupFactor(e.target.value)}
             />

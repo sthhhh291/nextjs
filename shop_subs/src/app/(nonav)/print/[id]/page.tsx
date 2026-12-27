@@ -30,7 +30,7 @@ function parseId(id: string) {
 
 // The tab title is also the default file name when saving as PDF.
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  return { title: `Estimate #${parseId((await params).id)}` };
+  return { title: { absolute: `Estimate #${parseId((await params).id)}` } };
 }
 
 export default async function EstimatePrintPage({ params }: Params) {

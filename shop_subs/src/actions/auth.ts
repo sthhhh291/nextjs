@@ -7,12 +7,15 @@ import { ADMIN_COOKIE, signAdmin } from "@/lib/admin-cookie";
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 // authentication actions
-export const login = async (formData: FormData) => {
+export type LoginState = { error: string | null };
+
+// Signs in and goes to the requested page, or returns why it couldn't.
+export const login = async (
+  _prev: LoginState,
+  formData: FormData,
+): Promise<LoginState> => {
   const username = formData.get("username") as string;
   const password = formData.get("password") as string;
-
-  // console.log("Logging in with:", { username });
-  console.log("Base URL:", baseUrl + "/auth/login");
 
   const res = await fetch(`${baseUrl}/auth/login`, {
     method: "POST",
@@ -20,10 +23,18 @@ export const login = async (formData: FormData) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ username, password }),
-  });
+  }).catch(() => null);
+  if (!res) {
+    return { error: "Couldn't reach the server. Try again in a minute." };
+  }
   if (!res.ok) {
-    console.error("Login failed:", res.statusText);
-    throw new Error("Login failed");
+    console.error("Login failed:", res.status, res.statusText);
+    return {
+      error:
+        [400, 401, 403, 404, 422].includes(res.status) ?
+          "Wrong username or password."
+        : "Couldn't sign in. Try again in a minute.",
+    };
   }
   const data = await res.json();
   const cookieStore = await cookies();
