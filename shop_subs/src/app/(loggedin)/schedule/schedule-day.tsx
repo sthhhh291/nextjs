@@ -15,7 +15,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Car, Customer, Employee, Estimate, Totals } from "@/types";
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
+import { JobTypeBadge } from "@/components/job-type-badge";
 import { CAPACITY_COOKIE, capacityFor, parseCapacity } from "@/lib/capacity";
 import { cookies } from "next/headers";
 import DayCapacity from "./capacity";
@@ -24,11 +25,6 @@ import DayPicker from "./day-picker";
 import Workload, { type EmployeeLoad } from "./workload";
 import DayTotals from "./day-totals";
 import EstimateForm from "../ui/estimate-form";
-
-const estimateTypeLabels: Record<string, string> = {
-  estimate: "Estimate",
-  repair_order: "Repair order",
-};
 
 export function isDayParam(value: unknown): value is string {
   return (
@@ -172,21 +168,28 @@ export default async function ScheduleDay({
 
   return (
     <>
-      <div className='grid min-w-0 gap-6 lg:grid-cols-[auto_minmax(0,1fr)]'>
-        <div className='grid h-fit gap-6'>
-          <Card className='h-fit'>
-            <CardContent>
+      <div className='grid min-w-0 gap-4 lg:gap-6 lg:grid-cols-[auto_minmax(0,1fr)]'>
+        {/* On smaller screens the side column dissolves into the page's grid,
+            so the jobs come right after the day picker and workload goes last. */}
+        <div className='contents lg:grid lg:h-fit lg:gap-6'>
+          <Card className='h-fit min-w-0 max-lg:rounded-none max-lg:bg-transparent max-lg:py-px max-lg:ring-0'>
+            <CardContent className='max-lg:px-px'>
               <DayPicker date={date} basePath={basePath} />
             </CardContent>
           </Card>
-          <Workload loads={workload} />
+          <div className='min-w-0 max-lg:order-last'>
+            <Workload loads={workload} />
+          </div>
         </div>
-        <Card className='min-w-0'>
+        <Card className='h-fit min-w-0'>
           <CardHeader className='border-b'>
-            <CardTitle>{format(parseISO(date), "EEEE, MMMM d, yyyy")}</CardTitle>
+            {/* The day picker right above shows the date on smaller screens. */}
+            <CardTitle className='max-lg:sr-only'>
+              {format(parseISO(date), "EEEE, MMMM d, yyyy")}
+            </CardTitle>
             <CardDescription className='flex flex-wrap gap-x-3 gap-y-1'>
               <span>
-                {rows.length === 1 ? "1 estimate" : `${rows.length} estimates`}
+                {rows.length === 1 ? "1 job" : `${rows.length} jobs`}
               </span>
               {repairOrders.length > 0 && (
                 <span>
@@ -215,60 +218,71 @@ export default async function ScheduleDay({
               />
             </CardAction>
           </CardHeader>
-          <CardContent className='pt-5'>
+          <CardContent className='lg:pt-5'>
             {rows.length === 0 ?
               <p className='text-sm text-muted-foreground'>
                 Nothing booked for this day.
               </p>
-            : <ul className='grid gap-2'>
+            : <ul className='@container grid gap-2'>
                 {rows.map(({ estimate, car, customer, total }) => (
                   // The Edit button sits beside the row's link, not inside it:
                   // a button can't be nested in a link.
                   <li key={estimate.id} className='flex items-center gap-2'>
+                    {/* Wide rows line up type, hours and price in columns;
+                        narrow ones put price beside the vehicle, the names on
+                        their own line, then type and hours. */}
                     <Button
                       variant='outline'
-                      className='h-auto min-w-0 flex-1 flex-wrap justify-between gap-x-4 gap-y-1 py-2.5 text-left whitespace-normal'
+                      className='grid h-auto min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-3 py-3 text-left whitespace-normal @2xl:grid-cols-[minmax(0,1fr)_7rem_4rem_6.5rem_auto]'
                       nativeButton={false}
                       render={<Link href={`/estimates/${estimate.id}`} />}>
-                      <span className='grid min-w-0 flex-1 basis-48 gap-0.5'>
-                        <span className='truncate font-medium'>
+                      <span className='grid min-w-0 gap-0.5 @max-2xl:contents'>
+                        <span className='self-start text-base leading-snug font-semibold wrap-break-word'>
                           {car ?
                             vehicleTitle(car)
                           : `Vehicle #${estimate.car_id}`}
                         </span>
-                        <span className='truncate text-xs font-normal text-muted-foreground'>
-                          {customer ?
-                            `${customer.first_name} ${customer.last_name}`
-                          : "Unknown customer"}
-                          {" · "}
-                          {employeeNames.get(estimate.employee_id) ??
-                            "Unassigned"}
+                        <span className='text-sm font-normal wrap-break-word text-muted-foreground @max-2xl:col-span-2 @max-2xl:row-start-2'>
+                          {[
+                            customer ?
+                              `${customer.first_name} ${customer.last_name}`
+                            : "Unknown customer",
+                            employeeNames.get(estimate.employee_id) ??
+                              "Unassigned",
+                            `#${estimate.id}`,
+                          ].join(" · ")}
                         </span>
                         {estimate.private_notes?.trim() && (
-                          <span className='line-clamp-2 text-xs font-normal whitespace-pre-wrap'>
+                          <span className='line-clamp-2 text-sm font-normal whitespace-pre-wrap @max-2xl:col-span-2 @max-2xl:row-start-3'>
                             {estimate.private_notes}
                           </span>
                         )}
                       </span>
-                      <span className='ml-auto flex shrink-0 items-center gap-3 text-xs font-normal text-muted-foreground'>
-                        <span>
-                          {estimateTypeLabels[estimate.estimate_type] ??
-                            estimate.estimate_type}
-                        </span>
-                        <span>{estimate.hours} h</span>
-                        {total !== null && (
-                          <span className='tabular-nums'>
-                            {formatCurrency(total)}
-                          </span>
-                        )}
-                        <span className='text-foreground'>#{estimate.id}</span>
-                        <ChevronRight aria-hidden='true' />
+                      <span className='flex @max-2xl:row-start-4'>
+                        <JobTypeBadge type={estimate.estimate_type} />
                       </span>
+                      <span
+                        className={cn(
+                          "text-right text-base tabular-nums @max-2xl:row-start-4",
+                          Number(estimate.hours) > 0 ?
+                            "font-semibold"
+                          : "font-normal text-muted-foreground",
+                        )}>
+                        {Number(estimate.hours) || 0} h
+                      </span>
+                      <span className='text-right text-base font-semibold tabular-nums @max-2xl:col-start-2 @max-2xl:row-start-1 @max-2xl:self-start'>
+                        {total !== null && formatCurrency(total)}
+                      </span>
+                      <ChevronRight
+                        aria-hidden='true'
+                        className='text-muted-foreground @max-2xl:hidden'
+                      />
                     </Button>
                     <EstimateForm
                       estimate={estimate}
                       car_id={estimate.car_id}
                       employees={employees.length ? employees : undefined}
+                      compact
                     />
                   </li>
                 ))}

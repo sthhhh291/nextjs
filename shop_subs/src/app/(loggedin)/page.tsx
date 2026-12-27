@@ -26,11 +26,11 @@ export default async function Home({
   }
 
   return (
-    <section className='space-y-6'>
+    <section className='space-y-4 lg:space-y-6'>
       <header className='flex flex-wrap items-end justify-between gap-3'>
         <div className='space-y-1'>
           <h1 className='text-2xl font-semibold'>Dashboard</h1>
-          <p className='text-sm text-muted-foreground'>
+          <p className='text-sm text-muted-foreground max-sm:hidden'>
             {format(parseISO(date), "EEEE, MMMM d, yyyy")}: the week ahead, the
             day&apos;s work by employee, and the day&apos;s totals.
           </p>

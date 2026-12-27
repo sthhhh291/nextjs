@@ -50,6 +50,8 @@ export default function EstimateForm(params: {
   employees?: Employee[];
   /** Show the Edit button as a full-size outlined button, for page headers. */
   outlined?: boolean;
+  /** Show only the Edit button's icon on phones, for list rows. */
+  compact?: boolean;
 }) {
   const data = params.estimate;
   const car_id = params.car_id;
@@ -127,8 +129,13 @@ export default function EstimateForm(params: {
               : "ghost"
             }
             size={data && !params.outlined ? "sm" : "default"}
+            className={params.compact ? "max-sm:size-10" : undefined}
             aria-label={data ? "Edit estimate" : undefined}>
-            {data ? "Edit" : "New estimate"}
+            {data ?
+              <span className={params.compact ? "max-sm:sr-only" : undefined}>
+                Edit
+              </span>
+            : "New estimate"}
             {data ?
               <SquarePen data-icon='inline-end' aria-hidden='true' />
             : <Plus data-icon='inline-end' aria-hidden='true' />}

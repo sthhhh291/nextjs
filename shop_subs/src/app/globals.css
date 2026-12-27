@@ -27,6 +27,10 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-repair-order: var(--repair-order);
+  --color-repair-order-foreground: var(--repair-order-foreground);
+  --color-estimate: var(--estimate);
+  --color-estimate-foreground: var(--estimate-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
@@ -71,6 +75,11 @@
   --hover: oklch(0.88 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
+  /* Job types: see job-type-badge.tsx. */
+  --repair-order: oklch(0.93 0.045 255);
+  --repair-order-foreground: oklch(0.42 0.14 258);
+  --estimate: oklch(0.96 0.05 90);
+  --estimate-foreground: oklch(0.45 0.09 70);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -110,6 +119,10 @@
   --hover: oklch(0.38 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
+  --repair-order: oklch(0.36 0.1 258);
+  --repair-order-foreground: oklch(0.9 0.06 255);
+  --estimate: oklch(0.31 0.045 75);
+  --estimate-foreground: oklch(0.87 0.1 88);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);

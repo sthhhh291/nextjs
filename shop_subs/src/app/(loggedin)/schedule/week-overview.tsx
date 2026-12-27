@@ -73,8 +73,8 @@ export default async function WeekOverview({
           }
         </CardDescription>
       </CardHeader>
-      <CardContent className='pt-4'>
-        <ul className='grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7'>
+      <CardContent className='lg:pt-4'>
+        <ul className='grid grid-cols-7 gap-1 sm:gap-2'>
           {summary.map(({ day, jobs, hours, capacity }) => {
             const selected = day === date;
             const over = capacity !== null && hours > capacity;
@@ -90,13 +90,27 @@ export default async function WeekOverview({
                   nativeButton={false}
                   aria-current={selected ? "date" : undefined}
                   className={cn(
-                    "h-auto w-full flex-col items-stretch gap-1.5 px-3 py-2 text-left font-normal",
+                    "h-auto w-full flex-col items-stretch gap-1.5 px-0.5 py-2 text-center font-normal lg:px-3 lg:text-left",
                     selected && "border-primary ring-1 ring-primary",
                   )}
                   render={
                     <Link href={`${basePath}?date=${day}`} scroll={false} />
                   }>
-                  <span className='flex items-baseline justify-between gap-2'>
+                  {/* Narrow screens: weekday over date, so the whole week
+                      fits in one row. */}
+                  <span className='grid lg:hidden'>
+                    <span
+                      className={cn(
+                        "text-[0.6875rem] text-muted-foreground",
+                        isToday(parsed) && "font-semibold text-foreground",
+                      )}>
+                      {isToday(parsed) ? "Today" : format(parsed, "EEE")}
+                    </span>
+                    <span className='text-base font-semibold tabular-nums'>
+                      {format(parsed, "d")}
+                    </span>
+                  </span>
+                  <span className='hidden items-baseline justify-between gap-2 lg:flex'>
                     <span className='font-medium'>{format(parsed, "EEE")}</span>
                     <span
                       className={cn(
@@ -108,14 +122,20 @@ export default async function WeekOverview({
                   </span>
                   <span
                     className={cn(
-                      "text-sm tabular-nums",
+                      "text-xs tabular-nums lg:text-sm",
                       over && "font-semibold text-destructive",
                     )}>
                     {formatHours(hours)}
-                    {capacity !== null && ` / ${formatHours(capacity)}`} h
+                    {capacity !== null && (
+                      <span className='max-lg:hidden'>
+                        {" "}
+                        / {formatHours(capacity)}
+                      </span>
+                    )}{" "}
+                    h
                   </span>
                   <span
-                    className='h-1.5 overflow-hidden rounded-full bg-muted'
+                    className='mx-1 h-1.5 overflow-hidden rounded-full bg-muted lg:mx-0'
                     role='presentation'>
                     <span
                       className={cn(
@@ -125,7 +145,7 @@ export default async function WeekOverview({
                       style={{ width: `${percent}%` }}
                     />
                   </span>
-                  <span className='text-xs text-muted-foreground'>
+                  <span className='text-[0.6875rem] whitespace-nowrap text-muted-foreground lg:text-xs'>
                     {jobs === 0 ?
                       "Open"
                     : `${jobs} ${jobs === 1 ? "job" : "jobs"}`}

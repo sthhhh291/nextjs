@@ -4,7 +4,7 @@ import { deleteEstimate } from "@/actions/estimate";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import DialogMenu from "@/components/dialog-menu";
 import { Button } from "@/components/ui/button";
-import { estimateTypeLabel } from "@/lib/estimate";
+import { JobTypeBadge } from "@/components/job-type-badge";
 import { formatDate, parseDay } from "@/lib/utils";
 import { vehicleTitle } from "@/lib/vehicle";
 import type { Car, Customer, Employee, Estimate } from "@/types";
@@ -42,9 +42,7 @@ export default function EstimateHeader({
       <div className='min-w-0 space-y-1'>
         <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
           <h1 className='text-2xl font-semibold'>{vehicleTitle(car)}</h1>
-          <span className='rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground'>
-            {estimateTypeLabel(estimate.estimate_type)}
-          </span>
+          <JobTypeBadge type={estimate.estimate_type} />
         </div>
         <p className='text-sm text-muted-foreground'>{facts.join(" · ")}</p>
       </div>
