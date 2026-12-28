@@ -268,7 +268,7 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='price'>price</Label>
+              <Label htmlFor='price'>Price</Label>
               <Input
                 type='number'
                 name='price'
@@ -280,7 +280,7 @@ export default function SubForm(params: {
             </Field>
           </FieldGroup>
           {error && (
-            <p className='text-sm text-destructive sm:col-span-2'>
+            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
               {error}
             </p>
           )}

@@ -1,10 +1,22 @@
 "use server";
 
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import type { Part } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
+
+const readPart = (formData: FormData) => ({
+  sub_estimate_id: Number(formData.get("sub_estimate_id")),
+  description: String(formData.get("description") ?? ""),
+  manufacturer: String(formData.get("manufacturer") ?? ""),
+  part_number: String(formData.get("part_number") ?? ""),
+  quantity: Number(formData.get("quantity") ?? ""),
+  cost: Number(formData.get("cost") ?? ""),
+  list: Number(formData.get("list") ?? ""),
+  price: Number(formData.get("price") ?? ""),
+});
 
 // parts area
 export const getParts = async () => {
@@ -58,134 +70,22 @@ export const getPartById = async (id: number) => {
 
 // create a new parts
 export const createPart = async (formData: FormData) => {
-  const sub_estimate_id = Number(formData.get("sub_estimate_id"));
-  const description = String(formData.get("description"));
-  const manufacturer = String(formData.get("manufacturer"));
-  const part_number = String(formData.get("part_number"));
-  const quantity = Number(formData.get("quantity") ?? "");
-  const cost = Number(formData.get("cost") ?? "");
-  const list = Number(formData.get("list") ?? "");
-  const price = Number(formData.get("price") ?? "");
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const payload = {
-    sub_estimate_id,
-    manufacturer,
-    part_number,
-    description,
-    quantity,
-    cost,
-    list,
-    price,
-  };
-
-  try {
-    const res = await fetch(`${baseUrl}/parts/`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const errorBody = await res.text();
-      console.error("Failed to create part", {
-        url: `${baseUrl}/parts/`,
-        status: res.status,
-        statusText: res.statusText,
-        response: errorBody,
-        responseHeaders: Object.fromEntries(res.headers.entries()),
-        payload,
-        hasAccessToken: Boolean(accessToken),
-      });
-      return {
-        error: errorBody || res.statusText || "Failed to create parts",
-        success: false,
-        parts: null,
-      };
-    }
-
-    // const createdPartId = await res.json();
-    return {
-      success: true,
-      error: null,
-      parts: await res.json(),
-    };
-  } catch (error) {
-    console.error("Error while creating part", {
-      url: `${baseUrl}/parts/`,
-      error,
-      payload,
-      hasAccessToken: Boolean(accessToken),
-    });
-    return {
-      error: error instanceof Error ? error.message : "Failed to create parts",
-      success: false,
-      parts: null,
-    };
-  }
+  const { data, ...result } = await sendToApi<Part>(
+    "POST",
+    "/parts/",
+    readPart(formData),
+  );
+  return { ...result, parts: data };
 };
 
 // update Part for a car
 export const updatePart = async (formData: FormData) => {
-  const id = formData.get("id");
-  const sub_estimate_id = Number(formData.get("sub_estimate_id"));
-  const description = String(formData.get("description"));
-  const manufacturer = String(formData.get("manufacturer"));
-  const part_number = String(formData.get("part_number"));
-  const quantity = Number(formData.get("quantity") ?? "");
-  const cost = Number(formData.get("cost") ?? "");
-  const list = Number(formData.get("list") ?? "");
-  const price = Number(formData.get("price") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/parts/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      sub_estimate_id,
-      description,
-      manufacturer,
-      part_number,
-      quantity,
-      cost,
-      list,
-      price,
-    }),
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to update part", {
-      url: `${baseUrl}/parts/${id}`,
-      status: res.status,
-      statusText: res.statusText,
-      response: errorBody,
-      payload: {
-        manufacturer,
-        part_number,
-        description,
-        quantity,
-        cost,
-        list,
-        price,
-      },
-      hasAccessToken: Boolean(accessToken),
-    });
-    return {
-      error: errorBody || res.statusText || "Failed to update parts",
-      success: false,
-      parts: null,
-    };
-  }
-
-  // await res.json();
-  return { success: true, error: null, parts: await res.json() };
+  const { data, ...result } = await sendToApi<Part>(
+    "PUT",
+    `/parts/${formData.get("id")}`,
+    readPart(formData),
+  );
+  return { ...result, parts: data };
 };
 
 // save car form data (create or update)
@@ -200,7 +100,6 @@ export const savePart = async (
   const id = formData.get("id") || null;
   if (id) {
     const res = await updatePart(formData);
-    console.log("parts results:", res);
     if (res.success && res.parts) {
       revalidatePath("/");
     }

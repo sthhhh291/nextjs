@@ -1,11 +1,34 @@
 "use server";
 
 import { summarizeJob, type JobSummary } from "@/lib/estimate";
+import { sendToApi, typedNumber } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import type { Estimate, EstimateListItem, Sub_estimate } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
+
+// The estimate form's fields, or what to fix in them.
+const readEstimate = (formData: FormData) => {
+  const fields = {
+    car_id: Number(formData.get("car_id")),
+    employee_id: Number(formData.get("employee_id")),
+    date: String(formData.get("date") ?? ""),
+    hours: typedNumber(formData.get("hours")),
+    mileage: typedNumber(formData.get("mileage")),
+    estimate_type: String(formData.get("estimate_type") ?? ""),
+    public_notes: String(formData.get("public_notes") ?? "").trim(),
+    private_notes: String(formData.get("private_notes") ?? "").trim(),
+  };
+  const error =
+    !fields.date ? "Pick a date."
+    : !fields.employee_id ? "Choose an employee."
+    : fields.hours === null ? "Enter the hours as a number, such as 1.5."
+    : !Number.isInteger(fields.mileage) ?
+      "Enter the mileage as a whole number, such as 85000."
+    : null;
+  return { error, fields };
+};
 
 // estimates area
 export type EstimateSearchTerms = {
@@ -145,96 +168,25 @@ export const getEstimateById = async (id: number) => {
 // create a new estimate
 export const createEstimate = async (formData: FormData) => {
   const car_id = Number(formData.get("car_id"));
-  const employee_id = Number(formData.get("employee_id"));
-  const date = String(formData.get("date") ?? "");
-  const hours = String(formData.get("hours") ?? "");
-  const mileage = String(formData.get("mileage") ?? "");
-  const estimate_type = String(formData.get("estimate_type") ?? "");
-  const public_notes = String(formData.get("public_notes") ?? "").trim();
-  const private_notes = String(formData.get("private_notes") ?? "").trim();
-
   if (!Number.isInteger(car_id) || car_id < 1) {
-    return { error: "Choose a vehicle.", success: false, estimate: null };
+    return { success: false, error: "Choose a vehicle.", estimate: null };
   }
-  if (!date) {
-    return { error: "Pick a date.", success: false, estimate: null };
-  }
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-
-  const res = await fetch(`${baseUrl}/estimates`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      car_id,
-      employee_id,
-      date,
-      hours,
-      mileage,
-      estimate_type,
-      public_notes,
-      private_notes,
-    }),
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    return {
-      error: errorBody || res.statusText || "Failed to create estimate",
-      success: false,
-      estimate: null,
-    };
-  }
-  return { success: true, error: null, estimate: await res.json() };
+  const { error, fields } = readEstimate(formData);
+  if (error) return { success: false, error, estimate: null };
+  const { data, ...result } = await sendToApi<Estimate>("POST", "/estimates", fields);
+  return { ...result, estimate: data };
 };
 
 // update Estimate for a car
 export const updateEstimate = async (formData: FormData) => {
   const id = formData.get("id");
-  const car_id = Number(formData.get("car_id"));
-  const employee_id = Number(formData.get("employee_id"));
-  const date = String(formData.get("date") ?? "");
-  const hours = String(formData.get("hours") ?? "");
-  const mileage = String(formData.get("mileage") ?? "");
-  const estimate_type = String(formData.get("estimate_type") ?? "");
-  const public_notes = String(formData.get("public_notes") ?? "").trim();
-  const private_notes = String(formData.get("private_notes") ?? "").trim();
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/estimates/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      id,
-      car_id,
-      employee_id,
-      date,
-      hours,
-      mileage,
-      estimate_type,
-      public_notes,
-      private_notes,
-    }),
+  const { error, fields } = readEstimate(formData);
+  if (error) return { success: false, error, estimate: null };
+  const { data, ...result } = await sendToApi<Estimate>("PUT", `/estimates/${id}`, {
+    id,
+    ...fields,
   });
-  console.log("updateCar response:", res);
-  if (!res.ok) {
-    const errorBody = await res.text();
-    return {
-      error: errorBody || res.statusText || "Failed to update estimate",
-      success: false,
-      estimate: null,
-    };
-  }
-
-  return { success: true, error: null, estimate: await res.json() };
+  return { ...result, estimate: data };
 };
 
 // save car form data (create or update)

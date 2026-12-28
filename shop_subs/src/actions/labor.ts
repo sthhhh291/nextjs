@@ -1,10 +1,19 @@
 "use server";
 
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import type { Labor } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
+
+const readLabor = (formData: FormData) => ({
+  sub_estimate_id: Number(formData.get("sub_estimate_id")),
+  description: String(formData.get("description") ?? ""),
+  hours: Number(formData.get("hours") ?? ""),
+  rate: Number(formData.get("rate") ?? ""),
+  price: Number(formData.get("price") ?? ""),
+});
 
 // labor area
 export const getLabors = async () => {
@@ -58,76 +67,22 @@ export const getLaborById = async (id: number) => {
 
 // create a new labor
 export const createLabor = async (formData: FormData) => {
-  const sub_estimate_id = Number(formData.get("sub_estimate_id"));
-  const description = String(formData.get("description"));
-  const hours = Number(formData.get("hours") ?? "");
-  const rate = Number(formData.get("rate") ?? "");
-  const price = Number(formData.get("price") ?? "");
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-
-  const res = await fetch(`${baseUrl}/labor`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      sub_estimate_id,
-      description,
-      hours,
-      rate,
-      price,
-    }),
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    return {
-      error: errorBody || res.statusText || "Failed to create labor",
-      success: false,
-      labor: null,
-    };
-  }
-  return { success: true, error: null, labor: await res.json() };
+  const { data, ...result } = await sendToApi<Labor>(
+    "POST",
+    "/labor",
+    readLabor(formData),
+  );
+  return { ...result, labor: data };
 };
 
 // update Labor for a car
 export const updateLabor = async (formData: FormData) => {
   const id = formData.get("id");
-  const sub_estimate_id = Number(formData.get("sub_estimate_id"));
-  const description = String(formData.get("description"));
-  const hours = Number(formData.get("hours") ?? "");
-  const rate = Number(formData.get("rate") ?? "");
-  const price = Number(formData.get("price") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/labor/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      id,
-      sub_estimate_id,
-      description,
-      hours,
-      rate,
-      price,
-    }),
+  const { data, ...result } = await sendToApi<Labor>("PUT", `/labor/${id}`, {
+    id,
+    ...readLabor(formData),
   });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    return {
-      error: errorBody || res.statusText || "Failed to update labor",
-      success: false,
-      labor: null,
-    };
-  }
-
-  return { success: true, error: null, labor: await res.json() };
+  return { ...result, labor: data };
 };
 
 // save car form data (create or update)

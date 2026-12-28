@@ -175,7 +175,7 @@ export default function SubForm(params: {
             </Field>
           </FieldGroup>
           {error && (
-            <p className='text-sm text-destructive sm:col-span-2'>
+            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
               {error}
             </p>
           )}

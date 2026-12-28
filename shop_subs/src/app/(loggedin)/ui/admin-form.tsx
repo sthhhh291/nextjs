@@ -17,13 +17,13 @@ export default function AdminForm(params: { admin: Admin | null }) {
     success: false,
     admin: null,
   });
-  const [tax_rate, setTaxRate] = useState(data?.tax_rate || "");
-  const [labor_rate, setLaborRate] = useState(data?.labor_rate || "");
+  const [tax_rate, setTaxRate] = useState(data?.tax_rate ?? "");
+  const [labor_rate, setLaborRate] = useState(data?.labor_rate ?? "");
   const [shop_fees_percent, setShopFeesPercent] = useState(
-    data?.shop_fees_percent || "",
+    data?.shop_fees_percent ?? "",
   );
   const [shop_fees_limit, setShopFeesLimit] = useState(
-    data?.shop_fees_limit || "",
+    data?.shop_fees_limit ?? "",
   );
 
   const buttonAction = data ? "Save" : "Create settings";
@@ -41,7 +41,8 @@ export default function AdminForm(params: { admin: Admin | null }) {
           <Field>
             <Label htmlFor='tax_rate'>Tax Rate</Label>
             <Input
-              type='number'
+              type='text'
+              inputMode='decimal'
               name='tax_rate'
               placeholder='Tax Rate...'
               value={tax_rate}

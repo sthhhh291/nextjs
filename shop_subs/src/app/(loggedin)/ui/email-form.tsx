@@ -79,15 +79,20 @@ export default function EmailForm(params: {
                 </Select>
               </Field>
               <Field orientation='responsive'>
-                <Label htmlFor='address'>address</Label>
+                <Label htmlFor='address'>Email address</Label>
                 <Input
                   id='address'
                   name='address'
-                  placeholder='address...'
+                  placeholder='name@example.com'
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                 />
               </Field>
+              {state.error && (
+                <p role='alert' className='text-sm text-destructive'>
+                  {state.error}
+                </p>
+              )}
               <SubmitButton icon={data ? <Save /> : <Plus />}>
                 {buttonAction}
               </SubmitButton>

@@ -1,10 +1,27 @@
 "use server";
 
 import type { Car, CarCustomer } from "@/types";
+import { sendToApi, typedNumber } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
+
+const readCar = (formData: FormData) => {
+  const text = (name: string) => String(formData.get(name) ?? "");
+  return {
+    customer_id: formData.get("customer_id"),
+    year: typedNumber(formData.get("year")),
+    make: text("make"),
+    car_model: text("car_model"),
+    engine: text("engine"),
+    vin: text("vin"),
+    license: text("license"),
+    fleet_number: text("fleet_number").trim(),
+    color: text("color"),
+    notes: text("notes"),
+  };
+};
 
 // cars section
 // get all cars with pagination and optional search term. The API takes the
@@ -68,94 +85,22 @@ export const getCarById = async (id: number) => {
 
 // create a new car
 export const createCar = async (formData: FormData) => {
-  const customer_id = formData.get("customer_id");
-  const year = String(formData.get("year") ?? "");
-  const make = String(formData.get("make") ?? "");
-  const car_model = String(formData.get("car_model") ?? "");
-  const engine = String(formData.get("engine") ?? "");
-  const vin = String(formData.get("vin") ?? "");
-  const license = String(formData.get("license") ?? "");
-  const fleet_number = String(formData.get("fleet_number") ?? "").trim();
-  const color = String(formData.get("color") ?? "");
-  const notes = String(formData.get("notes") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-
-  const res = await fetch(`${baseUrl}/cars`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      year,
-      make,
-      car_model,
-      engine,
-      vin,
-      license,
-      fleet_number,
-      color,
-      notes,
-      customer_id,
-    }),
-  });
-
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to create car",
-      success: false,
-      car: null,
-    };
+  const fields = readCar(formData);
+  if (!Number.isInteger(fields.year)) {
+    return { success: false, error: "Enter the year, such as 2019.", car: null };
   }
-  return { success: true, error: null, car: await res.json() };
+  const { data, ...result } = await sendToApi<Car>("POST", "/cars", fields);
+  return { ...result, car: data };
 };
 
 // update car for a customer
 export const updateCar = async (formData: FormData) => {
-  const id = formData.get("id");
-  const customer_id = formData.get("customer_id");
-  const year = String(formData.get("year") ?? "");
-  const make = String(formData.get("make") ?? "");
-  const car_model = String(formData.get("car_model") ?? "");
-  const engine = String(formData.get("engine") ?? "");
-  const vin = String(formData.get("vin") ?? "");
-  const license = String(formData.get("license") ?? "");
-  const fleet_number = String(formData.get("fleet_number") ?? "").trim();
-  const color = String(formData.get("color") ?? "");
-  const notes = String(formData.get("notes") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/cars/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      year,
-      make,
-      car_model,
-      engine,
-      vin,
-      license,
-      fleet_number,
-      color,
-      notes,
-      customer_id,
-    }),
-  });
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to update car",
-      success: false,
-      car: null,
-    };
+  const fields = readCar(formData);
+  if (!Number.isInteger(fields.year)) {
+    return { success: false, error: "Enter the year, such as 2019.", car: null };
   }
-
-  return { success: true, error: null, car: await res.json() };
+  const { data, ...result } = await sendToApi<Car>("PUT", `/cars/${formData.get("id")}`, fields);
+  return { ...result, car: data };
 };
 
 // save car form data (create or update)

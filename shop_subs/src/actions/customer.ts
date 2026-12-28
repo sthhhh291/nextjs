@@ -1,63 +1,37 @@
 "use server";
 
 import { Customer } from "@/types";
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
+const readCustomer = (formData: FormData) => ({
+  first_name: String(formData.get("first_name") ?? "").trim(),
+  last_name: String(formData.get("last_name") ?? "").trim(),
+  notes: String(formData.get("notes") ?? ""),
+});
+
 // create customer
 export const createCustomer = async (formData: FormData) => {
-  const first_name = formData.get("first_name") as string;
-  const last_name = formData.get("last_name") as string;
-  const notes = formData.get("notes") as string;
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  try {
-    const res = await fetch(`${baseUrl}/customers`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ first_name, last_name, notes }),
-    });
-    if (!res.ok) {
-      console.error("Failed to create customer:", res.statusText);
-      throw new Error("Failed to create customer");
-    }
-    const data = await res.json();
-    console.log("Created customer:", data);
-    return { error: null, success: true, customer: data };
-  } catch (error) {
-    return { error: (error as Error).message, success: false, customer: null };
+  const fields = readCustomer(formData);
+  if (!fields.first_name && !fields.last_name) {
+    return { success: false, error: "Enter a name.", customer: null };
   }
+  const { data, ...result } = await sendToApi<Customer>("POST", "/customers", fields);
+  return { ...result, customer: data };
 };
 
 //   update customer
 export const updateCustomer = async (formData: FormData) => {
-  const id = formData.get("id") as string;
-  const first_name = formData.get("first_name") as string;
-  const last_name = formData.get("last_name") as string;
-  const notes = formData.get("notes") as string;
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/customers/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({ first_name, last_name, notes }),
-  });
-  if (!res.ok) {
-    console.error("Failed to update customer:", res.statusText);
-    throw new Error("Failed to update customer");
+  const fields = readCustomer(formData);
+  if (!fields.first_name && !fields.last_name) {
+    return { success: false, error: "Enter a name.", customer: null };
   }
-  const data = await res.json();
-  console.log("Updated customer:", data);
-  return { error: null, success: true, customer: data };
+  const { data, ...result } = await sendToApi<Customer>("PUT", `/customers/${formData.get("id")}`, fields);
+  return { ...result, customer: data };
 };
 
 //save customer form data (create or update)

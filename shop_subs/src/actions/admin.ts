@@ -1,10 +1,30 @@
 "use server";
 
 import { Admin } from "@/types";
+import { sendToApi, typedNumber } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
+
+// The settings form's fields, or what to fix in them.
+const readAdmin = (formData: FormData) => {
+  const labels = {
+    tax_rate: "tax rate",
+    labor_rate: "labor rate",
+    shop_fees_percent: "shop fees percent",
+    shop_fees_limit: "shop fees limit",
+  };
+  const fields: Record<string, number> = {};
+  for (const [name, label] of Object.entries(labels)) {
+    const value = typedNumber(formData.get(name));
+    if (value === null || value < 0) {
+      return { error: `Enter the ${label} as a number, 0 or more.`, fields };
+    }
+    fields[name] = value;
+  }
+  return { error: null, fields };
+};
 
 // admin section
 // get all admin with pagination and optional search term
@@ -60,69 +80,18 @@ export const getAdminById = async (id: number) => {
 
 // create a new admin
 export const createAdmin = async (formData: FormData) => {
-  const tax_rate = formData.get("tax_rate");
-  const labor_rate = String(formData.get("labor_rate") ?? "");
-  const shop_fees_percent = String(formData.get("shop_fees_percent") ?? "");
-  const shop_fees_limit = String(formData.get("shop_fees_limit") ?? "");
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-
-  const res = await fetch(`${baseUrl}/admin`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      tax_rate,
-      labor_rate,
-      shop_fees_limit,
-      shop_fees_percent,
-    }),
-  });
-
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to create admin",
-      success: false,
-      admin: null,
-    };
-  }
-  return { success: true, error: null, admin: await res.json() };
+  const { error, fields } = readAdmin(formData);
+  if (error) return { success: false, error, admin: null };
+  const { data, ...result } = await sendToApi<Admin>("POST", "/admin", fields);
+  return { ...result, admin: data };
 };
 
 // update admin for a customer
 export const updateAdmin = async (formData: FormData) => {
-  // const id = formData.get("id");
-  const tax_rate = formData.get("tax_rate");
-  const labor_rate = String(formData.get("labor_rate") ?? "");
-  const shop_fees_percent = String(formData.get("shop_fees_percent") ?? "");
-  const shop_fees_limit = String(formData.get("shop_fees_limit") ?? "");
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/admin/`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      tax_rate,
-      labor_rate,
-      shop_fees_limit,
-      shop_fees_percent,
-    }),
-  });
-  console.log("updateAdmin response:", res);
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to update admin",
-      success: false,
-      admin: null,
-    };
-  }
-
-  return { success: true, error: null, admin: await res.json() };
+  const { error, fields } = readAdmin(formData);
+  if (error) return { success: false, error, admin: null };
+  const { data, ...result } = await sendToApi<Admin>("PUT", "/admin/", fields);
+  return { ...result, admin: data };
 };
 
 // save admin form data (create or update)
@@ -138,13 +107,13 @@ export const saveAdmin = async (
   if (id) {
     const res = await updateAdmin(formData);
     if (res.success && res.admin) {
-      revalidatePath(`/customers/${res.admin.customer_id}`);
+      revalidatePath("/admin");
     }
     return res;
   } else {
     const res = await createAdmin(formData);
     if (res.success && res.admin) {
-      revalidatePath(`/customers/${res.admin.customer_id}`);
+      revalidatePath("/admin");
     }
     return res;
   }

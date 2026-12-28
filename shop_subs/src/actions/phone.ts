@@ -1,68 +1,38 @@
 "use server";
 
 import { Phone } from "@/types";
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
+const readPhone = (formData: FormData) => ({
+  customer_id: formData.get("customer_id"),
+  type: String(formData.get("type") ?? ""),
+  number: String(formData.get("number") ?? "").trim(),
+});
+
 // phones section
 
 // create phone for a customer
 export const createPhone = async (formData: FormData) => {
-  const customer_id = formData.get("customer_id");
-  const type = String(formData.get("type") ?? "");
-  const number = String(formData.get("number") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-
-  const res = await fetch(`${baseUrl}/phones`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ type, number, customer_id }),
-  });
-
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to create phone",
-      success: false,
-      phone: null,
-    };
+  const fields = readPhone(formData);
+  if (!fields.number) {
+    return { success: false, error: "Enter a phone number.", phone: null };
   }
-  return { success: true, error: null, phone: await res.json() };
+  const { data, ...result } = await sendToApi<Phone>("POST", "/phones", fields);
+  return { ...result, phone: data };
 };
 
 // update phone for a customer
 export const updatePhone = async (formData: FormData) => {
-  const id = formData.get("id");
-  const customer_id = formData.get("customer_id");
-  const type = String(formData.get("type") ?? "");
-  const number = String(formData.get("number") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/phones/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ type, number, customer_id }),
-  });
-  console.log("updatePhone response:", res);
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to update phone",
-      success: false,
-      phone: null,
-    };
+  const fields = readPhone(formData);
+  if (!fields.number) {
+    return { success: false, error: "Enter a phone number.", phone: null };
   }
-
-  return { success: true, error: null, phone: await res.json() };
+  const { data, ...result } = await sendToApi<Phone>("PUT", `/phones/${formData.get("id")}`, fields);
+  return { ...result, phone: data };
 };
 
 // save phone form data (create or update)

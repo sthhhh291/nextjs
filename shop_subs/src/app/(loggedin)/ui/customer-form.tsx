@@ -1,4 +1,5 @@
 "use client";
+import { keepTypedValues, useDialogError } from "@/lib/dialog-form";
 import { saveCustomer } from "@/actions/customer";
 import { startTransition, useActionState } from "react";
 import type { Customer } from "@/types";
@@ -33,6 +34,7 @@ export default function CustomerForm(params: {
   // const [firstName, setFirstName] = useState(data?.first_name || "");
   // const [lastName, setLastName] = useState(data?.last_name || "");
   // const [notes, setNotes] = useState(data?.notes || "");
+  const { error, clearError } = useDialogError(state);
   const buttonAction = data ? "Save" : "Add customer";
 
   useEffect(() => {
@@ -41,8 +43,13 @@ export default function CustomerForm(params: {
     }
   }, [isPending, state.success]);
 
+  function changeOpen(next: boolean) {
+    if (next) clearError();
+    setOpen(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger
         render={
           <Button
@@ -64,7 +71,11 @@ export default function CustomerForm(params: {
       <DialogContent>
         {/* Remount when the saved record changes so the fields pick up the new
             defaults (Base UI warns if an uncontrolled default changes in place). */}
-        <form key={JSON.stringify(data)} action={formAction}>
+        <form
+          key={JSON.stringify(data)}
+          ref={keepTypedValues}
+          action={formAction}
+          className='grid gap-4'>
           {data && <input type='hidden' name='id' value={data.id} />}
           <DialogHeader>
             <DialogTitle>{data ? "Edit customer" : "New customer"}</DialogTitle>
@@ -100,6 +111,11 @@ export default function CustomerForm(params: {
               </FieldSet>
             </FieldGroup>
           </DialogHeader>
+          {error && (
+            <p role='alert' className='text-sm text-destructive'>
+              {error}
+            </p>
+          )}
           <SubmitButton icon={data ? <Save /> : <Plus />}>
             {buttonAction}
           </SubmitButton>

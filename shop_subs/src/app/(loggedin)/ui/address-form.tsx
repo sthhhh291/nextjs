@@ -53,11 +53,11 @@ export default function AddressForm(params: {
           <FieldGroup>
             <FieldSet>
               <Field orientation='responsive'>
-                <Label htmlFor='street'>street</Label>
+                <Label htmlFor='street'>Street</Label>
                 <Input
                   id='street'
                   name='street'
-                  placeholder='street...'
+                  placeholder='Street...'
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
                 />
@@ -73,25 +73,30 @@ export default function AddressForm(params: {
                 />
               </Field>
               <Field orientation='responsive'>
-                <Label htmlFor='state'>state</Label>
+                <Label htmlFor='state'>State</Label>
                 <Input
                   id='state'
                   name='state'
-                  placeholder='state...'
+                  placeholder='State...'
                   value={stateAd}
                   onChange={(e) => setStateAd(e.target.value)}
                 />
               </Field>
               <Field orientation='responsive'>
-                <Label htmlFor='zip_code'>zip_code</Label>
+                <Label htmlFor='zip_code'>ZIP code</Label>
                 <Input
                   id='zip_code'
                   name='zip_code'
-                  placeholder='zip_code...'
+                  placeholder='ZIP code...'
                   value={zip_code}
                   onChange={(e) => setZipCode(e.target.value)}
                 />
               </Field>
+              {state.error && (
+                <p role='alert' className='text-sm text-destructive'>
+                  {state.error}
+                </p>
+              )}
               <SubmitButton icon={data ? <Save /> : <Plus />}>
                 {buttonAction}
               </SubmitButton>

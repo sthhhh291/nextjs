@@ -85,11 +85,16 @@ export default function PhoneForm(params: {
                 <Input
                   id='number'
                   name='number'
-                  placeholder='number...'
+                  placeholder='Number...'
                   value={number}
                   onChange={(e) => setNumber(e.target.value)}
                 />
               </Field>
+              {state.error && (
+                <p role='alert' className='text-sm text-destructive'>
+                  {state.error}
+                </p>
+              )}
               <SubmitButton icon={data ? <Save /> : <Plus />}>
                 {buttonAction}
               </SubmitButton>
