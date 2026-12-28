@@ -65,9 +65,6 @@ export default function EstimateForm(params: {
   const preloadedEmployees = params.employees;
   const [loadedEmployees, setEmployees] = useState<Employee[]>([]);
   const employees = preloadedEmployees ?? loadedEmployees;
-  const [employee_id, setEmployeeId] = useState(
-    data?.employee_id ? String(data.employee_id) : "",
-  );
   // Read stored dates as calendar days (see parseDay) so editing an estimate
   // never shifts it by a day.
   const [date, setDate] = useState<Date | undefined>(() => {
@@ -191,10 +188,8 @@ export default function EstimateForm(params: {
                   label: `${employee.first_name} ${employee.last_name}`,
                 }))}
                 name='employee_id'
-                defaultValue={data?.employee_id?.toString() ?? "1"}
-                // onValueChange={(value) => setEmployeeId(value ?? "")}>
-                >
-                <SelectTrigger className='w-full max-w-48'>
+                defaultValue={data?.employee_id?.toString() ?? null}>
+                <SelectTrigger id='employee_id' className='w-full max-w-48'>
                   <SelectValue placeholder='Select an employee' />
                 </SelectTrigger>
                 <SelectContent>
