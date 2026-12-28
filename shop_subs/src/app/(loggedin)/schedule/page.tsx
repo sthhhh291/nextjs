@@ -1,9 +1,11 @@
+import { format, parseISO } from "date-fns";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadingLine } from "@/components/loading-line";
 import EstimateForm from "../ui/estimate-form";
 import ScheduleDay, { isDayParam } from "./schedule-day";
 import TodayRedirect from "./today-redirect";
+import WeekOverview from "./week-overview";
 
 export const metadata: Metadata = { title: "Schedule" };
 
@@ -14,7 +16,7 @@ export default async function SchedulePage({
 }) {
   const { date } = await searchParams;
   if (!isDayParam(date)) {
-    return <TodayRedirect basePath='/schedule' />;
+    return <TodayRedirect />;
   }
 
   return (
@@ -23,7 +25,8 @@ export default async function SchedulePage({
         <div className='space-y-1'>
           <h1 className='text-2xl font-semibold'>Schedule</h1>
           <p className='text-sm text-muted-foreground max-sm:hidden'>
-            See the estimates booked for any day, and book new ones.
+            {format(parseISO(date), "EEEE, MMMM d, yyyy")}: the week ahead, the
+            day&apos;s work by employee, and the day&apos;s totals.
           </p>
         </div>
         {/* Keyed by day so a new estimate starts on the day being viewed. */}
@@ -34,8 +37,12 @@ export default async function SchedulePage({
           defaultDate={date}
         />
       </header>
+      {/* Separate Suspense boundaries so each part shows as soon as it loads. */}
+      <Suspense fallback={<LoadingLine label='Loading the week' />}>
+        <WeekOverview date={date} />
+      </Suspense>
       <Suspense fallback={<LoadingLine label='Loading schedule' />}>
-        <ScheduleDay date={date} basePath='/schedule' />
+        <ScheduleDay date={date} />
       </Suspense>
     </section>
   );

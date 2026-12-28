@@ -71,7 +71,7 @@ export const login = async (
     !requestedPath.includes("\\") &&
     !/[\u0000-\u001f\u007f]/.test(requestedPath)
       ? requestedPath
-      : "/";
+      : "/schedule";
   redirect(redirectPath);
   // return data;
 };

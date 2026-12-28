@@ -52,13 +52,13 @@ export const saveOil = async (
   if (id) {
     const res = await updateOil(formData);
     if (res.success && res.oil) {
-      revalidatePath("/");
+      revalidatePath("/schedule");
     }
     return res;
   } else {
     const res = await createOil(formData);
     if (res.success && res.oil) {
-      revalidatePath("/");
+      revalidatePath("/schedule");
     }
     return res;
   }

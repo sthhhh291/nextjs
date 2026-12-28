@@ -3,7 +3,6 @@ import type { NextRequest } from "next/server";
 import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
 
 const protectedRoutes = [
-  "/",
   "/customers",
   "/cars",
   "/estimates",
@@ -58,7 +57,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (matchesRoute(pathname, adminRoutes) && !isAdmin) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/schedule", request.url));
   }
 
   return NextResponse.next();
@@ -66,7 +65,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/",
     "/customers/:path*",
     "/cars/:path*",
     "/estimates/:path*",

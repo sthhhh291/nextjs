@@ -18,15 +18,9 @@ function toParam(day: Date) {
 }
 
 // Calendar plus previous / today / next buttons. On smaller screens the
-// calendar stays folded away behind the date, so the jobs come first. Changing the day updates the
-// ?date= search param on `basePath`, which that page reads on the server.
-export default function DayPicker({
-  date,
-  basePath,
-}: {
-  date: string;
-  basePath: string;
-}) {
+// calendar stays folded away behind the date, so the jobs come first. Changing
+// the day updates the ?date= search param, which the page reads on the server.
+export default function DayPicker({ date }: { date: string }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [showCalendar, setShowCalendar] = useState(false);
@@ -37,7 +31,9 @@ export default function DayPicker({
 
   function goTo(day: Date) {
     setShowCalendar(false);
-    startTransition(() => router.push(`${basePath}?date=${toParam(day)}`, { scroll: false }));
+    startTransition(() =>
+      router.push(`/schedule?date=${toParam(day)}`, { scroll: false }),
+    );
   }
 
   return (

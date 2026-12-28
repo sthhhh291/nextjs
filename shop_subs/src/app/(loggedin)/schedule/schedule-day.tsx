@@ -62,19 +62,9 @@ async function loadRow(estimate: Estimate): Promise<ScheduleRow> {
   };
 }
 
-// The day picker and the list of estimates booked on `date`. Used by the
-// schedule page and the home page; `basePath` is where the picker navigates
-// (with ?date=) so each page keeps its own URL. `showTotals` adds the day's
-// money breakdown below the schedule (the home page dashboard).
-export default async function ScheduleDay({
-  date,
-  basePath,
-  showTotals = false,
-}: {
-  date: string;
-  basePath: string;
-  showTotals?: boolean;
-}) {
+// The day picker, the jobs booked on `date`, each employee's workload and the
+// day's money breakdown.
+export default async function ScheduleDay({ date }: { date: string }) {
   // The API stores dates as timestamps (local midnight, e.g.
   // "2025-12-08T06:00:00.000Z") and compares end_date as midnight UTC, so a
   // one-day range would miss everything. Ask for this day through the next,
@@ -174,7 +164,7 @@ export default async function ScheduleDay({
         <div className='contents lg:grid lg:h-fit lg:gap-6'>
           <Card className='h-fit min-w-0 max-lg:rounded-none max-lg:bg-transparent max-lg:py-px max-lg:ring-0'>
             <CardContent className='max-lg:px-px'>
-              <DayPicker date={date} basePath={basePath} />
+              <DayPicker date={date} />
             </CardContent>
           </Card>
           <div className='min-w-0 max-lg:order-last'>
@@ -291,15 +281,13 @@ export default async function ScheduleDay({
           </CardContent>
         </Card>
       </div>
-      {showTotals && (
-        <DayTotals
-          repairOrders={loaded(repairOrders)}
-          estimates={loaded(estimatesOnly)}
-          // Estimates with no jobs yet have no totals; only a repair order
-          // missing its totals means the figures are short.
-          missing={missingTotals}
-        />
-      )}
+      <DayTotals
+        repairOrders={loaded(repairOrders)}
+        estimates={loaded(estimatesOnly)}
+        // Estimates with no jobs yet have no totals; only a repair order
+        // missing its totals means the figures are short.
+        missing={missingTotals}
+      />
     </>
   );
 }
