@@ -1,8 +1,11 @@
 "use server";
 
 import { Employee } from "@/types";
-import { failureMessage } from "@/lib/api-error";
-import { deleteFromApi, type DeleteResult } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -99,20 +102,12 @@ export const createEmployee = async (
   if (parsed.error !== null) return failed(parsed.error);
   if (parsed.values.salary === undefined) return failed("Enter a salary.");
 
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/employees`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(parsed.values),
-  });
-  if (!res.ok) {
-    return failed(await failureMessage(res, "Could not add the employee"));
-  }
-  return { success: true, error: null, employee: await res.json() };
+  const { data, ...result } = await sendToApi<Employee>(
+    "POST",
+    "/employees",
+    parsed.values,
+  );
+  return { ...result, employee: data };
 };
 
 // update an employee. The API hides salaries from non-admins, so a blank
@@ -125,20 +120,12 @@ export const updateEmployee = async (
   const parsed = parseEmployee(formData);
   if (parsed.error !== null) return failed(parsed.error);
 
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/employees/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(parsed.values),
-  });
-  if (!res.ok) {
-    return failed(await failureMessage(res, "Could not save the employee"));
-  }
-  return { success: true, error: null, employee: await res.json() };
+  const { data, ...result } = await sendToApi<Employee>(
+    "PUT",
+    `/employees/${id}`,
+    parsed.values,
+  );
+  return { ...result, employee: data };
 };
 
 // save employee form data (create or update)

@@ -1,0 +1,648 @@
+{
+  "POST /customers": {
+    "first_name": {
+      "type": "string",
+      "required": true
+    },
+    "last_name": {
+      "type": "string",
+      "required": true
+    },
+    "notes": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "PUT /customers/{id}": {
+    "first_name": {
+      "type": "string",
+      "nullable": true
+    },
+    "last_name": {
+      "type": "string",
+      "nullable": true
+    },
+    "notes": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "DELETE /customers/{id}": {},
+  "POST /cars": {
+    "customer_id": {
+      "type": "integer",
+      "required": true
+    },
+    "year": {
+      "type": "integer",
+      "required": true
+    },
+    "make": {
+      "type": "string",
+      "required": true
+    },
+    "car_model": {
+      "type": "string",
+      "required": true
+    },
+    "engine": {
+      "type": "string",
+      "nullable": true
+    },
+    "vin": {
+      "type": "string",
+      "nullable": true
+    },
+    "license": {
+      "type": "string",
+      "nullable": true
+    },
+    "fleet_number": {
+      "type": "string",
+      "nullable": true
+    },
+    "color": {
+      "type": "string",
+      "nullable": true
+    },
+    "notes": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "PUT /cars/{id}": {
+    "year": {
+      "type": "integer",
+      "nullable": true
+    },
+    "make": {
+      "type": "string",
+      "nullable": true
+    },
+    "car_model": {
+      "type": "string",
+      "nullable": true
+    },
+    "engine": {
+      "type": "string",
+      "nullable": true
+    },
+    "vin": {
+      "type": "string",
+      "nullable": true
+    },
+    "license": {
+      "type": "string",
+      "nullable": true
+    },
+    "fleet_number": {
+      "type": "string",
+      "nullable": true
+    },
+    "color": {
+      "type": "string",
+      "nullable": true
+    },
+    "notes": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "DELETE /cars/{id}": {},
+  "PUT /cars/{id}/update_customer": {
+    "customer_id": {
+      "type": "integer",
+      "required": true
+    }
+  },
+  "POST /emails": {
+    "customer_id": {
+      "type": "integer",
+      "required": true
+    },
+    "address": {
+      "type": "string",
+      "required": true
+    },
+    "type": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "PUT /emails/{id}": {
+    "address": {
+      "type": "string",
+      "nullable": true
+    },
+    "type": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "DELETE /emails/{id}": {},
+  "POST /phones": {
+    "customer_id": {
+      "type": "integer",
+      "required": true
+    },
+    "number": {
+      "type": "string",
+      "required": true
+    },
+    "type": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "PUT /phones/{id}": {
+    "number": {
+      "type": "string",
+      "nullable": true
+    },
+    "type": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "DELETE /phones/{id}": {},
+  "POST /addresses": {
+    "customer_id": {
+      "type": "integer",
+      "required": true
+    },
+    "street": {
+      "type": "string",
+      "required": true
+    },
+    "city": {
+      "type": "string",
+      "required": true
+    },
+    "state": {
+      "type": "string",
+      "required": true
+    },
+    "zip_code": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "PUT /addresses/{id}": {
+    "street": {
+      "type": "string",
+      "nullable": true
+    },
+    "city": {
+      "type": "string",
+      "nullable": true
+    },
+    "state": {
+      "type": "string",
+      "nullable": true
+    },
+    "zip_code": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "DELETE /addresses/{id}": {},
+  "POST /estimates": {
+    "car_id": {
+      "type": "integer",
+      "required": true
+    },
+    "employee_id": {
+      "type": "integer",
+      "required": true
+    },
+    "date": {
+      "type": "string",
+      "required": true
+    },
+    "hours": {
+      "type": "number",
+      "required": true
+    },
+    "mileage": {
+      "type": "integer",
+      "required": true
+    },
+    "estimate_type": {
+      "type": "string",
+      "required": true
+    },
+    "public_notes": {
+      "type": "string",
+      "nullable": true
+    },
+    "private_notes": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "PUT /estimates/{id}": {
+    "car_id": {
+      "type": "integer",
+      "nullable": true
+    },
+    "employee_id": {
+      "type": "integer",
+      "nullable": true
+    },
+    "date": {
+      "type": "string",
+      "nullable": true
+    },
+    "hours": {
+      "type": "number",
+      "nullable": true
+    },
+    "mileage": {
+      "type": "integer",
+      "nullable": true
+    },
+    "estimate_type": {
+      "type": "string",
+      "nullable": true
+    },
+    "public_notes": {
+      "type": "string",
+      "nullable": true
+    },
+    "private_notes": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "DELETE /estimates/{id}": {},
+  "PUT /estimates/{id}/update_car": {
+    "car_id": {
+      "type": "integer",
+      "required": true
+    }
+  },
+  "POST /income": {
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "payee": {
+      "type": "string",
+      "required": true
+    },
+    "date": {
+      "type": "string",
+      "required": true
+    },
+    "payment_type": {
+      "type": "string",
+      "required": true
+    },
+    "amount": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /income/{id}": {
+    "description": {
+      "type": "string",
+      "nullable": true
+    },
+    "payee": {
+      "type": "string",
+      "nullable": true
+    },
+    "date": {
+      "type": "string",
+      "nullable": true
+    },
+    "payment_type": {
+      "type": "string",
+      "nullable": true
+    },
+    "amount": {
+      "type": "number",
+      "nullable": true
+    }
+  },
+  "DELETE /income/{id}": {},
+  "POST /sub-estimates": {
+    "estimate_id": {
+      "type": "integer",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "is_active": {
+      "type": "boolean"
+    }
+  },
+  "PUT /sub-estimates/{id}": {
+    "description": {
+      "type": "string",
+      "nullable": true
+    },
+    "is_active": {
+      "type": "boolean",
+      "nullable": true
+    }
+  },
+  "DELETE /sub-estimates/{id}": {},
+  "POST /labor": {
+    "sub_estimate_id": {
+      "type": "integer",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "hours": {
+      "type": "number",
+      "required": true
+    },
+    "rate": {
+      "type": "number",
+      "required": true
+    },
+    "price": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /labor/{id}": {
+    "description": {
+      "type": "string",
+      "nullable": true
+    },
+    "hours": {
+      "type": "number",
+      "nullable": true
+    },
+    "rate": {
+      "type": "number",
+      "nullable": true
+    },
+    "price": {
+      "type": "number",
+      "nullable": true
+    }
+  },
+  "DELETE /labor/{id}": {},
+  "POST /parts": {
+    "sub_estimate_id": {
+      "type": "integer",
+      "required": true
+    },
+    "manufacturer": {
+      "type": "string",
+      "required": true
+    },
+    "part_number": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "quantity": {
+      "type": "integer",
+      "required": true
+    },
+    "cost": {
+      "type": "number",
+      "required": true
+    },
+    "list": {
+      "type": "number",
+      "required": true
+    },
+    "price": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /parts/{id}": {
+    "manufacturer": {
+      "type": "string",
+      "nullable": true
+    },
+    "part_number": {
+      "type": "string",
+      "nullable": true
+    },
+    "description": {
+      "type": "string",
+      "nullable": true
+    },
+    "quantity": {
+      "type": "integer",
+      "nullable": true
+    },
+    "cost": {
+      "type": "number",
+      "nullable": true
+    },
+    "list": {
+      "type": "number",
+      "nullable": true
+    },
+    "price": {
+      "type": "number",
+      "nullable": true
+    }
+  },
+  "DELETE /parts/{id}": {},
+  "POST /oil": {
+    "sub_estimate_id": {
+      "type": "integer",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "manufacturer": {
+      "type": "string",
+      "required": true
+    },
+    "part_number": {
+      "type": "string",
+      "required": true
+    },
+    "quantity": {
+      "type": "number",
+      "required": true
+    },
+    "cost": {
+      "type": "number",
+      "required": true
+    },
+    "list": {
+      "type": "number",
+      "required": true
+    },
+    "price": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /oil/{id}": {
+    "description": {
+      "type": "string",
+      "nullable": true
+    },
+    "manufacturer": {
+      "type": "string",
+      "nullable": true
+    },
+    "part_number": {
+      "type": "string",
+      "nullable": true
+    },
+    "quantity": {
+      "type": "number",
+      "nullable": true
+    },
+    "cost": {
+      "type": "number",
+      "nullable": true
+    },
+    "list": {
+      "type": "number",
+      "nullable": true
+    },
+    "price": {
+      "type": "number",
+      "nullable": true
+    }
+  },
+  "DELETE /oil/{id}": {},
+  "POST /employees": {
+    "customer_id": {
+      "type": "integer",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "salary": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /employees/{id}": {
+    "customer_id": {
+      "type": "integer",
+      "nullable": true
+    },
+    "title": {
+      "type": "string",
+      "nullable": true
+    },
+    "salary": {
+      "type": "number",
+      "nullable": true
+    }
+  },
+  "DELETE /employees/{id}": {},
+  "POST /admin": {
+    "tax_rate": {
+      "type": "number",
+      "required": true
+    },
+    "labor_rate": {
+      "type": "number",
+      "required": true
+    },
+    "shop_fees_percent": {
+      "type": "number",
+      "required": true
+    },
+    "shop_fees_limit": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /admin": {
+    "tax_rate": {
+      "type": "number",
+      "nullable": true
+    },
+    "labor_rate": {
+      "type": "number",
+      "nullable": true
+    },
+    "shop_fees_percent": {
+      "type": "number",
+      "nullable": true
+    },
+    "shop_fees_limit": {
+      "type": "number",
+      "nullable": true
+    }
+  },
+  "DELETE /admin": {},
+  "POST /markups": {
+    "amount": {
+      "type": "number",
+      "required": true
+    },
+    "markup_factor": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /markups/{id}": {
+    "amount": {
+      "type": "number",
+      "nullable": true
+    },
+    "markup_factor": {
+      "type": "number",
+      "nullable": true
+    }
+  },
+  "DELETE /markups/{id}": {},
+  "POST /parts_order": {
+    "mfr_no": {
+      "type": "string",
+      "required": true
+    },
+    "part_no": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "price": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /parts_order/{id}": {
+    "mfr_no": {
+      "type": "string",
+      "required": true
+    },
+    "part_no": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "price": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "DELETE /parts_order/{id}": {}
+}

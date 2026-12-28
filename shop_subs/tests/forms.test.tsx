@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import { contract, fakeApi } from "./fake-api";
+import { records } from "./records";
+
+afterEach(cleanup);
+
+// Everything a form would send, apart from React's own hidden fields.
+const filledIn = (form: HTMLFormElement) =>
+  [...new FormData(form)].filter(([name]) => !name.startsWith("$"));
+
+// Types something new in every plain box: 5 becomes 6, and "Ford" "Fordx".
+function typeInEveryBox(form: HTMLFormElement) {
+  const boxes = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+    "textarea[name], input[name]:not([type=hidden], [type=date], [role=combobox], [aria-hidden=true])",
+  );
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const box of boxes) {
+    const { value } = box;
+    const isNumber = value !== "" && Number.isFinite(Number(value));
+    fireEvent.change(box, {
+      target: { value: isNumber ? String(Number(value) + 1) : `${value}x` },
+    });
+  }
+}
+
+describe.each(records)("the edit form for a $name", (record) => {
+  const { table, saved } = record;
+
+  async function openForm() {
+    fakeApi.tables[table] = [{ ...saved }];
+    render(record.form(saved as never));
+    if (!document.querySelector("form")) {
+      fireEvent.click(screen.getByRole("button", { name: /^edit/i }));
+    }
+    return waitFor(() => {
+      const form = document.querySelector("form");
+      if (!form) throw new Error("The form didn't open");
+      return form;
+    });
+  }
+
+  it("sends the whole record to the right place", async () => {
+    const form = await openForm();
+    fireEvent.submit(form);
+    await waitFor(() => expect(fakeApi.writes).toHaveLength(1));
+
+    const path = table === "admin" ? "/admin" : `/${table}/7`;
+    const [write] = fakeApi.writes;
+    expect(write.method).toBe("PUT");
+    expect(write.path.replace(/\/$/, "")).toBe(path);
+    // Saving without changes must leave the record as it was...
+    expect(fakeApi.tables[table]).toEqual([saved]);
+    // ...because every field was sent, not because one was left out.
+    const rules = contract[`PUT ${path.replace("7", "{id}")}`];
+    expect(Object.keys(write.body ?? {})).toEqual(
+      expect.arrayContaining(Object.keys(rules)),
+    );
+  });
+
+  it("shows why a save failed and keeps what was typed", async () => {
+    const form = await openForm();
+    const original = filledIn(form);
+    typeInEveryBox(form);
+    const typed = filledIn(form);
+    expect(typed).not.toEqual(original);
+    fakeApi.refuseNext(409, "Already exists");
+    fireEvent.submit(form);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("Could not save (409): Already exists");
+    expect(filledIn(document.querySelector("form")!)).toEqual(typed);
+  });
+});
+
+describe("the delete button", () => {
+  // Waits for the button: it reads "Deleting..." while a delete is running.
+  const press = async (name: string) =>
+    fireEvent.click((await screen.findAllByRole("button", { name })).at(-1)!);
+
+  it("stays open with the reason, then closes once it works", async () => {
+    const onConfirm = vi
+      .fn()
+      .mockResolvedValueOnce({ success: false, error: "Still in use" })
+      .mockResolvedValueOnce({ success: true, error: null });
+    render(<ConfirmDeleteButton title='Delete this phone?' onConfirm={onConfirm} />);
+    await press("Delete");
+    await screen.findByText("Delete this phone?");
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    await press("Delete");
+    expect((await screen.findByRole("alert")).textContent).toBe("Still in use");
+    await press("Delete");
+    await waitFor(() => expect(screen.queryByText("Delete this phone?")).toBeNull());
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+});
