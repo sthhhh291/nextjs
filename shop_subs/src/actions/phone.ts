@@ -1,11 +1,12 @@
 "use server";
 
 import { Phone } from "@/types";
-import { sendToApi } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
-
-const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 const readPhone = (formData: FormData) => ({
   customer_id: formData.get("customer_id"),
@@ -57,23 +58,12 @@ export const savePhone = async (
 };
 
 // delete phone by id
-export const deletePhone = async (id: number, customerId: number) => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/phones/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete phone:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to delete phone (${res.status})`);
-  }
+export const deletePhone = async (
+  id: number,
+  customerId: number,
+): Promise<DeleteResult> => {
+  const result = await deleteFromApi(`/phones/${id}`);
+  if (!result.success) return result;
   revalidatePath(`/customers/${customerId}`);
+  return result;
 };

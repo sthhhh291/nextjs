@@ -1,7 +1,12 @@
 "use server";
 
 import type { Car, CarCustomer } from "@/types";
-import { sendToApi, typedNumber } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  typedNumber,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -125,36 +130,17 @@ export const saveCar = async (
   }
 };
 
-// delete a car by id. Returns an error message instead of throwing, because
-// Next.js hides thrown server action errors. The car's own page isn't
-// revalidated: it no longer exists.
+// delete a car by id. The car's own page isn't revalidated: it no longer
+// exists.
 export const deleteCar = async (
   id: number,
   customerId: number,
-): Promise<{ success: boolean; error: string | null }> => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/cars/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete car:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    return {
-      success: false,
-      error: `The vehicle couldn't be deleted (error ${res.status}).`,
-    };
-  }
+): Promise<DeleteResult> => {
+  const result = await deleteFromApi(`/cars/${id}`);
+  if (!result.success) return result;
   revalidatePath(`/customers/${customerId}`);
   revalidatePath("/cars");
-  return { success: true, error: null };
+  return result;
 };
 
 // get estimates by car id

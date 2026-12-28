@@ -73,9 +73,7 @@ export function ConfirmDeleteButton({
         }
       } catch (err) {
         console.error("Delete failed:", err);
-        setError(
-          err instanceof Error ? err.message : "Delete failed. Please try again.",
-        );
+        setError("Couldn't delete. Check your connection and try again.");
         return;
       }
       setOpen(false);

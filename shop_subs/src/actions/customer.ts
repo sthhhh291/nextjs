@@ -1,7 +1,11 @@
 "use server";
 
 import { Customer } from "@/types";
-import { sendToApi } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -203,32 +207,13 @@ export const getCustomerCars = async (customerId: number) => {
   return res.json();
 };
 
-// delete a customer by id. Returns an error message instead of throwing,
-// because Next.js hides the message of errors thrown from server actions.
-export const deleteCustomer = async (
-  id: number,
-): Promise<{ success: boolean; error: string | null }> => {
+// delete a customer by id.
+export const deleteCustomer = async (id: number): Promise<DeleteResult> => {
   if (!Number.isInteger(id) || id < 1) {
-    return { success: false, error: "Invalid customer ID" };
+    return { success: false, error: "Invalid customer ID." };
   }
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    return { success: false, error: "Please sign in again." };
-  }
-  const res = await fetch(`${baseUrl}/customers/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    console.error("Failed to delete customer:", res.status, await res.text());
-    return {
-      success: false,
-      error: `Failed to delete customer (${res.status})`,
-    };
-  }
+  const result = await deleteFromApi(`/customers/${id}`);
+  if (!result.success) return result;
   revalidatePath("/customers");
-  return { success: true, error: null };
+  return result;
 };

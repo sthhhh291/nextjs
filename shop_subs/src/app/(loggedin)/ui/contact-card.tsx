@@ -1,5 +1,6 @@
 "use client";
 
+import type { DeleteResult } from "@/lib/api-save";
 import { deleteAddress } from "@/actions/address";
 import { deleteEmail } from "@/actions/email";
 import { deletePhone } from "@/actions/phone";
@@ -43,7 +44,7 @@ function ContactLine({
   children: ReactNode;
   deleteTitle: string;
   edit: (control: DialogControl) => ReactNode;
-  onDelete: () => Promise<void>;
+  onDelete: () => Promise<DeleteResult>;
 }) {
   return (
     <li className='flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0'>

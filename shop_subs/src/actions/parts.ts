@@ -1,6 +1,10 @@
 "use server";
 
-import { sendToApi } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import type { Part } from "@/types";
@@ -114,23 +118,12 @@ export const savePart = async (
 };
 
 // delete a car by id
-export const deletePart = async (id: number, carId: number) => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/parts/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete parts:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to delete parts (${res.status})`);
-  }
+export const deletePart = async (
+  id: number,
+  carId: number,
+): Promise<DeleteResult> => {
+  const result = await deleteFromApi(`/parts/${id}`);
+  if (!result.success) return result;
   revalidatePath(`/cars/${carId}`);
+  return result;
 };

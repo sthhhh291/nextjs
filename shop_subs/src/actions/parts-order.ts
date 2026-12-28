@@ -2,6 +2,7 @@
 
 import type { PartsOrder } from "@/types";
 import { failureMessage } from "@/lib/api-error";
+import { deleteFromApi, type DeleteResult } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -59,22 +60,12 @@ export const savePartsOrder = async (
   return { success: true, error: null };
 };
 
-export const deletePartsOrder = async (
-  id: number,
-): Promise<PartsOrderResult> => {
+export const deletePartsOrder = async (id: number): Promise<DeleteResult> => {
   if (!Number.isInteger(id) || id < 1) {
     return { success: false, error: "Invalid parts order." };
   }
-  const res = await fetch(`${baseUrl}/parts_order/${id}`, {
-    method: "DELETE",
-    headers: await authHeader(),
-  });
-  if (!res.ok) {
-    return {
-      success: false,
-      error: await failureMessage(res, "Could not delete"),
-    };
-  }
+  const result = await deleteFromApi(`/parts_order/${id}`);
+  if (!result.success) return result;
   revalidatePath("/parts-order");
-  return { success: true, error: null };
+  return result;
 };

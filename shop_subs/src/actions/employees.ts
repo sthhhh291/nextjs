@@ -2,6 +2,7 @@
 
 import { Employee } from "@/types";
 import { failureMessage } from "@/lib/api-error";
+import { deleteFromApi, type DeleteResult } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -156,39 +157,12 @@ export const saveEmployee = async (
 };
 
 // delete a employee by id
-export const deleteEmployee = async (
-  id: number,
-): Promise<
-  { success: true; error: null } | { success: false; error: string }
-> => {
+export const deleteEmployee = async (id: number): Promise<DeleteResult> => {
   if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid employee ID");
+    return { success: false, error: "Invalid employee ID." };
   }
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    throw new Error("Authentication required");
-  }
-
-  const res = await fetch(`${baseUrl}/employees/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete employee:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    return {
-      success: false,
-      error: `Failed to delete employee (${res.status}): ${res.statusText || "Unknown error"}`,
-    };
-  }
+  const result = await deleteFromApi(`/employees/${id}`);
+  if (!result.success) return result;
   revalidatePath("/employees");
-  return { success: true, error: null };
+  return result;
 };

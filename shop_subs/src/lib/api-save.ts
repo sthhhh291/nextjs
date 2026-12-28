@@ -9,14 +9,15 @@ type SaveResult<T> = {
   data: T | null;
 };
 
-// Sends a record to the API from a server action. Returns a message the form
-// can show instead of throwing, because Next.js hides thrown errors. Logs the
-// status only, never what was typed.
-export async function sendToApi<T>(
-  method: "POST" | "PUT",
+// Calls the API from a server action. Returns a message the page can show
+// instead of throwing, because Next.js hides thrown errors. Logs the status
+// only, never what was typed.
+async function callApi(
+  method: "POST" | "PUT" | "DELETE",
   path: string,
-  body: Record<string, unknown>,
-): Promise<SaveResult<T>> {
+  fallback: string,
+  body?: Record<string, unknown>,
+): Promise<{ res: Response; error: null } | { res: null; error: string }> {
   const accessToken = (await cookies()).get("access_token")?.value;
   let res: Response;
   try {
@@ -24,27 +25,41 @@ export async function sendToApi<T>(
       method,
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
+        ...(body && { "Content-Type": "application/json" }),
       },
-      body: JSON.stringify(body),
+      body: body && JSON.stringify(body),
     });
   } catch {
     console.error(`${method} ${path}: no answer from the API`);
     return {
-      success: false,
+      res: null,
       error: "Couldn't reach the server. Try again in a minute.",
-      data: null,
     };
   }
   if (!res.ok) {
     console.error(`${method} ${path} failed:`, res.status, res.statusText);
-    return {
-      success: false,
-      error: await failureMessage(res, "Could not save"),
-      data: null,
-    };
+    return { res: null, error: await failureMessage(res, fallback) };
   }
+  return { res, error: null };
+}
+
+// Creates or updates a record.
+export async function sendToApi<T>(
+  method: "POST" | "PUT",
+  path: string,
+  body: Record<string, unknown>,
+): Promise<SaveResult<T>> {
+  const { res, error } = await callApi(method, path, "Could not save", body);
+  if (!res) return { success: false, error, data: null };
   return { success: true, error: null, data: await res.json() };
+}
+
+export type DeleteResult = { success: boolean; error: string | null };
+
+// Deletes the record at `path`, such as "/phones/12".
+export async function deleteFromApi(path: string): Promise<DeleteResult> {
+  const { error } = await callApi("DELETE", path, "Could not delete");
+  return { success: error === null, error };
 }
 
 // A typed number, allowing "$1,200.50", "8.25%" and spaces. Null when it is
