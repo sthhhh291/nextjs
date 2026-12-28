@@ -1,12 +1,5 @@
-import { LoaderCircle } from "lucide-react";
+import { LoadingLine } from "@/components/loading-line";
 
 export default function ReportLoading() {
-  return (
-    <p
-      role='status'
-      className='flex items-center gap-2 py-8 text-sm text-muted-foreground'>
-      <LoaderCircle aria-hidden='true' className='size-4 animate-spin' />
-      Loading report…
-    </p>
-  );
+  return <LoadingLine label='Loading report' className='py-8' />;
 }

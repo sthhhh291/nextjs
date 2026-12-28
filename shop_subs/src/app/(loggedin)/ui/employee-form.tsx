@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import CustomerComboBox from "./customer-combobox";
 import { Card } from "@/components/ui/card";
 import { Plus, Save } from "lucide-react";
+import { FormError } from "@/components/form-error";
 export default function EmployeeForm(params: { employee: Employee | null }) {
   const fieldId = useId();
   const data = params.employee;
@@ -41,11 +42,7 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
     <Card>
       <form action={formAction} className='p-4 sm:p-5'>
         {data && <input type='hidden' name='id' value={data.id} />}
-        {state.error && (
-          <p role='alert' className='mb-4 text-sm text-destructive'>
-            {state.error}
-          </p>
-        )}
+        <FormError error={state.error} className='mb-4' />
         {state.success && (
           <p role='status' className='mb-4 text-sm text-muted-foreground'>
             {data ? "Saved." : "Employee added."}

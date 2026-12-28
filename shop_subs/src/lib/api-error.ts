@@ -1,3 +1,5 @@
+import { SIGN_IN_AGAIN } from "@/lib/sign-in";
+
 // "zip_code" -> "Zip code"
 function fieldLabel(name: unknown) {
   const text = String(name ?? "field").replaceAll("_", " ");
@@ -7,7 +9,7 @@ function fieldLabel(name: unknown) {
 // The API's own reason for a failed request: `detail` is a message, or a list
 // of invalid fields.
 export async function failureMessage(res: Response, fallback: string) {
-  if (res.status === 401) return "Please sign in again.";
+  if (res.status === 401) return SIGN_IN_AGAIN;
   const detail = await res
     .json()
     .then((body) => body?.detail)

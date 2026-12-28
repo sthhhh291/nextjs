@@ -15,6 +15,7 @@ import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
 import type { DialogControl } from "@/components/dialog-menu";
 import { SubmitButton } from "@/components/submit-button";
 import { Plus, Save } from "lucide-react";
+import { FormError } from "@/components/form-error";
 
 export default function AddressForm(params: {
   address: Address | null;
@@ -92,11 +93,7 @@ export default function AddressForm(params: {
                   onChange={(e) => setZipCode(e.target.value)}
                 />
               </Field>
-              {state.error && (
-                <p role='alert' className='text-sm text-destructive'>
-                  {state.error}
-                </p>
-              )}
+              <FormError error={state.error} />
               <SubmitButton icon={data ? <Save /> : <Plus />}>
                 {buttonAction}
               </SubmitButton>

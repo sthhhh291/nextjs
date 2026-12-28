@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { format, parseISO } from "date-fns";
 import EstimateForm from "@/app/(loggedin)/ui/estimate-form";
+import { LoadingLine } from "@/components/loading-line";
 import ScheduleDay, { isDayParam } from "./schedule/schedule-day";
 import TodayRedirect from "./schedule/today-redirect";
 import WeekOverview from "./schedule/week-overview";
 
 export const metadata: Metadata = { title: "Dashboard" };
-
-function Loading({ label }: { label: string }) {
-  return <p className='text-sm text-muted-foreground'>{label}</p>;
-}
 
 // Dashboard: the week at a glance, the selected day's schedule with each
 // employee's workload, and the day's totals. (Customer and vehicle search
@@ -44,10 +41,10 @@ export default async function Home({
         />
       </header>
       {/* Separate Suspense boundaries so each part shows as soon as it loads. */}
-      <Suspense fallback={<Loading label='Loading the week...' />}>
+      <Suspense fallback={<LoadingLine label='Loading the week' />}>
         <WeekOverview date={date} basePath='/' />
       </Suspense>
-      <Suspense fallback={<Loading label='Loading schedule...' />}>
+      <Suspense fallback={<LoadingLine label='Loading schedule' />}>
         <ScheduleDay date={date} basePath='/' showTotals />
       </Suspense>
     </section>

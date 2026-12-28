@@ -18,6 +18,7 @@ import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { Plus, Save, SquarePen } from "lucide-react";
+import { FormError } from "@/components/form-error";
 
 export default function CustomerForm(params: {
   customer: Customer | null;
@@ -111,11 +112,7 @@ export default function CustomerForm(params: {
               </FieldSet>
             </FieldGroup>
           </DialogHeader>
-          {error && (
-            <p role='alert' className='text-sm text-destructive'>
-              {error}
-            </p>
-          )}
+          <FormError error={error} />
           <SubmitButton icon={data ? <Save /> : <Plus />}>
             {buttonAction}
           </SubmitButton>

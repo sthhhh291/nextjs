@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import type { User } from "@/types";
 import { Plus, Save } from "lucide-react";
 import { useActionState, useId, useRef, useState } from "react";
+import { FormError } from "@/components/form-error";
 
 const blank: UserResult = { success: false, error: null };
 
@@ -64,11 +65,7 @@ export function NewUserForm() {
               Add user
             </SubmitButton>
           </Field>
-          {state.error && (
-            <p role='alert' className='col-span-full text-sm text-destructive'>
-              {state.error}
-            </p>
-          )}
+          <FormError error={state.error} className='col-span-full' />
         </FieldSet>
       </form>
     </Card>
@@ -174,11 +171,7 @@ export function UserRow({ user, isYou }: { user: User; isYou: boolean }) {
               }
             />
           </div>
-          {state.error && (
-            <p role='alert' className='col-span-full text-sm text-destructive'>
-              {state.error}
-            </p>
-          )}
+          <FormError error={state.error} className='col-span-full' />
           {saved && !state.error && (
             <p role='status' className='col-span-full text-sm text-muted-foreground'>
               Saved.

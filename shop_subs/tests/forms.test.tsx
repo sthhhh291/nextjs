@@ -43,6 +43,27 @@ describe.each(records)("the edit form for a $name", (record) => {
     });
   }
 
+  it("keeps what was typed when the sign-in has run out", async () => {
+    const form = await openForm();
+    typeInEveryBox(form);
+    const typed = filledIn(form);
+    fakeApi.signedIn = false;
+    fireEvent.submit(form);
+
+    const link = await screen.findByRole("link", { name: /sign-in page/i });
+    expect(link.closest("[role=alert]")?.textContent).toBe(
+      "You've been signed out. Open the sign-in page (new tab), then come back here and try again.",
+    );
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(filledIn(form)).toEqual(typed);
+    expect(fakeApi.writes).toEqual([]);
+
+    // Signed in again in the other tab: the same form now saves.
+    fakeApi.signedIn = true;
+    fireEvent.submit(form);
+    await waitFor(() => expect(fakeApi.writes).toHaveLength(1));
+  });
+
   it("sends the whole record to the right place", async () => {
     const form = await openForm();
     fireEvent.submit(form);

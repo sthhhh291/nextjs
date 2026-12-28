@@ -1,9 +1,9 @@
+import { LoadingLine } from "@/components/loading-line";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { LoaderCircle } from "lucide-react";
 
 // A placeholder for text that hasn't loaded yet.
-function Bar({ className }: { className?: string }) {
+export function Bar({ className }: { className?: string }) {
   return (
     <div
       aria-hidden='true'
@@ -29,12 +29,7 @@ export default function DetailPageLoading({
     <section className='space-y-6' aria-busy='true'>
       <header className='space-y-2'>
         <Bar className='h-8 w-64 max-w-full' />
-        <p
-          role='status'
-          className='flex items-center gap-2 text-sm text-muted-foreground'>
-          <LoaderCircle aria-hidden='true' className='size-4 animate-spin' />
-          {label}…
-        </p>
+        <LoadingLine label={label} />
       </header>
       <div className='grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6'>
         <Card>

@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import { LoaderCircle, Save, SquarePen } from "lucide-react";
 import { useId, useState, useTransition } from "react";
+import { FormError } from "@/components/form-error";
 
 function formatHours(hours: number) {
   return hours.toLocaleString(undefined, { maximumFractionDigits: 2 });
@@ -150,11 +151,7 @@ export default function DayCapacity({
                 `Set for this day. Default: ${defaultCapacity === null ? "none" : `${formatHours(defaultCapacity)} h`}.`
               : "Save for this day only, or as the default for every day."}
             </p>
-            {error && (
-              <p role='alert' className='text-xs text-destructive'>
-                {error}
-              </p>
-            )}
+            <FormError error={error} className='text-xs' />
             <div className='flex flex-wrap justify-end gap-2'>
               {isOverride && (
                 <Button

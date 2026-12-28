@@ -7,6 +7,7 @@ import {
 } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { SIGN_IN_AGAIN } from "@/lib/sign-in";
 import type { Sub_estimate } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
@@ -166,7 +167,7 @@ export const setSubEstimateActive = async (
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   if (!accessToken) {
-    return { success: false, error: "Please sign in again." };
+    return { success: false, error: SIGN_IN_AGAIN };
   }
 
   let sub: Sub_estimate;

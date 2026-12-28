@@ -23,10 +23,13 @@
 - Forms: use `Field`, `Label`, `Input`, `Select` from `@/components/ui`.
 - Connect every label to its box: `htmlFor` and `id` both `` `${fieldId}-name` ``, with `fieldId` from `useId()`.
 - Search pages keep the search in the address: `readSearch` in the page, `useSearchAddress` in the form.
-- Every form shows its save error in a `<p role='alert' className='text-sm text-destructive'>` above the
+- Every form shows its save error with `FormError` from `@/components/form-error` (it adds a sign-in link
+  when the sign-in has run out), above the
   submit button. Dialog forms with uncontrolled fields use `keepTypedValues` and `useDialogError` from
   `@/lib/dialog-form`, so a failed save keeps what was typed.
 - Repair order / estimate labels: `JobTypeBadge` from `@/components/job-type-badge`.
+- Pages that load data have a `loading.tsx` using `PageLoading`; parts of a page use `Suspense` with
+  `LoadingLine`. Links that change what a page shows (day, month) use `LinkSpinner`.
 - Buttons: `<Button>` with `variant` (default, ghost, outline, destructive). No custom button styles.
 - Action buttons show text followed by a lucide icon with `data-icon='inline-end'`:
   Save → `Save`, Add/Create → `Plus`, Edit → `SquarePen`, Delete → `Trash2` (variant `destructive`),

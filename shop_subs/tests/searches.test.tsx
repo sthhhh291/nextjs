@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import CarsPage from "@/app/(loggedin)/cars/page";
-import CustomersPage from "@/app/(loggedin)/customers/page";
-import EstimatesPage from "@/app/(loggedin)/estimates/page";
+import CarsPage from "@/app/(loggedin)/cars/(search)/page";
+import CustomersPage from "@/app/(loggedin)/customers/(search)/page";
+import EstimatesPage from "@/app/(loggedin)/estimates/(search)/page";
 import { fakeApi } from "./fake-api";
 import { records } from "./records";
 import { router } from "./setup";

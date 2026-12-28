@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { failureMessage } from "@/lib/api-error";
+import { SIGN_IN_AGAIN } from "@/lib/sign-in";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
@@ -19,6 +20,7 @@ async function callApi(
   body?: Record<string, unknown>,
 ): Promise<{ res: Response; error: null } | { res: null; error: string }> {
   const accessToken = (await cookies()).get("access_token")?.value;
+  if (!accessToken) return { res: null, error: SIGN_IN_AGAIN };
   let res: Response;
   try {
     res = await fetch(`${baseUrl}${path}`, {

@@ -1,7 +1,12 @@
 "use client";
 
 import { addDays, format, isSameDay, parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +32,8 @@ export default function DayPicker({
   const [showCalendar, setShowCalendar] = useState(false);
   const selected = parseISO(date);
   const today = new Date();
+  // The old day stays on screen until the new one is ready.
+  const DateIcon = isPending ? LoaderCircle : CalendarDays;
 
   function goTo(day: Date) {
     setShowCalendar(false);
@@ -35,6 +42,9 @@ export default function DayPicker({
 
   return (
     <div className='grid gap-3' aria-busy={isPending}>
+      <span role='status' className='sr-only'>
+        {isPending ? "Loading schedule…" : ""}
+      </span>
       <div className='flex items-center gap-2'>
         <Button
           variant='outline'
@@ -50,7 +60,11 @@ export default function DayPicker({
           aria-expanded={showCalendar}
           onClick={() => setShowCalendar(!showCalendar)}>
           {format(selected, "EEE, MMM d")}
-          <CalendarDays data-icon='inline-end' aria-hidden='true' />
+          <DateIcon
+            data-icon='inline-end'
+            aria-hidden='true'
+            className={cn(isPending && "animate-spin")}
+          />
         </Button>
         <Button
           variant='outline'
@@ -59,10 +73,10 @@ export default function DayPicker({
           disabled={isSameDay(selected, today)}
           onClick={() => goTo(today)}>
           Today
-          <CalendarDays
+          <DateIcon
             data-icon='inline-end'
             aria-hidden='true'
-            className='max-lg:hidden'
+            className={cn("max-lg:hidden", isPending && "animate-spin")}
           />
         </Button>
         <Button

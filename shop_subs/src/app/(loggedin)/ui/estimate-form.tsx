@@ -39,6 +39,7 @@ import VehicleQuickAdd from "./vehicle-quick-add";
 import { parseDay } from "@/lib/utils";
 import { Plus, Save, SquarePen } from "lucide-react";
 import { getEmployees } from "@/actions/employees";
+import { FormError } from "@/components/form-error";
 
 export default function EstimateForm(params: {
   estimate: Estimate | null;
@@ -295,11 +296,7 @@ export default function EstimateForm(params: {
               defaultValue={data?.private_notes ?? ""}
             />
           </Field>
-          {error && (
-            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
-              {error}
-            </p>
-          )}
+          <FormError error={error} className='sm:col-span-2' />
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
             {buttonAction}
           </SubmitButton>
