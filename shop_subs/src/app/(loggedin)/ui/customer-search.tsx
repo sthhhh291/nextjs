@@ -1,7 +1,6 @@
 "use client";
 
-import { getCustomers } from "@/actions/customer";
-import { useState, useTransition } from "react";
+import { useSearchAddress } from "@/lib/use-search-address";
 import Link from "next/link";
 import type { Customer } from "@/types";
 import CustomerForm from "./customer-form";
@@ -17,48 +16,32 @@ import { Input } from "@/components/ui/input";
 import Pager from "@/components/pager";
 import { ChevronRight, LoaderCircle, Search } from "lucide-react";
 
-const PAGE_SIZE = 20;
-
-type Results = {
-  /** The search the results are for, reused when changing pages. */
-  term: string;
+export type CustomerResults = {
   items: Customer[];
   page: number;
   pages: number;
   total: number;
 };
 
-export default function CustomerSearch() {
-  // null until the first search.
-  const [results, setResults] = useState<Results | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+export default function CustomerSearch({
+  terms,
+  results,
+  error,
+}: {
+  terms: { name: string };
+  /** null before the first search, or when it failed. */
+  results: CustomerResults | null;
+  error: string | null;
+}) {
+  const { isPending, typed, type, search, goToPage } = useSearchAddress(
+    "/customers",
+    terms,
+  );
   const custList = results?.items ?? [];
-
-  const search = (term: string, page: number) => {
-    setError(null);
-    startTransition(async () => {
-      try {
-        const data = await getCustomers(page, PAGE_SIZE, term);
-        const items: Customer[] = data.items ?? [];
-        setResults({
-          term,
-          items,
-          page: Number(data.page) || page,
-          pages: Number(data.pages) || 1,
-          total: Number(data.total) || items.length,
-        });
-      } catch (error) {
-        console.error("Error fetching customers:", error);
-        setError("Couldn't search customers. Try again.");
-      }
-    });
-  };
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    search(String(formData.get("customerId") ?? "").trim(), 1);
+    search();
   };
 
   return (
@@ -80,7 +63,9 @@ export default function CustomerSearch() {
           className='flex flex-col gap-2 sm:flex-row'>
           <Input
             type='text'
-            name='customerId'
+            name='name'
+            value={typed.name}
+            onChange={(event) => type("name", event.target.value)}
             aria-label='Search customers'
             placeholder='Name or customer ID'
           />
@@ -107,7 +92,7 @@ export default function CustomerSearch() {
             total={results.total}
             noun='customer'
             disabled={isPending}
-            onPageChange={(page) => search(results.term, page)}
+            onPageChange={goToPage}
           />
         )}
         <div
@@ -124,7 +109,7 @@ export default function CustomerSearch() {
               <ChevronRight data-icon='inline-end' aria-hidden='true' />
             </Button>
           ))}
-          {custList.length === 0 && (
+          {custList.length === 0 && !error && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
               {results ?
                 "No customers found. Try searching by name or customer ID."

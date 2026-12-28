@@ -1,9 +1,33 @@
 import type { Metadata } from "next";
+import { searchEstimates, type EstimateSearchPage } from "@/actions/estimate";
 import EstimateSearch from "@/app/(loggedin)/ui/estimate-search";
+import { readSearch, type PageSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Estimates" };
 
-export default function EstimatesPage() {
+export default async function EstimatesPage({
+  searchParams,
+}: {
+  searchParams: PageSearchParams;
+}) {
+  const { terms, page, searched } = readSearch(await searchParams, [
+    "customer",
+    "car",
+    "job",
+    "labor",
+    "parts",
+    "oil",
+  ]);
+  let results: EstimateSearchPage | null = null;
+  let error: string | null = null;
+  if (searched) {
+    try {
+      results = await searchEstimates(terms, page);
+    } catch {
+      error = "Couldn't search estimates. Try again.";
+    }
+  }
+
   return (
     <section className='space-y-6'>
       <header className='space-y-1'>
@@ -13,7 +37,7 @@ export default function EstimatesPage() {
           done.
         </p>
       </header>
-      <EstimateSearch />
+      <EstimateSearch terms={terms} results={results} error={error} />
     </section>
   );
 }

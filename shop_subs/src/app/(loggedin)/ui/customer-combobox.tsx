@@ -14,10 +14,13 @@ import { useEffect, useRef, useState } from "react";
 import type { Customer } from "@/types";
 
 export default function CustomerComboBox({
+  id,
   name = "customer_id",
   defaultCustomer = null,
   onValueChange,
 }: {
+  /** For a label's htmlFor. */
+  id?: string;
   name?: string;
   defaultCustomer?: Customer | null;
   onValueChange?: (customer: Customer | null) => void;
@@ -94,7 +97,7 @@ export default function CustomerComboBox({
       isItemEqualToValue={(item, value) => item.id === value.id}
       onValueChange={onValueChange}
       onInputValueChange={handleCustomerSearch}>
-      <ComboboxInput placeholder='Search customers...' />
+      <ComboboxInput id={id} placeholder='Search customers...' />
       <ComboboxContent>
         <ComboboxEmpty>No items found.</ComboboxEmpty>
         <ComboboxList>

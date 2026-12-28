@@ -1,7 +1,7 @@
 "use client";
 import { keepTypedValues, useDialogError } from "@/lib/dialog-form";
 import { saveEstimate } from "@/actions/estimate";
-import { startTransition, useActionState } from "react";
+import { useId, startTransition, useActionState } from "react";
 import type { CarCustomer, Employee, Estimate } from "@/types";
 import { useState, useEffect } from "react";
 import {
@@ -54,6 +54,7 @@ export default function EstimateForm(params: {
   /** Show only the Edit button's icon on phones, for list rows. */
   compact?: boolean;
 }) {
+  const fieldId = useId();
   const data = params.estimate;
   const car_id = params.car_id;
   const [state, formAction, isPending] = useActionState(saveEstimate, {
@@ -181,7 +182,7 @@ export default function EstimateForm(params: {
           )}
           <FieldGroup>
             <FieldSet>
-              <Label htmlFor='employee_id'>Employee</Label>
+              <Label htmlFor={`${fieldId}-employee_id`}>Employee</Label>
               <Select
                 items={employees.map((employee) => ({
                   value: String(employee.id),
@@ -189,7 +190,9 @@ export default function EstimateForm(params: {
                 }))}
                 name='employee_id'
                 defaultValue={data?.employee_id?.toString() ?? null}>
-                <SelectTrigger id='employee_id' className='w-full max-w-48'>
+                <SelectTrigger
+                  id={`${fieldId}-employee_id`}
+                  className='w-full max-w-48'>
                   <SelectValue placeholder='Select an employee' />
                 </SelectTrigger>
                 <SelectContent>
@@ -204,11 +207,13 @@ export default function EstimateForm(params: {
                 </SelectContent>
               </Select>
               <Field>
-                <Label htmlFor='date'>Date</Label>
+                <Label htmlFor={`${fieldId}-date`}>Date</Label>
                 <Popover>
                   <PopoverTrigger
                     render={
                       <Button
+                        id={`${fieldId}-date`}
+                        aria-label={`Date, ${date ? format(date, "PPP") : "none picked"}`}
                         variant={"outline"}
                         data-empty={!date}
                         className='w-full justify-between text-left font-normal data-[empty=true]:text-muted-foreground sm:w-53'>
@@ -231,8 +236,9 @@ export default function EstimateForm(params: {
           </FieldGroup>
           <FieldGroup>
             <Field>
-              <Label htmlFor='hours'>Hours</Label>
+              <Label htmlFor={`${fieldId}-hours`}>Hours</Label>
               <Input
+                id={`${fieldId}-hours`}
                 type='text'
                 name='hours'
                 placeholder='Hours Taken...'
@@ -241,8 +247,9 @@ export default function EstimateForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='mileage'>Mileage</Label>
+              <Label htmlFor={`${fieldId}-mileage`}>Mileage</Label>
               <Input
+                id={`${fieldId}-mileage`}
                 type='text'
                 name='mileage'
                 placeholder='Mileage...'
@@ -253,13 +260,15 @@ export default function EstimateForm(params: {
           </FieldGroup>
           <FieldGroup>
 
-          <Label htmlFor='estimate_type'>Estimate Type</Label>
+          <Label htmlFor={`${fieldId}-estimate_type`}>Estimate Type</Label>
           <Select
             items={estimate_types}
             name='estimate_type'
             defaultValue={data?.estimate_type ?? "estimate"}
             >
-            <SelectTrigger className='w-full max-w-48'>
+            <SelectTrigger
+              id={`${fieldId}-estimate_type`}
+              className='w-full max-w-48'>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -275,18 +284,18 @@ export default function EstimateForm(params: {
           </Select>
                 </FieldGroup>
           <Field className='sm:col-span-2'>
-            <Label htmlFor='public_notes'>Customer notes</Label>
+            <Label htmlFor={`${fieldId}-public_notes`}>Customer notes</Label>
             <Textarea
-              id='public_notes'
+              id={`${fieldId}-public_notes`}
               name='public_notes'
               placeholder='Printed on the estimate...'
               defaultValue={data?.public_notes ?? ""}
             />
           </Field>
           <Field className='sm:col-span-2'>
-            <Label htmlFor='private_notes'>Shop notes</Label>
+            <Label htmlFor={`${fieldId}-private_notes`}>Shop notes</Label>
             <Textarea
-              id='private_notes'
+              id={`${fieldId}-private_notes`}
               name='private_notes'
               placeholder='Only shown in the shop, never printed...'
               defaultValue={data?.private_notes ?? ""}

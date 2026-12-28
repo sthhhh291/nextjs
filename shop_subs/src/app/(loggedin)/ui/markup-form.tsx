@@ -1,7 +1,7 @@
 "use client";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { saveMarkup, deleteMarkup } from "@/actions/markup";
-import { useActionState } from "react";
+import { startTransition, useActionState, useId } from "react";
 import type { Markup } from "@/types";
 import { useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
@@ -12,14 +12,25 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Plus, Save } from "lucide-react";
 export default function MarkupForm(params: { markup: Markup | null }) {
+  const fieldId = useId();
   const data = params.markup;
-  const [state, formAction] = useActionState(saveMarkup, {
-    error: null,
-    success: false,
-    markup: null,
-  });
   const [amount, setAmount] = useState(data?.amount ?? "");
   const [markup_factor, setMarkupFactor] = useState(data?.markup_factor ?? "");
+  const [state, formAction] = useActionState(
+    async (prev: Awaited<ReturnType<typeof saveMarkup>>, form: FormData) => {
+      const result = await saveMarkup(prev, form);
+      // Ready for the next rule, so pressing the button again can't add the
+      // same one twice.
+      if (result.success && !data) {
+        startTransition(() => {
+          setAmount("");
+          setMarkupFactor("");
+        });
+      }
+      return result;
+    },
+    { error: null, success: false, markup: null },
+  );
 
   const buttonAction = data ? "Save" : "Add markup";
 
@@ -32,10 +43,16 @@ export default function MarkupForm(params: { markup: Markup | null }) {
             {state.error}
           </p>
         )}
+        {state.success && (
+          <p role='status' className='mb-4 text-sm text-muted-foreground'>
+            {data ? "Saved." : "Markup added."}
+          </p>
+        )}
         <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
           <Field>
-            <Label htmlFor='amount'>Amount</Label>
+            <Label htmlFor={`${fieldId}-amount`}>Amount</Label>
             <Input
+              id={`${fieldId}-amount`}
               type='text'
               inputMode='decimal'
               name='amount'
@@ -45,8 +62,9 @@ export default function MarkupForm(params: { markup: Markup | null }) {
             />
           </Field>
           <Field>
-            <Label htmlFor='markup_factor'>Markup Factor</Label>
+            <Label htmlFor={`${fieldId}-markup_factor`}>Markup Factor</Label>
             <Input
+              id={`${fieldId}-markup_factor`}
               type='text'
               name='markup_factor'
               placeholder='1.5'
@@ -54,26 +72,6 @@ export default function MarkupForm(params: { markup: Markup | null }) {
               onChange={(e) => setMarkupFactor(e.target.value)}
             />
           </Field>
-          {/* <Field>
-            <Label htmlFor='shop_fees_percent'>shop_fees_percent</Label>
-            <Input
-              type='text'
-              name='shop_fees_percent'
-              placeholder='model...'
-              value={shop_fees_percent}
-              onChange={(e) => setShopFeesPercent(e.target.value)}
-            />
-          </Field>
-          <Field>
-            <Label htmlFor='shop_fees_limit'>shop_fees_limit</Label>
-            <Input
-              type='text'
-              name='shop_fees_limit'
-              placeholder='Shop fees upper limit...'
-              value={shop_fees_limit}
-              onChange={(e) => setShopFeesLimit(e.target.value)}
-            />
-          </Field> */}
           <Field>
             <Label aria-hidden='true' className='invisible'>
               Action

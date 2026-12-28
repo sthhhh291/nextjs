@@ -1,6 +1,6 @@
 "use client";
 import { saveOil } from "@/actions/oil";
-import { startTransition, useActionState, useState } from "react";
+import { useId, startTransition, useActionState, useState } from "react";
 import type { Part } from "@/types";
 import {
   Dialog,
@@ -47,6 +47,7 @@ export default function SubForm(params: {
   /** Set when a menu opens this dialog; hides its own button. */
   control?: DialogControl;
 }) {
+  const fieldId = useId();
   const data = params.oil;
   const sub_id = params.sub_id;
   const [open, setOpen] = useDialogOpen(params.control);
@@ -107,8 +108,9 @@ export default function SubForm(params: {
           <input type='hidden' name='sub_estimate_id' value={sub_id} />
           <FieldGroup>
             <Field>
-              <Label htmlFor='description'>Description</Label>
+              <Label htmlFor={`${fieldId}-description`}>Description</Label>
               <Input
+                id={`${fieldId}-description`}
                 type='text'
                 name='description'
                 placeholder='Description...'
@@ -116,8 +118,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='manufacturer'>Manufacturer Number</Label>
+              <Label htmlFor={`${fieldId}-manufacturer`}>Manufacturer Number</Label>
               <Input
+                id={`${fieldId}-manufacturer`}
                 type='text'
                 name='manufacturer'
                 placeholder='Manufacturer Number...'
@@ -125,8 +128,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='part_number'>Part Number</Label>
+              <Label htmlFor={`${fieldId}-part_number`}>Part Number</Label>
               <Input
+                id={`${fieldId}-part_number`}
                 type='text'
                 name='part_number'
                 placeholder='Part Number...'
@@ -134,8 +138,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='quantity'>Quantity</Label>
+              <Label htmlFor={`${fieldId}-quantity`}>Quantity</Label>
               <Input
+                id={`${fieldId}-quantity`}
                 type='number'
                 step={1}
                 name='quantity'
@@ -144,8 +149,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='cost'>Oil Cost</Label>
+              <Label htmlFor={`${fieldId}-cost`}>Oil Cost</Label>
               <Input
+                id={`${fieldId}-cost`}
                 type='number'
                 step={0.01}
                 name='cost'
@@ -154,8 +160,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='list'>List Price</Label>
+              <Label htmlFor={`${fieldId}-list`}>List Price</Label>
               <Input
+                id={`${fieldId}-list`}
                 type='number'
                 name='list'
                 step={0.01}
@@ -164,8 +171,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='price'>Price</Label>
+              <Label htmlFor={`${fieldId}-price`}>Price</Label>
               <Input
+                id={`${fieldId}-price`}
                 type='number'
                 name='price'
                 step={0.01}

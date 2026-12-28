@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import MarkupForm from "@/app/(loggedin)/ui/markup-form";
 import { contract, fakeApi } from "./fake-api";
 import { records } from "./records";
 
@@ -71,6 +72,51 @@ describe.each(records)("the edit form for a $name", (record) => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("Could not save (409): Already exists");
     expect(filledIn(document.querySelector("form")!)).toEqual(typed);
+  });
+});
+
+describe.each(records)("the labels in the $name form", ({ form, saved }) => {
+  it("each belong to a box, and every box has one", async () => {
+    render(form(saved as never));
+    if (!document.querySelector("form")) {
+      fireEvent.click(screen.getByRole("button", { name: /^edit/i }));
+    }
+    const element = await waitFor(() => {
+      const found = document.querySelector("form");
+      if (!found) throw new Error("The form didn't open");
+      return found;
+    });
+    for (const label of element.querySelectorAll<HTMLLabelElement>("label[for]")) {
+      expect(element.querySelector(`[id="${label.htmlFor}"]`), label.textContent!)
+        .not.toBeNull();
+    }
+    for (const box of element.querySelectorAll<HTMLInputElement>(
+      "textarea, input:not([type=hidden], [aria-hidden=true])",
+    )) {
+      expect(box.labels?.length, box.name).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("saving without a dialog", () => {
+  it.each(["markup", "shop settings", "employee"])("says a %s was saved", async (name) => {
+    const record = records.find((r) => r.name === name)!;
+    fakeApi.tables[record.table] = [{ ...record.saved }];
+    render(record.form(record.saved as never));
+    fireEvent.submit(document.querySelector("form")!);
+    expect((await screen.findByRole("status")).textContent).toBe("Saved.");
+  });
+
+  it("empties the add markup form, so it can't be added twice", async () => {
+    render(<MarkupForm markup={null} />);
+    const amount = screen.getByLabelText<HTMLInputElement>("Amount");
+    const factor = screen.getByLabelText<HTMLInputElement>("Markup Factor");
+    fireEvent.change(amount, { target: { value: "100" } });
+    fireEvent.change(factor, { target: { value: "1.6" } });
+    fireEvent.submit(document.querySelector("form")!);
+    expect((await screen.findByRole("status")).textContent).toBe("Markup added.");
+    await waitFor(() => expect([amount.value, factor.value]).toEqual(["", ""]));
+    expect(fakeApi.tables.markups).toHaveLength(1);
   });
 });
 
