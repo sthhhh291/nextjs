@@ -1,7 +1,7 @@
 "use client";
 import { keepTypedValues, useDialogError } from "@/lib/dialog-form";
 import { saveSubEstimate } from "@/actions/sub-estimate";
-import { startTransition, useActionState } from "react";
+import { useId, startTransition, useActionState } from "react";
 import type { Sub_estimate } from "@/types";
 import { useEffect } from "react";
 import {
@@ -26,6 +26,7 @@ export default function SubForm(params: {
   /** Set when a menu opens this dialog; hides its own button. */
   control?: DialogControl;
 }) {
+  const fieldId = useId();
   const data = params.sub;
   const estimate_id = params.estimate_id;
   const [open, setOpen] = useDialogOpen(params.control);
@@ -82,8 +83,9 @@ export default function SubForm(params: {
           <input type='hidden' name='estimate_id' value={estimate_id} />
           <FieldGroup>
             <Field>
-              <Label htmlFor='description'>Description</Label>
+              <Label htmlFor={`${fieldId}-description`}>Description</Label>
               <Input
+                id={`${fieldId}-description`}
                 type='text'
                 name='description'
                 placeholder='Description...'

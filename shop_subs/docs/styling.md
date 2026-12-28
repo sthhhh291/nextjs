@@ -21,6 +21,8 @@
 ## Components
 
 - Forms: use `Field`, `Label`, `Input`, `Select` from `@/components/ui`.
+- Connect every label to its box: `htmlFor` and `id` both `` `${fieldId}-name` ``, with `fieldId` from `useId()`.
+- Search pages keep the search in the address: `readSearch` in the page, `useSearchAddress` in the form.
 - Every form shows its save error in a `<p role='alert' className='text-sm text-destructive'>` above the
   submit button. Dialog forms with uncontrolled fields use `keepTypedValues` and `useDialogError` from
   `@/lib/dialog-form`, so a failed save keeps what was typed.

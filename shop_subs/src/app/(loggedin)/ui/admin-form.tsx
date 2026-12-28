@@ -1,6 +1,6 @@
 "use client";
 import { saveAdmin } from "@/actions/admin";
-import { useActionState } from "react";
+import { useId, useActionState } from "react";
 import type { Admin } from "@/types";
 import { useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 
 import { Card } from "@/components/ui/card";
 export default function AdminForm(params: { admin: Admin | null }) {
+  const fieldId = useId();
   const data = params.admin;
   const [state, formAction] = useActionState(saveAdmin, {
     error: null,
@@ -37,10 +38,16 @@ export default function AdminForm(params: { admin: Admin | null }) {
             {state.error}
           </p>
         )}
+        {state.success && (
+          <p role='status' className='mb-4 text-sm text-muted-foreground'>
+            Saved.
+          </p>
+        )}
         <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
           <Field>
-            <Label htmlFor='tax_rate'>Tax Rate</Label>
+            <Label htmlFor={`${fieldId}-tax_rate`}>Tax Rate</Label>
             <Input
+              id={`${fieldId}-tax_rate`}
               type='text'
               inputMode='decimal'
               name='tax_rate'
@@ -50,8 +57,9 @@ export default function AdminForm(params: { admin: Admin | null }) {
             />
           </Field>
           <Field>
-            <Label htmlFor='labor_rate'>Labor Rate</Label>
+            <Label htmlFor={`${fieldId}-labor_rate`}>Labor Rate</Label>
             <Input
+              id={`${fieldId}-labor_rate`}
               type='text'
               name='labor_rate'
               placeholder='Labor Rate...'
@@ -60,8 +68,9 @@ export default function AdminForm(params: { admin: Admin | null }) {
             />
           </Field>
           <Field>
-            <Label htmlFor='shop_fees_percent'>Shop Fees Percent</Label>
+            <Label htmlFor={`${fieldId}-shop_fees_percent`}>Shop Fees Percent</Label>
             <Input
+              id={`${fieldId}-shop_fees_percent`}
               type='text'
               name='shop_fees_percent'
               placeholder='Shop Fees Percent...'
@@ -70,8 +79,9 @@ export default function AdminForm(params: { admin: Admin | null }) {
             />
           </Field>
           <Field>
-            <Label htmlFor='shop_fees_limit'>Shop Fees Limit</Label>
+            <Label htmlFor={`${fieldId}-shop_fees_limit`}>Shop Fees Limit</Label>
             <Input
+              id={`${fieldId}-shop_fees_limit`}
               type='text'
               name='shop_fees_limit'
               placeholder='Shop fees upper limit...'

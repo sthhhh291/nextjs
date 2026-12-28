@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  searchEstimates,
-  type EstimateSearchPage,
-  type EstimateSearchTerms,
-} from "@/actions/estimate";
-import { useState, useTransition } from "react";
+import type { EstimateSearchPage, EstimateSearchTerms } from "@/actions/estimate";
+import { useSearchAddress } from "@/lib/use-search-address";
 import Link from "next/link";
 import { estimateTypeLabel } from "@/lib/estimate";
 import { formatDate, parseDay } from "@/lib/utils";
@@ -31,47 +27,25 @@ const fields: { name: keyof EstimateSearchTerms; label: string }[] = [
   { name: "oil", label: "Oil" },
 ];
 
-type Results = EstimateSearchPage & {
-  /** The search the results are for, reused when changing pages. */
+export default function EstimateSearch({
+  terms,
+  results,
+  error,
+}: {
   terms: EstimateSearchTerms;
-};
-
-export default function EstimateSearch() {
-  // null until the first search.
-  const [results, setResults] = useState<Results | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  /** null before the first search, or when it failed. */
+  results: EstimateSearchPage | null;
+  error: string | null;
+}) {
+  const { isPending, typed, type, search, goToPage } = useSearchAddress(
+    "/estimates",
+    terms,
+  );
   const estimates = results?.items ?? [];
-
-  const search = (terms: EstimateSearchTerms, page: number) => {
-    setError(null);
-    startTransition(async () => {
-      try {
-        const data = await searchEstimates(terms, page);
-        setResults({ ...data, terms });
-      } catch (error) {
-        console.error("Error fetching estimates:", error);
-        setError("Couldn't search estimates. Try again.");
-      }
-    });
-  };
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const term = (name: keyof EstimateSearchTerms) =>
-      String(formData.get(name) ?? "").trim();
-    search(
-      {
-        customer: term("customer"),
-        car: term("car"),
-        job: term("job"),
-        labor: term("labor"),
-        parts: term("parts"),
-        oil: term("oil"),
-      },
-      1,
-    );
+    search();
   };
 
   return (
@@ -95,6 +69,8 @@ export default function EstimateSearch() {
               key={name}
               type='text'
               name={name}
+              value={typed[name]}
+              onChange={(event) => type(name, event.target.value)}
               aria-label={`Search by ${label.toLowerCase()}`}
               placeholder={label}
             />
@@ -125,7 +101,7 @@ export default function EstimateSearch() {
             total={results.total}
             noun='estimate'
             disabled={isPending}
-            onPageChange={(page) => search(results.terms, page)}
+            onPageChange={goToPage}
           />
         )}
         <div className='grid gap-2 sm:grid-cols-2' aria-busy={isPending}>
@@ -159,7 +135,7 @@ export default function EstimateSearch() {
               <ChevronRight data-icon='inline-end' aria-hidden='true' />
             </Button>
           ))}
-          {estimates.length === 0 && (
+          {estimates.length === 0 && !error && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
               {results ?
                 "No estimates found."

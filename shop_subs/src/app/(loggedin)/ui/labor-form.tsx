@@ -1,7 +1,7 @@
 "use client";
 import { saveLabor } from "@/actions/labor";
 import { getadmin } from "@/actions/admin";
-import { startTransition, useActionState } from "react";
+import { useId, startTransition, useActionState } from "react";
 import type { Labor } from "@/types";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -36,6 +36,7 @@ export default function SubForm(params: {
   /** Set when a menu opens this dialog; hides its own button. */
   control?: DialogControl;
 }) {
+  const fieldId = useId();
   const data = params.labor;
   const sub_id = params.sub_id;
   const [open, setOpen] = useDialogOpen(params.control);
@@ -149,8 +150,9 @@ export default function SubForm(params: {
           <input type='hidden' name='sub_estimate_id' value={sub_id} />
           <FieldGroup>
             <Field>
-              <Label htmlFor='description'>Description</Label>
+              <Label htmlFor={`${fieldId}-description`}>Description</Label>
               <Input
+                id={`${fieldId}-description`}
                 type='text'
                 name='description'
                 placeholder='Description...'
@@ -159,8 +161,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='rate'>Labor Rate</Label>
+              <Label htmlFor={`${fieldId}-rate`}>Labor Rate</Label>
               <Input
+                id={`${fieldId}-rate`}
                 type='number'
                 step='any'
                 name='rate'
@@ -170,8 +173,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='hours'>Labor Hours</Label>
+              <Label htmlFor={`${fieldId}-hours`}>Labor Hours</Label>
               <Input
+                id={`${fieldId}-hours`}
                 type='number'
                 step={0.1}
                 name='hours'
@@ -181,8 +185,9 @@ export default function SubForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='price'>Price</Label>
+              <Label htmlFor={`${fieldId}-price`}>Price</Label>
               <Input
+                id={`${fieldId}-price`}
                 type='number'
                 name='price'
                 step={0.01}

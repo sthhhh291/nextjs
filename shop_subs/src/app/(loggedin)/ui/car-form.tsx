@@ -1,7 +1,7 @@
 "use client";
 import { keepTypedValues, useDialogError } from "@/lib/dialog-form";
 import { saveCar } from "@/actions/car";
-import { startTransition, useActionState } from "react";
+import { useId, startTransition, useActionState } from "react";
 import type { Car } from "@/types";
 import { useState, useEffect } from "react";
 import {
@@ -29,6 +29,7 @@ export default function CarForm(params: {
   /** Show the Edit button as a full-size outlined button, for page headers. */
   outlined?: boolean;
 }) {
+  const fieldId = useId();
   const data = params.car;
   const customer_id = params.customer_id;
   const [state, formAction, isPending] = useActionState(saveCar, {
@@ -88,8 +89,9 @@ export default function CarForm(params: {
             <FieldSet>
               <FieldLegend>Car Details</FieldLegend>
               <Field>
-                <Label htmlFor='year'>Year</Label>
+                <Label htmlFor={`${fieldId}-year`}>Year</Label>
                 <Input
+                  id={`${fieldId}-year`}
                   type='number'
                   name='year'
                   min='1900'
@@ -100,8 +102,9 @@ export default function CarForm(params: {
                 />
               </Field>
               <Field>
-                <Label htmlFor='make'>Make</Label>
+                <Label htmlFor={`${fieldId}-make`}>Make</Label>
                 <Input
+                  id={`${fieldId}-make`}
                   type='text'
                   name='make'
                   placeholder='make...'
@@ -109,8 +112,9 @@ export default function CarForm(params: {
                 />
               </Field>
               <Field>
-                <Label htmlFor='car_model'>Model</Label>
+                <Label htmlFor={`${fieldId}-car_model`}>Model</Label>
                 <Input
+                  id={`${fieldId}-car_model`}
                   type='text'
                   name='car_model'
                   placeholder='model...'
@@ -118,8 +122,9 @@ export default function CarForm(params: {
                 />
               </Field>
               <Field>
-                <Label htmlFor='engine'>Engine</Label>
+                <Label htmlFor={`${fieldId}-engine`}>Engine</Label>
                 <Input
+                  id={`${fieldId}-engine`}
                   type='text'
                   name='engine'
                   placeholder='engine...'
@@ -130,8 +135,9 @@ export default function CarForm(params: {
           </FieldGroup>
           <FieldGroup>
             <Field>
-              <Label htmlFor='vin'>VIN</Label>
+              <Label htmlFor={`${fieldId}-vin`}>VIN</Label>
               <Input
+                id={`${fieldId}-vin`}
                 type='text'
                 name='vin'
                 placeholder='VIN...'
@@ -139,8 +145,9 @@ export default function CarForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='color'>Color</Label>
+              <Label htmlFor={`${fieldId}-color`}>Color</Label>
               <Input
+                id={`${fieldId}-color`}
                 type='text'
                 name='color'
                 placeholder='color...'
@@ -148,8 +155,9 @@ export default function CarForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='license'>License Plate</Label>
+              <Label htmlFor={`${fieldId}-license`}>License Plate</Label>
               <Input
+                id={`${fieldId}-license`}
                 type='text'
                 name='license'
                 placeholder='license...'
@@ -157,8 +165,9 @@ export default function CarForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='fleet_number'>Fleet Number</Label>
+              <Label htmlFor={`${fieldId}-fleet_number`}>Fleet Number</Label>
               <Input
+                id={`${fieldId}-fleet_number`}
                 type='text'
                 name='fleet_number'
                 placeholder='fleet number...'
@@ -166,8 +175,9 @@ export default function CarForm(params: {
               />
             </Field>
             <Field>
-              <Label htmlFor='notes'>Notes</Label>
+              <Label htmlFor={`${fieldId}-notes`}>Notes</Label>
               <Textarea
+                id={`${fieldId}-notes`}
                 name='notes'
                 placeholder='notes...'
                 defaultValue={data?.notes || ""}

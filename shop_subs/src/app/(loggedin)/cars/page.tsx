@@ -1,10 +1,30 @@
 import type { Metadata } from "next";
+import { searchCarsWithDetails, type CarSearchPage } from "@/actions/car";
 import CarSearch from "@/app/(loggedin)/ui/car-search";
 import VinDecoder from "@/app/(loggedin)/ui/vin-decoder";
+import { readSearch, type PageSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Vehicles" };
 
-export default function CarsPage() {
+export default async function CarsPage({
+  searchParams,
+}: {
+  searchParams: PageSearchParams;
+}) {
+  const { terms, page, searched } = readSearch(await searchParams, [
+    "customer",
+    "vehicle",
+  ]);
+  let results: CarSearchPage | null = null;
+  let error: string | null = null;
+  if (searched) {
+    try {
+      results = await searchCarsWithDetails(terms.customer, terms.vehicle, page);
+    } catch {
+      error = "Couldn't search vehicles. Try again.";
+    }
+  }
+
   return (
     <section className='space-y-6'>
       <header className='space-y-1'>
@@ -13,7 +33,7 @@ export default function CarsPage() {
           Search vehicles by customer, year, make, or model.
         </p>
       </header>
-      <CarSearch />
+      <CarSearch terms={terms} results={results} error={error} />
       <VinDecoder />
     </section>
   );

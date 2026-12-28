@@ -1,7 +1,7 @@
 "use client";
 
-import { searchCarsWithDetails, type CarSearchPage } from "@/actions/car";
-import { useState, useTransition } from "react";
+import type { CarSearchPage } from "@/actions/car";
+import { useSearchAddress } from "@/lib/use-search-address";
 import Link from "next/link";
 import { vehicleDetails, vehicleTitle } from "@/lib/vehicle";
 import { Button } from "@/components/ui/button";
@@ -16,40 +16,25 @@ import { Input } from "@/components/ui/input";
 import Pager from "@/components/pager";
 import { ChevronRight, LoaderCircle, Search } from "lucide-react";
 
-type Results = CarSearchPage & {
-  /** The search the results are for, reused when changing pages. */
-  customerTerm: string;
-  carTerm: string;
-};
-
-export default function CarSearch() {
-  // null until the first search.
-  const [results, setResults] = useState<Results | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+export default function CarSearch({
+  terms,
+  results,
+  error,
+}: {
+  terms: { customer: string; vehicle: string };
+  /** null before the first search, or when it failed. */
+  results: CarSearchPage | null;
+  error: string | null;
+}) {
+  const { isPending, typed, type, search, goToPage } = useSearchAddress(
+    "/cars",
+    terms,
+  );
   const carList = results?.rows ?? [];
-
-  const search = (customerTerm: string, carTerm: string, page: number) => {
-    setError(null);
-    startTransition(async () => {
-      try {
-        const data = await searchCarsWithDetails(customerTerm, carTerm, page);
-        setResults({ ...data, customerTerm, carTerm });
-      } catch (error) {
-        console.error("Error fetching cars:", error);
-        setError("Couldn't search vehicles. Try again.");
-      }
-    });
-  };
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    search(
-      String(formData.get("customerId") ?? "").trim(),
-      String(formData.get("carId") ?? "").trim(),
-      1,
-    );
+    search();
   };
 
   return (
@@ -68,13 +53,17 @@ export default function CarSearch() {
           className='flex flex-col gap-2 sm:flex-row'>
           <Input
             type='text'
-            name='customerId'
+            name='customer'
+            value={typed.customer}
+            onChange={(event) => type("customer", event.target.value)}
             aria-label='Search Customers'
             placeholder='Search Customers'
           />
           <Input
             type='text'
-            name='carId'
+            name='vehicle'
+            value={typed.vehicle}
+            onChange={(event) => type("vehicle", event.target.value)}
             aria-label='Search vehicles'
             placeholder='Search Cars'
           />
@@ -101,9 +90,7 @@ export default function CarSearch() {
             total={results.total}
             noun='vehicle'
             disabled={isPending}
-            onPageChange={(page) =>
-              search(results.customerTerm, results.carTerm, page)
-            }
+            onPageChange={goToPage}
           />
         )}
         <div
@@ -130,7 +117,7 @@ export default function CarSearch() {
               </Button>
             );
           })}
-          {carList.length === 0 && (
+          {carList.length === 0 && !error && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
               {results ? "No vehicles found." : "Search results will appear here."}
             </p>

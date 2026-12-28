@@ -1,7 +1,7 @@
 "use client";
 import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { saveEmployee, deleteEmployee } from "@/actions/employees";
-import { useActionState } from "react";
+import { startTransition, useActionState, useId } from "react";
 import type { Employee } from "@/types";
 import { useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
@@ -12,22 +12,30 @@ import CustomerComboBox from "./customer-combobox";
 import { Card } from "@/components/ui/card";
 import { Plus, Save } from "lucide-react";
 export default function EmployeeForm(params: { employee: Employee | null }) {
+  const fieldId = useId();
   const data = params.employee;
-  const [state, formAction] = useActionState(saveEmployee, {
-    error: null,
-    success: false,
-    employee: null,
-  });
   const [title, setTitle] = useState(data?.title || "");
   const [salary, setSalary] = useState(data?.salary?.toString() ?? "");
+  // A new key empties the person picker, which keeps its own value.
+  const [pickerKey, setPickerKey] = useState(0);
+  const [state, formAction] = useActionState(
+    async (prev: Awaited<ReturnType<typeof saveEmployee>>, form: FormData) => {
+      const result = await saveEmployee(prev, form);
+      // Ready for the next employee, so pressing the button again can't add
+      // the same one twice.
+      if (result.success && !data) {
+        startTransition(() => {
+          setTitle("");
+          setSalary("");
+          setPickerKey((key) => key + 1);
+        });
+      }
+      return result;
+    },
+    { error: null, success: false, employee: null },
+  );
 
   const buttonAction = data ? "Save" : "Add employee";
-
-  // useEffect(() => {
-  //   if (!isPending && state.success) {
-  //     setOpen(false);
-  //   }
-  // }, [isPending, state.success]);
 
   return (
     <Card>
@@ -45,8 +53,10 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
         )}
         <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
           <Field>
-            <Label htmlFor='Customer'>Person</Label>
+            <Label htmlFor={`${fieldId}-Customer`}>Person</Label>
             <CustomerComboBox
+              key={pickerKey}
+              id={`${fieldId}-Customer`}
               defaultCustomer={
                 data ?
                   {
@@ -63,8 +73,9 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
             />
           </Field>
           <Field>
-            <Label htmlFor='title'>Title</Label>
+            <Label htmlFor={`${fieldId}-title`}>Title</Label>
             <Input
+              id={`${fieldId}-title`}
               type='text'
               name='title'
               placeholder='Title...'
@@ -73,8 +84,9 @@ export default function EmployeeForm(params: { employee: Employee | null }) {
             />
           </Field>
           <Field>
-            <Label htmlFor='salary'>Salary</Label>
+            <Label htmlFor={`${fieldId}-salary`}>Salary</Label>
             <Input
+              id={`${fieldId}-salary`}
               type='text'
               name='salary'
               placeholder='Salary...'

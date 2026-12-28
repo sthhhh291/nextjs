@@ -31,6 +31,10 @@ class FakeApi {
   tables: Record<string, Row[]> = {};
   /** Every save and delete received, in order. */
   writes: { method: string; path: string; body: Row | null }[] = [];
+  /** The address of every request for data, in order. */
+  reads: URL[] = [];
+  /** Requests for data get no answer. */
+  readsFail = false;
   /** Whether the browser has a session cookie. */
   signedIn = true;
   private nextFailure: "offline" | { status: number; detail: string } | null =
@@ -40,6 +44,8 @@ class FakeApi {
   reset() {
     this.tables = {};
     this.writes = [];
+    this.reads = [];
+    this.readsFail = false;
     this.signedIn = true;
     this.nextFailure = null;
     this.nextId = 100;
@@ -69,7 +75,16 @@ class FakeApi {
     }
     if (method === "GET") {
       if (table === "admin") return json(200, rows[0]);
-      if (table === "customers") return json(200, { items: rows, total: rows.length });
+      this.reads.push(url);
+      if (this.readsFail) throw new TypeError("fetch failed");
+      if (id) {
+        const row = rows.find((r) => String(r.id) === id);
+        return row ? json(200, row) : json(404, { detail: "Not found" });
+      }
+      if (["customers", "cars", "estimates"].includes(table)) {
+        const page = Number(url.searchParams.get("page") ?? 1);
+        return json(200, { items: rows, page, pages: 3, total: 55 });
+      }
       return json(200, rows);
     }
 

@@ -16,10 +16,13 @@ For every kind of record the app can save (customers, vehicles, estimates, parts
 - the edit form sends the record's id and every field
 - a failed save or delete says why, and the form keeps what was typed
 - a backend that is down, or a session that has ended, gives a clear message
+- every box in the edit form has a label connected to it
+
+For the customer, vehicle and estimate searches: the search is kept in the page address, so Back works.
 
 They never touch real data. A fake API in `tests/fake-api.ts` answers instead.
 
-Not covered: signing in, managing users, searches, page layouts, and whether the real backend works.
+Not covered: signing in, managing users, page layouts, and whether the real backend works.
 
 ## When something changes
 
