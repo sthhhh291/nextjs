@@ -1,6 +1,7 @@
 "use server";
 
 import { Employee } from "@/types";
+import { failureMessage } from "@/lib/api-error";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -87,23 +88,6 @@ function parseEmployee(formData: FormData) {
     return { error: "Salary must be a number." } as const;
   }
   return { error: null, values: { customer_id, title, salary } } as const;
-}
-
-// The API's own reason for a failed request: `detail` is a message, or a list
-// of invalid fields.
-async function failureMessage(res: Response, fallback: string) {
-  const detail = await res
-    .json()
-    .then((body) => body?.detail)
-    .catch(() => null);
-  const reason =
-    typeof detail === "string" ? detail
-    : Array.isArray(detail) ?
-      detail
-        .map((item) => `${item?.loc?.at?.(-1) ?? "field"}: ${item?.msg}`)
-        .join("; ")
-    : res.statusText;
-  return `${fallback} (${res.status})${reason ? `: ${reason}` : ""}`;
 }
 
 // create a new employee
