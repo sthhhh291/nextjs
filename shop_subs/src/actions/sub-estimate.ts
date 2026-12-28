@@ -1,5 +1,6 @@
 "use server";
 
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import type { Sub_estimate } from "@/types";
@@ -59,63 +60,34 @@ export const getSubById = async (id: number) => {
 
 // create a new estimate
 export const createSubEstimate = async (formData: FormData) => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const estimate_id = formData.get("estimate_id");
-  const description = formData.get("description");
-
-  const res = await fetch(`${baseUrl}/sub-estimates`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
+  const { data, ...result } = await sendToApi<Sub_estimate>(
+    "POST",
+    "/sub-estimates",
+    {
+      estimate_id: formData.get("estimate_id"),
+      description: formData.get("description"),
     },
-    body: JSON.stringify({ estimate_id, description }),
-  });
-
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to create sub",
-      success: false,
-      sub: null,
-    };
-  }
-  return { success: true, error: null, sub: await res.json() };
+  );
+  return { ...result, sub: data };
 };
 
 // update Estimate for a car
 export const updateSubEstimate = async (formData: FormData) => {
   const id = formData.get("id");
-  const estimate_id = formData.get("estimate_id");
-  const description = formData.get("description");
   // Sent back unchanged so editing the description never resets whether the
   // job prints. Left out when the form didn't include it.
   const isActive = formData.get("is_active");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/sub-estimates/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  const { data, ...result } = await sendToApi<Sub_estimate>(
+    "PUT",
+    `/sub-estimates/${id}`,
+    {
       id,
-      estimate_id,
-      description,
+      estimate_id: formData.get("estimate_id"),
+      description: formData.get("description"),
       ...(isActive !== null ? { is_active: isActive === "true" } : {}),
-    }),
-  });
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to update sub",
-      success: false,
-      sub: null,
-    };
-  }
-
-  return { success: true, error: null, sub: await res.json() };
+    },
+  );
+  return { ...result, sub: data };
 };
 
 // save car form data (create or update)

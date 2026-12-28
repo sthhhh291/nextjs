@@ -1,10 +1,22 @@
 "use server";
 
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import type { Part } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
+
+const readOil = (formData: FormData) => ({
+  sub_estimate_id: Number(formData.get("sub_estimate_id")),
+  description: String(formData.get("description") ?? ""),
+  manufacturer: String(formData.get("manufacturer") ?? ""),
+  part_number: String(formData.get("part_number") ?? ""),
+  quantity: Number(formData.get("quantity") ?? ""),
+  cost: Number(formData.get("cost") ?? ""),
+  list: Number(formData.get("list") ?? ""),
+  price: Number(formData.get("price") ?? ""),
+});
 
 // oil area
 export const getOils = async () => {
@@ -58,134 +70,22 @@ export const getOilById = async (id: number) => {
 
 // create a new oil
 export const createOil = async (formData: FormData) => {
-  const sub_estimate_id = Number(formData.get("sub_estimate_id"));
-  const description = String(formData.get("description"));
-  const manufacturer = String(formData.get("manufacturer"));
-  const part_number = String(formData.get("part_number"));
- const quantity = Number(formData.get("quantity") ?? "");
-  const cost = Number(formData.get("cost") ?? "");
-  const list = Number(formData.get("list") ?? "");
-  const price = Number(formData.get("price") ?? "");
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const payload = {
-    sub_estimate_id,
-    manufacturer,
-    part_number,
-    description,
-    quantity,
-    cost,
-    list,
-    price,
-  };
-
-  try {
-    const res = await fetch(`${baseUrl}/oil/`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const errorBody = await res.text();
-      console.error("Failed to create part", {
-        url: `${baseUrl}/oil/`,
-        status: res.status,
-        statusText: res.statusText,
-        response: errorBody,
-        responseHeaders: Object.fromEntries(res.headers.entries()),
-        payload,
-        hasAccessToken: Boolean(accessToken),
-      });
-      return {
-        error: errorBody || res.statusText || "Failed to create oil",
-        success: false,
-        oil: null,
-      };
-    }
-
-    const createdOilId = await res.json();
-    return {
-      success: true,
-      error: null,
-      oil: typeof createdOilId === "number" ? null : createdOilId,
-    };
-  } catch (error) {
-    console.error("Error while creating part", {
-      url: `${baseUrl}/oil/`,
-      error,
-      payload,
-      hasAccessToken: Boolean(accessToken),
-    });
-    return {
-      error: error instanceof Error ? error.message : "Failed to create oil",
-      success: false,
-      oil: null,
-    };
-  }
+  const { data, ...result } = await sendToApi<Part>(
+    "POST",
+    "/oil/",
+    readOil(formData),
+  );
+  return { ...result, oil: data };
 };
 
 // update Oil for a car
 export const updateOil = async (formData: FormData) => {
-  const id = formData.get("id");
-  const sub_estimate_id = Number(formData.get("sub_estimate_id"));
-  const description = String(formData.get("description"));
-  const manufacturer = String(formData.get("manufacturer"));
-  const part_number = String(formData.get("part_number"));
-  const quantity = Number(formData.get("quantity") ?? "");
-  const cost = Number(formData.get("cost") ?? "");
-  const list = Number(formData.get("list") ?? "");
-  const price = Number(formData.get("price") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/oil/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      sub_estimate_id,
-      description,
-      manufacturer,
-      part_number,
-      quantity,
-      cost,
-      list,
-      price,
-    }),
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to update part", {
-      url: `${baseUrl}/oil/${id}`,
-      status: res.status,
-      statusText: res.statusText,
-      response: errorBody,
-      payload: {
-        manufacturer,
-        part_number,
-        description,
-        quantity,
-        cost,
-        list,
-        price,
-      },
-      hasAccessToken: Boolean(accessToken),
-    });
-    return {
-      error: errorBody || res.statusText || "Failed to update oil",
-      success: false,
-      oil: null,
-    };
-  }
-
-  const oil = await res.json();
-  return { success: true, error: null, oil: oil };
+  const { data, ...result } = await sendToApi<Part>(
+    "PUT",
+    `/oil/${formData.get("id")}`,
+    readOil(formData),
+  );
+  return { ...result, oil: data };
 };
 
 // save car form data (create or update)

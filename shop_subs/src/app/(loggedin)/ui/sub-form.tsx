@@ -1,4 +1,5 @@
 "use client";
+import { keepTypedValues, useDialogError } from "@/lib/dialog-form";
 import { saveSubEstimate } from "@/actions/sub-estimate";
 import { startTransition, useActionState } from "react";
 import type { Sub_estimate } from "@/types";
@@ -34,6 +35,7 @@ export default function SubForm(params: {
     success: false,
     sub: null,
   });
+  const { error, clearError } = useDialogError(state);
 
   useEffect(() => {
     if (!isPending && state.success) {
@@ -41,8 +43,13 @@ export default function SubForm(params: {
     }
   }, [isPending, state.success, setOpen]);
 
+  function changeOpen(next: boolean) {
+    if (next) clearError();
+    setOpen(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       {!params.control && (
         <DialogTrigger
           render={
@@ -59,7 +66,9 @@ export default function SubForm(params: {
         </DialogHeader>
         {/* Remount when the saved record changes so the fields pick up the new
             defaults (Base UI warns if an uncontrolled default changes in place). */}
-        <form key={JSON.stringify(data)}
+        <form
+          key={JSON.stringify(data)}
+          ref={keepTypedValues}
           action={formAction}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
@@ -73,7 +82,7 @@ export default function SubForm(params: {
           <input type='hidden' name='estimate_id' value={estimate_id} />
           <FieldGroup>
             <Field>
-              <Label htmlFor='description'>description</Label>
+              <Label htmlFor='description'>Description</Label>
               <Input
                 type='text'
                 name='description'
@@ -83,9 +92,9 @@ export default function SubForm(params: {
               />
             </Field>
           </FieldGroup>
-          {state.error && (
-            <p className='text-sm text-destructive sm:col-span-2'>
-              {state.error}
+          {error && (
+            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
+              {error}
             </p>
           )}
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>

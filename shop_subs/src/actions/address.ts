@@ -1,71 +1,42 @@
 "use server";
 
 import { Address } from "@/types";
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
+const readAddress = (formData: FormData) => {
+  const text = (name: string) => String(formData.get(name) ?? "").trim();
+  return {
+    customer_id: formData.get("customer_id"),
+    street: text("street"),
+    city: text("city"),
+    state: text("state"),
+    zip_code: text("zip_code"),
+  };
+};
+
 
 // create address for a customer
 export const createAddress = async (formData: FormData) => {
-  const customer_id = formData.get("customer_id");
-  const street = String(formData.get("street") ?? "");
-  const city = String(formData.get("city") ?? "");
-  const state = String(formData.get("state") ?? "");
-  const zip_code = String(formData.get("zip_code") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-
-  const res = await fetch(`${baseUrl}/addresses`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ customer_id, street,city,state,zip_code}),
-  });
-
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to create address",
-      success: false,
-      address: null,
-    };
+  const fields = readAddress(formData);
+  if (!fields.street && !fields.city && !fields.state && !fields.zip_code) {
+    return { success: false, error: "Enter an address.", address: null };
   }
-  return { success: true, error: null, address: await res.json() };
+  const { data, ...result } = await sendToApi<Address>("POST", "/addresses", fields);
+  return { ...result, address: data };
 };
 
 // update address for a customer
 export const updateAddress = async (formData: FormData) => {
-  const id = formData.get("id");
-  const customer_id = formData.get("customer_id");
-  const street = String(formData.get("street") ?? "");
-  const city = String(formData.get("city") ?? "");
-  const state = String(formData.get("state") ?? "");
-  const zip_code = String(formData.get("zip_code") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/addresses/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ customer_id, street,city,state,zip_code}),
-  });
-  console.log("updateAddress response:", res);
-  if (!res.ok) {
-    return {
-      error: res.statusText || "Failed to update address",
-      success: false,
-      address: null,
-    };
+  const fields = readAddress(formData);
+  if (!fields.street && !fields.city && !fields.state && !fields.zip_code) {
+    return { success: false, error: "Enter an address.", address: null };
   }
-
-  return { success: true, error: null, address: await res.json() };
+  const { data, ...result } = await sendToApi<Address>("PUT", `/addresses/${formData.get("id")}`, fields);
+  return { ...result, address: data };
 };
 
 // save address form data (create or update)

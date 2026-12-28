@@ -1,4 +1,5 @@
 "use client";
+import { keepTypedValues, useDialogError } from "@/lib/dialog-form";
 import { saveEstimate } from "@/actions/estimate";
 import { startTransition, useActionState } from "react";
 import type { CarCustomer, Employee, Estimate } from "@/types";
@@ -60,6 +61,7 @@ export default function EstimateForm(params: {
     success: false,
     estimate: null,
   });
+  const { error, clearError } = useDialogError(state);
   const preloadedEmployees = params.employees;
   const [loadedEmployees, setEmployees] = useState<Employee[]>([]);
   const employees = preloadedEmployees ?? loadedEmployees;
@@ -117,8 +119,13 @@ export default function EstimateForm(params: {
     }
   }, [isPending, state.success]);
 
+  function changeOpen(next: boolean) {
+    if (next) clearError();
+    setOpen(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger
         render={
           <Button
@@ -148,7 +155,9 @@ export default function EstimateForm(params: {
         </DialogHeader>
         {/* Remount when the saved record changes so the fields pick up the new
             defaults (Base UI warns if an uncontrolled default changes in place). */}
-        <form key={JSON.stringify(data)}
+        <form
+          key={JSON.stringify(data)}
+          ref={keepTypedValues}
           action={formAction}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
@@ -288,9 +297,9 @@ export default function EstimateForm(params: {
               defaultValue={data?.private_notes ?? ""}
             />
           </Field>
-          {state.error && (
-            <p className='text-sm text-destructive sm:col-span-2'>
-              {state.error}
+          {error && (
+            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
+              {error}
             </p>
           )}
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>

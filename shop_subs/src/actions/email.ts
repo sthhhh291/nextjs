@@ -1,67 +1,46 @@
 "use server";
 
 import { Email } from "@/types";
+import { sendToApi } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
+const readEmail = (formData: FormData) => ({
+  customer_id: formData.get("customer_id"),
+  type: String(formData.get("type") ?? ""),
+  address: String(formData.get("address") ?? "").trim(),
+});
+
 // emails section
 
 // create email for a customer
 export const createEmail = async (formData: FormData) => {
-  const customer_id = formData.get("customer_id");
-  const address = String(formData.get("address") ?? "");
-  const type = String(formData.get("type") ?? "");
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-
-  const res = await fetch(`${baseUrl}/emails`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ type, address, customer_id }),
-  });
-
-  if (!res.ok) {
+  const fields = readEmail(formData);
+  if (!/^\S+@\S+$/.test(fields.address)) {
     return {
-      error: res.statusText || "Failed to create email",
       success: false,
+      error: "Enter an email address, such as name@example.com.",
       email: null,
     };
   }
-  return { success: true, error: null, email: await res.json() };
+  const { data, ...result } = await sendToApi<Email>("POST", "/emails", fields);
+  return { ...result, email: data };
 };
 
 // update email for a customer
 export const updateEmail = async (formData: FormData) => {
-  const id = formData.get("id");
-  const customer_id = formData.get("customer_id");
-  const address = String(formData.get("address") ?? "");
-  const number = String(formData.get("number") ?? "");
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/emails/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ address, number, customer_id }),
-  });
-  console.log("updateEmail response:", res);
-  if (!res.ok) {
+  const fields = readEmail(formData);
+  if (!/^\S+@\S+$/.test(fields.address)) {
     return {
-      error: res.statusText || "Failed to update email",
       success: false,
+      error: "Enter an email address, such as name@example.com.",
       email: null,
     };
   }
-
-  return { success: true, error: null, email: await res.json() };
+  const { data, ...result } = await sendToApi<Email>("PUT", `/emails/${formData.get("id")}`, fields);
+  return { ...result, email: data };
 };
 
 // save email form data (create or update)

@@ -18,8 +18,8 @@ export default function MarkupForm(params: { markup: Markup | null }) {
     success: false,
     markup: null,
   });
-  const [amount, setAmount] = useState(data?.amount || "");
-  const [markup_factor, setMarkupFactor] = useState(data?.markup_factor || "");
+  const [amount, setAmount] = useState(data?.amount ?? "");
+  const [markup_factor, setMarkupFactor] = useState(data?.markup_factor ?? "");
 
   const buttonAction = data ? "Save" : "Add markup";
 
@@ -36,7 +36,8 @@ export default function MarkupForm(params: { markup: Markup | null }) {
           <Field>
             <Label htmlFor='amount'>Amount</Label>
             <Input
-              type='number'
+              type='text'
+              inputMode='decimal'
               name='amount'
               placeholder='100'
               value={amount}

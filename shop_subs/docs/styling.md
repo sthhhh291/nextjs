@@ -21,6 +21,9 @@
 ## Components
 
 - Forms: use `Field`, `Label`, `Input`, `Select` from `@/components/ui`.
+- Every form shows its save error in a `<p role='alert' className='text-sm text-destructive'>` above the
+  submit button. Dialog forms with uncontrolled fields use `keepTypedValues` and `useDialogError` from
+  `@/lib/dialog-form`, so a failed save keeps what was typed.
 - Repair order / estimate labels: `JobTypeBadge` from `@/components/job-type-badge`.
 - Buttons: `<Button>` with `variant` (default, ghost, outline, destructive). No custom button styles.
 - Action buttons show text followed by a lucide icon with `data-icon='inline-end'`:

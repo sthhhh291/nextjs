@@ -1,4 +1,5 @@
 "use client";
+import { keepTypedValues, useDialogError } from "@/lib/dialog-form";
 import { saveCar } from "@/actions/car";
 import { startTransition, useActionState } from "react";
 import type { Car } from "@/types";
@@ -36,6 +37,7 @@ export default function CarForm(params: {
     car: null,
   });
   const [open, setOpen] = useState(false);
+  const { error, clearError } = useDialogError(state);
   const buttonAction = data ? "Save" : "Add vehicle";
 
   useEffect(() => {
@@ -44,8 +46,13 @@ export default function CarForm(params: {
     }
   }, [isPending, state.success]);
 
+  function changeOpen(next: boolean) {
+    if (next) clearError();
+    setOpen(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger
         render={
           <Button
@@ -70,7 +77,9 @@ export default function CarForm(params: {
         </DialogHeader>
         {/* Remount when the saved record changes so the fields pick up the new
             defaults (Base UI warns if an uncontrolled default changes in place). */}
-        <form key={JSON.stringify(data)}
+        <form
+          key={JSON.stringify(data)}
+          ref={keepTypedValues}
           action={formAction}
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
@@ -166,6 +175,11 @@ export default function CarForm(params: {
             </Field>
             {/* </FieldSet> */}
           </FieldGroup>
+          {error && (
+            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
+              {error}
+            </p>
+          )}
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
             {buttonAction}
           </SubmitButton>
