@@ -27,7 +27,7 @@ export default function Login({ redirectTo }: { redirectTo?: string }) {
         </CardHeader>
         <CardContent>
           <form action={formAction}>
-            <input type='hidden' name='redirectTo' value={redirectTo ?? "/"} />
+            <input type='hidden' name='redirectTo' value={redirectTo ?? "/schedule"} />
             <FieldGroup>
               <Field>
                 <Label htmlFor='username'>Username</Label>

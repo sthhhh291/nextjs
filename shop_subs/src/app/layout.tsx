@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 // Applies the saved theme before the page is first drawn, so dark mode doesn't
-// flash white. The navbar's switch saves it (see dark-mode.tsx).
+// flash white. The menu's switch saves it (see dark-mode.tsx).
 const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

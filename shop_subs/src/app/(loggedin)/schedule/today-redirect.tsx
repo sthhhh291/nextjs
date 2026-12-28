@@ -7,14 +7,14 @@ import { LoadingLine } from "@/components/loading-line";
 
 // The server runs in UTC, so "today" is worked out in the browser, in the
 // user's own time zone.
-export default function TodayRedirect({ basePath }: { basePath: string }) {
+export default function TodayRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace(`${basePath}?date=${format(new Date(), "yyyy-MM-dd")}`, {
+    router.replace(`/schedule?date=${format(new Date(), "yyyy-MM-dd")}`, {
       scroll: false,
     });
-  }, [router, basePath]);
+  }, [router]);
 
   return <LoadingLine label='Loading today' />;
 }

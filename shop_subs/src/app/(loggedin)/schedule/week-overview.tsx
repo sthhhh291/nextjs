@@ -21,13 +21,7 @@ function formatHours(hours: number) {
 // The week (Sunday to Saturday) around `date`: jobs and hours booked each day
 // against the shop's capacity, so open days stand out when booking work.
 // Each day links to that day's schedule.
-export default async function WeekOverview({
-  date,
-  basePath,
-}: {
-  date: string;
-  basePath: string;
-}) {
+export default async function WeekOverview({ date }: { date: string }) {
   const start = startOfWeek(parseISO(date));
   const days = Array.from({ length: 7 }, (_, i) =>
     format(addDays(start, i), "yyyy-MM-dd"),
@@ -74,7 +68,7 @@ export default async function WeekOverview({
           }
         </CardDescription>
       </CardHeader>
-      <CardContent className='lg:pt-4'>
+      <CardContent className='@container lg:pt-4'>
         <ul className='grid grid-cols-7 gap-1 sm:gap-2'>
           {summary.map(({ day, jobs, hours, capacity }) => {
             const selected = day === date;
@@ -91,15 +85,15 @@ export default async function WeekOverview({
                   nativeButton={false}
                   aria-current={selected ? "date" : undefined}
                   className={cn(
-                    "h-auto w-full flex-col items-stretch gap-1.5 px-0.5 py-2 text-center font-normal lg:px-3 lg:text-left",
+                    "h-auto w-full flex-col items-stretch gap-1.5 px-0.5 py-2 text-center font-normal @4xl:px-3 @4xl:text-left",
                     selected && "border-primary ring-1 ring-primary",
                   )}
                   render={
-                    <Link href={`${basePath}?date=${day}`} scroll={false} />
+                    <Link href={`/schedule?date=${day}`} scroll={false} />
                   }>
-                  {/* Narrow screens: weekday over date, so the whole week
+                  {/* Little room: weekday over date, so the whole week
                       fits in one row. */}
-                  <span className='grid lg:hidden'>
+                  <span className='grid @4xl:hidden'>
                     <span
                       className={cn(
                         "text-[0.6875rem] text-muted-foreground",
@@ -111,7 +105,7 @@ export default async function WeekOverview({
                       {format(parsed, "d")}
                     </span>
                   </span>
-                  <span className='hidden items-baseline justify-between gap-2 lg:flex'>
+                  <span className='hidden items-baseline justify-between gap-2 @4xl:flex'>
                     <span className='font-medium'>{format(parsed, "EEE")}</span>
                     <span
                       className={cn(
@@ -123,12 +117,12 @@ export default async function WeekOverview({
                   </span>
                   <span
                     className={cn(
-                      "text-xs tabular-nums lg:text-sm",
+                      "text-xs tabular-nums @4xl:text-sm",
                       over && "font-semibold text-destructive",
                     )}>
                     {formatHours(hours)}
                     {capacity !== null && (
-                      <span className='max-lg:hidden'>
+                      <span className='@max-4xl:hidden'>
                         {" "}
                         / {formatHours(capacity)}
                       </span>
@@ -136,7 +130,7 @@ export default async function WeekOverview({
                     h
                   </span>
                   <span
-                    className='mx-1 h-1.5 overflow-hidden rounded-full bg-muted lg:mx-0'
+                    className='mx-1 h-1.5 overflow-hidden rounded-full bg-muted @4xl:mx-0'
                     role='presentation'>
                     <span
                       className={cn(
@@ -146,7 +140,7 @@ export default async function WeekOverview({
                       style={{ width: `${percent}%` }}
                     />
                   </span>
-                  <span className='text-[0.6875rem] whitespace-nowrap text-muted-foreground lg:text-xs'>
+                  <span className='text-[0.6875rem] whitespace-nowrap text-muted-foreground @4xl:text-xs'>
                     <LinkSpinner>
                       {jobs === 0 ?
                         "Open"

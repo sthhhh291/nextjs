@@ -102,7 +102,7 @@ export default async function EstimatePage({
         </div>
         {/* On small screens the side column dissolves into the page's grid, so
             the totals can move above the jobs while the rest stays below. */}
-        <aside className='contents lg:sticky lg:top-20 lg:grid lg:gap-4'>
+        <aside className='contents lg:sticky lg:top-6 lg:grid lg:gap-4'>
           <TotalsCard
             totals={totals}
             hours={estimate.hours}

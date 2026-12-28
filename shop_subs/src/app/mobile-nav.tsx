@@ -1,7 +1,6 @@
 "use client";
 
 import { logout } from "@/actions/auth";
-import { NavLink } from "@/components/nav-link";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,24 +13,20 @@ import {
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-
-type NavItem = { href: string; label: string };
+import { MenuGroups } from "./menu-groups";
 
 // Menu button for phones. It slides the site's links in from the left; picking
 // one closes the menu.
 export default function MobileNav({
-  links,
-  adminLinks,
+  isAdmin,
   username,
 }: {
-  links: NavItem[];
-  /** Shown as a separate group; empty for users who aren't admins. */
-  adminLinks: NavItem[];
+  isAdmin: boolean;
   username?: string;
 }) {
   const [open, setOpen] = useState(false);
 
-  // The full navbar takes over at the md breakpoint, for example when a phone is
+  // The side menu takes over at the md breakpoint, for example when a phone is
   // turned sideways. Close the menu then, or it would block the page unseen.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 48rem)");
@@ -41,19 +36,6 @@ export default function MobileNav({
     wide.addEventListener("change", closeIfWide);
     return () => wide.removeEventListener("change", closeIfWide);
   }, []);
-
-  const renderLinks = (items: NavItem[]) =>
-    items.map((link) => (
-      <li key={link.href}>
-        <NavLink
-          href={link.href}
-          exact={link.href === "/"}
-          onClick={() => setOpen(false)}
-          className='px-3 py-2.5 text-base'>
-          {link.label}
-        </NavLink>
-      </li>
-    ));
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -88,12 +70,11 @@ export default function MobileNav({
           <nav
             aria-label='Main'
             className='grid min-h-0 flex-1 content-start gap-3 overflow-y-auto overscroll-contain p-3'>
-            <ul className='grid gap-1'>{renderLinks(links)}</ul>
-            {adminLinks.length > 0 && (
-              <ul aria-label='Admin' className='grid gap-1 border-t pt-3'>
-                {renderLinks(adminLinks)}
-              </ul>
-            )}
+            <MenuGroups
+              isAdmin={isAdmin}
+              linkClassName='px-3 py-2.5 text-base'
+              onNavigate={() => setOpen(false)}
+            />
           </nav>
           <div className='flex items-center justify-between gap-2 border-t p-3'>
             <span className='min-w-0 truncate px-3 text-sm font-medium'>

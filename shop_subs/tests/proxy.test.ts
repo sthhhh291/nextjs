@@ -32,8 +32,8 @@ describe("without a sign-in", () => {
 
 it("still keeps admin pages and saves from other users", () => {
   const headers = { cookie: "access_token=token" };
-  expect(visit("/admin", { headers })).toBe("http://shop.test/");
+  expect(visit("/admin", { headers })).toBe("http://shop.test/schedule");
   expect(
     visit("/admin", { method: "POST", headers: { ...headers, "next-action": "abc" } }),
-  ).toBe("http://shop.test/");
+  ).toBe("http://shop.test/schedule");
 });

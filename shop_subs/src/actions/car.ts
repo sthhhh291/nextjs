@@ -408,6 +408,5 @@ export const changeCarOwner = async (
   revalidatePath("/cars");
   revalidatePath("/estimates/[id]", "page");
   revalidatePath("/schedule");
-  revalidatePath("/");
   return { success: true, error: null };
 };

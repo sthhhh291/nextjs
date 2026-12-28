@@ -63,7 +63,7 @@ export default async function CustomerPage({
         <div className='min-w-0'>
           <CustomerVehicles cars={cars} customerId={customer.id} />
         </div>
-        <aside className='grid min-w-0 gap-4 lg:sticky lg:top-20'>
+        <aside className='grid min-w-0 gap-4 lg:sticky lg:top-6'>
           <ContactCard
             customerId={customer.id}
             phones={phones}

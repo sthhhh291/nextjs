@@ -72,7 +72,7 @@ export default async function CarPage({
         </div>
         {/* On small screens the side column dissolves into the page's grid, so
             the vehicle can move above its history. */}
-        <aside className='contents lg:sticky lg:top-20 lg:grid lg:gap-4'>
+        <aside className='contents lg:sticky lg:top-6 lg:grid lg:gap-4'>
           <VehicleSummary
             car={car}
             mileage={lastMileage ?? 0}

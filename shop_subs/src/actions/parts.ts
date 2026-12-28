@@ -52,13 +52,13 @@ export const savePart = async (
   if (id) {
     const res = await updatePart(formData);
     if (res.success && res.parts) {
-      revalidatePath("/");
+      revalidatePath("/schedule");
     }
     return res;
   } else {
     const res = await createPart(formData);
     if (res.success && res.parts) {
-      revalidatePath("/");
+      revalidatePath("/schedule");
     }
     return res;
   }

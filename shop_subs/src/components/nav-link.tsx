@@ -15,7 +15,7 @@ function normalize(path: string) {
   return path.length > 1 ? path.replace(/\/+$/, "") : path;
 }
 
-// Navbar link that highlights itself when it points at the current page
+// Menu link that highlights itself when it points at the current page
 // (or, unless `exact`, a page below it, e.g. /customers/12 for /customers).
 export function NavLink({ href, exact, className, ...props }: NavLinkProps) {
   const pathname = normalize(usePathname());
