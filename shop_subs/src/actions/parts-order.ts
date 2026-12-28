@@ -1,8 +1,11 @@
 "use server";
 
 import type { PartsOrder } from "@/types";
-import { failureMessage } from "@/lib/api-error";
-import { deleteFromApi, type DeleteResult } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -50,14 +53,13 @@ export const savePartsOrder = async (
     return fail("Enter a price, such as 24.99.");
   }
 
-  const res = await fetch(`${baseUrl}/parts_order${id ? `/${id}` : ""}`, {
-    method: id ? "PUT" : "POST",
-    headers: { ...(await authHeader()), "Content-Type": "application/json" },
-    body: JSON.stringify({ mfr_no: text("mfr_no"), part_no, description, price }),
-  });
-  if (!res.ok) return fail(await failureMessage(res, "Could not save"));
-  revalidatePath("/parts-order");
-  return { success: true, error: null };
+  const { success, error } = await sendToApi(
+    id ? "PUT" : "POST",
+    `/parts_order${id ? `/${id}` : ""}`,
+    { mfr_no: text("mfr_no"), part_no, description, price },
+  );
+  if (success) revalidatePath("/parts-order");
+  return { success, error };
 };
 
 export const deletePartsOrder = async (id: number): Promise<DeleteResult> => {

@@ -2,8 +2,11 @@
 
 import type { Income } from "@/types";
 import { isValid, parseISO } from "date-fns";
-import { failureMessage } from "@/lib/api-error";
-import { deleteFromApi, type DeleteResult } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -62,20 +65,19 @@ export const saveIncome = async (
     );
   }
 
-  const res = await fetch(`${baseUrl}/income${id ? `/${id}` : ""}`, {
-    method: id ? "PUT" : "POST",
-    headers: { ...(await authHeader()), "Content-Type": "application/json" },
-    body: JSON.stringify({
+  const { success, error } = await sendToApi(
+    id ? "PUT" : "POST",
+    `/income${id ? `/${id}` : ""}`,
+    {
       date,
       payee,
       description: text("description"),
       payment_type: text("payment_type") || "other",
       amount: (direction === "out" ? -cents : cents) / 100,
-    }),
-  });
-  if (!res.ok) return fail(await failureMessage(res, "Could not save"));
-  revalidatePath("/income");
-  return { success: true, error: null };
+    },
+  );
+  if (success) revalidatePath("/income");
+  return { success, error };
 };
 
 export const deleteIncome = async (id: number): Promise<DeleteResult> => {
