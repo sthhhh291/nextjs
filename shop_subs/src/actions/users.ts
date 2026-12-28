@@ -3,6 +3,7 @@
 import { User } from "@/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { SIGN_IN_AGAIN } from "@/lib/sign-in";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
@@ -15,6 +16,7 @@ const authHeaders = async () => ({
 
 // The API's reason for a failed request, in words for the person using the app.
 async function failure(res: Response, fallback: string): Promise<UserResult> {
+  if (res.status === 401) return { success: false, error: SIGN_IN_AGAIN };
   const text = await res.text();
   console.error(fallback, { status: res.status, body: text });
   let detail: unknown;

@@ -1,5 +1,6 @@
 import { addDays, format, isToday, parseISO, startOfWeek } from "date-fns";
 import Link from "next/link";
+import { LinkSpinner } from "@/components/link-spinner";
 import { cookies } from "next/headers";
 import { getEstimatesByDateRange } from "@/actions/estimate";
 import { Button } from "@/components/ui/button";
@@ -146,9 +147,11 @@ export default async function WeekOverview({
                     />
                   </span>
                   <span className='text-[0.6875rem] whitespace-nowrap text-muted-foreground lg:text-xs'>
-                    {jobs === 0 ?
-                      "Open"
-                    : `${jobs} ${jobs === 1 ? "job" : "jobs"}`}
+                    <LinkSpinner>
+                      {jobs === 0 ?
+                        "Open"
+                      : `${jobs} ${jobs === 1 ? "job" : "jobs"}`}
+                    </LinkSpinner>
                   </span>
                 </Button>
               </li>

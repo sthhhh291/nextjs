@@ -32,6 +32,7 @@ import {
 } from "@/lib/vehicle";
 import type { Car } from "@/types";
 import CarForm from "./car-form";
+import { FormError } from "@/components/form-error";
 
 // Customers with more vehicles than this get the filter and sort controls.
 const FILTER_THRESHOLD = 5;
@@ -85,11 +86,7 @@ function FleetNumberRow({ car }: { car: Car }) {
           Save
         </SubmitButton>
       </form>
-      {state.error && (
-        <p role='alert' className='text-xs text-destructive'>
-          {state.error}
-        </p>
-      )}
+      <FormError error={state.error} className='text-xs' />
       {state.success && (
         <p className='flex items-center gap-1 text-xs text-muted-foreground'>
           Saved

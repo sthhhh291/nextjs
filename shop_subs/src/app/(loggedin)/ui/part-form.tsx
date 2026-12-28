@@ -19,6 +19,7 @@ import { FieldGroup, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Save } from "lucide-react";
+import { FormError } from "@/components/form-error";
 
 const DEFAULT_MARKUP = 1.86;
 
@@ -288,11 +289,7 @@ export default function SubForm(params: {
               />
             </Field>
           </FieldGroup>
-          {error && (
-            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
-              {error}
-            </p>
-          )}
+          <FormError error={error} className='sm:col-span-2' />
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
             {buttonAction}
           </SubmitButton>

@@ -29,6 +29,16 @@ const matchesRoute = (pathname: string, routes: string[]) =>
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const accessToken = request.cookies.get("access_token")?.value;
+  // A save or delete after the sign-in ran out goes through, to be refused
+  // there: the form then says so and keeps what was typed. A redirect would
+  // replace the page.
+  if (
+    !accessToken &&
+    request.method === "POST" &&
+    request.headers.has("next-action")
+  ) {
+    return NextResponse.next();
+  }
   const isAdmin = isAdminCookieValid(
     accessToken,
     request.cookies.get(ADMIN_COOKIE)?.value,

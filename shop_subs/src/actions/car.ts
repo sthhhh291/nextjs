@@ -9,6 +9,7 @@ import {
 } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { SIGN_IN_AGAIN } from "@/lib/sign-in";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
@@ -179,7 +180,7 @@ export const updateFleetNumber = async (
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   if (!accessToken) {
-    return { success: false, error: "Please sign in again." };
+    return { success: false, error: SIGN_IN_AGAIN };
   }
 
   let car: Car | null;
@@ -378,7 +379,7 @@ export const changeCarOwner = async (
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   if (!accessToken) {
-    return { success: false, error: "Please sign in again." };
+    return { success: false, error: SIGN_IN_AGAIN };
   }
 
   const res = await fetch(`${baseUrl}/cars/${carId}/update_customer`, {
@@ -389,6 +390,7 @@ export const changeCarOwner = async (
     },
     body: JSON.stringify({ customer_id: toCustomerId }),
   });
+  if (res.status === 401) return { success: false, error: SIGN_IN_AGAIN };
   if (!res.ok) {
     const errorBody = await res.text();
     console.error("Failed to change car owner:", {

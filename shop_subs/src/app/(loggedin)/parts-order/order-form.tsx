@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { FormError } from "@/components/form-error";
 
 // Fields for a parts order. With no `order` it adds one, then goes blank and
 // returns to the first field, ready for the next.
@@ -112,16 +113,10 @@ export default function OrderForm({
           onChange={(e) => setPrice(e.target.value)}
         />
       </Field>
-      {state.error && (
-        <p
-          role='alert'
-          className={cn(
-            "text-sm text-destructive sm:col-span-2",
+      <FormError error={state.error} className={cn(
+            "sm:col-span-2",
             !order && "lg:order-last lg:col-span-full",
-          )}>
-          {state.error}
-        </p>
-      )}
+          )} />
       <SubmitButton
         className={cn("sm:col-span-2", !order && "lg:col-span-1")}
         icon={order ? <Save /> : <Plus />}>

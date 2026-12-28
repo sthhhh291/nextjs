@@ -18,6 +18,7 @@ import { useId, useState } from "react";
 import type { DialogControl } from "@/components/dialog-menu";
 import CarComboBox from "./car-combobox";
 import VehicleQuickAdd from "./vehicle-quick-add";
+import { FormError } from "@/components/form-error";
 
 // Move an estimate to a different vehicle, picked from the list or added on
 // the spot (for an existing customer or a new one).
@@ -85,7 +86,7 @@ export default function ChangeVehicleDialog({
               The estimate is already on this vehicle.
             </p>
           )}
-          {error && <p className='text-sm text-destructive'>{error}</p>}
+          <FormError error={error} />
           <SubmitButton icon={<Save />} disabled={!car || sameCar}>
             Save vehicle
           </SubmitButton>

@@ -26,6 +26,7 @@ import { useDialogOpen } from "@/lib/use-dialog-open";
 import type { Income } from "@/types";
 import { Plus, Save } from "lucide-react";
 import { startTransition, useActionState, useId, useState } from "react";
+import { FormError } from "@/components/form-error";
 
 type Direction = "in" | "out";
 
@@ -159,11 +160,7 @@ function IncomeFields({
           onChange={(e) => setDescription(e.target.value)}
         />
       </Field>
-      {state.error && (
-        <p role='alert' className='text-sm text-destructive sm:col-span-2'>
-          {state.error}
-        </p>
-      )}
+      <FormError error={state.error} className='sm:col-span-2' />
       <SubmitButton
         className='sm:col-span-2'
         icon={entry ? <Save /> : <Plus />}>

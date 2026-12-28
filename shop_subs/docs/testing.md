@@ -17,6 +17,7 @@ For every kind of record the app can save (customers, vehicles, estimates, parts
 - a failed save or delete says why, and the form keeps what was typed
 - a backend that is down, or a session that has ended, gives a clear message
 - every box in the edit form has a label connected to it
+- a sign-in that runs out keeps what was typed and links to the sign-in page
 
 A link to a customer, vehicle or estimate that is gone gives its "not found" page, and an outage does not.
 

@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { FormError } from "@/components/form-error";
 
 type DeleteResult = { success?: boolean; error?: string | null } | void;
 
@@ -103,11 +104,7 @@ export function ConfirmDeleteButton({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{blockedReason ?? description}</DialogDescription>
         </DialogHeader>
-        {error && (
-          <p role='alert' className='text-sm text-destructive'>
-            {error}
-          </p>
-        )}
+        <FormError error={error} />
         <DialogFooter>
           <DialogClose
             disabled={isPending}

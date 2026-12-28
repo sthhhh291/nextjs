@@ -18,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { deleteSubEstimate, setSubEstimateActive } from "@/actions/sub-estimate";
 import { Eye, EyeOff, SquarePen, Trash2 } from "lucide-react";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { FormError } from "@/components/form-error";
 
 // "Print this job" checkbox. Saved on the sub estimate (is_active); the print
 // page leaves unchecked jobs out, and the API leaves them out of the totals.
@@ -53,11 +54,7 @@ function PrintToggle({ sub }: { sub: Sub_estimate }) {
           Hidden from the printed estimate
         </span>
       )}
-      {error && (
-        <span role='alert' className='text-xs text-destructive'>
-          {error}
-        </span>
-      )}
+      <FormError error={error} className='text-xs' />
     </div>
   );
 }

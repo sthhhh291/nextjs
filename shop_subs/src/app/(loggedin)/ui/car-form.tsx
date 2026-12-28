@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Save, SquarePen } from "lucide-react";
+import { FormError } from "@/components/form-error";
 export default function CarForm(params: {
   car: Car | null;
   customer_id: number;
@@ -185,11 +186,7 @@ export default function CarForm(params: {
             </Field>
             {/* </FieldSet> */}
           </FieldGroup>
-          {error && (
-            <p role='alert' className='text-sm text-destructive sm:col-span-2'>
-              {error}
-            </p>
-          )}
+          <FormError error={error} className='sm:col-span-2' />
           <SubmitButton className='sm:col-span-2' icon={data ? <Save /> : <Plus />}>
             {buttonAction}
           </SubmitButton>

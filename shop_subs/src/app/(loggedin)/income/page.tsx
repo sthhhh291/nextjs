@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { format, parseISO } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { LinkSpinner } from "@/components/link-spinner";
 import { getIncome } from "@/actions/income";
 import { Button } from "@/components/ui/button";
 import {
@@ -118,7 +119,9 @@ export default async function IncomePage({
           nativeButton={false}
           aria-label='Previous month'
           render={<Link href={href(shiftMonth(month, -1), show)} />}>
-          <ChevronLeft aria-hidden='true' />
+          <LinkSpinner>
+            <ChevronLeft aria-hidden='true' />
+          </LinkSpinner>
         </Button>
         <h2 className='min-w-40 text-center text-lg font-semibold'>
           {monthName}
@@ -129,14 +132,16 @@ export default async function IncomePage({
           nativeButton={false}
           aria-label='Next month'
           render={<Link href={href(shiftMonth(month, 1), show)} />}>
-          <ChevronRight aria-hidden='true' />
+          <LinkSpinner>
+            <ChevronRight aria-hidden='true' />
+          </LinkSpinner>
         </Button>
         {month !== thisMonth && (
           <Button
             variant='ghost'
             nativeButton={false}
             render={<Link href={href(thisMonth, show)} />}>
-            This month
+            <LinkSpinner>This month</LinkSpinner>
           </Button>
         )}
       </nav>

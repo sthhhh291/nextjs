@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LoadingLine } from "@/components/loading-line";
 import EstimateForm from "../ui/estimate-form";
 import ScheduleDay, { isDayParam } from "./schedule-day";
 import TodayRedirect from "./today-redirect";
@@ -32,7 +34,9 @@ export default async function SchedulePage({
           defaultDate={date}
         />
       </header>
-      <ScheduleDay date={date} basePath='/schedule' />
+      <Suspense fallback={<LoadingLine label='Loading schedule' />}>
+        <ScheduleDay date={date} basePath='/schedule' />
+      </Suspense>
     </section>
   );
 }

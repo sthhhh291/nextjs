@@ -17,6 +17,7 @@ import { Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import CustomerComboBox from "./customer-combobox";
+import { FormError } from "@/components/form-error";
 
 // Move a vehicle to a different customer. Its estimates go with it.
 export default function ChangeOwnerDialog({
@@ -70,7 +71,7 @@ export default function ChangeOwnerDialog({
               This customer already owns the vehicle.
             </p>
           )}
-          {error && <p className='text-sm text-destructive'>{error}</p>}
+          <FormError error={error} />
           <SubmitButton
             icon={<Save />}
             disabled={!owner || owner.id === car.customer_id}>

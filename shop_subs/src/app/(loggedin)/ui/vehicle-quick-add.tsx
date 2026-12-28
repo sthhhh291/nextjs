@@ -25,6 +25,7 @@ import type { CarCustomer, Customer } from "@/types";
 import { Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import CustomerComboBox from "./customer-combobox";
+import { FormError } from "@/components/form-error";
 
 const phoneTypes = [
   { value: "mobile", label: "Mobile" },
@@ -276,9 +277,7 @@ export default function VehicleQuickAdd({
             </Field>
           </FieldGroup>
 
-          {error && (
-            <p className='text-sm text-destructive sm:col-span-2'>{error}</p>
-          )}
+          <FormError error={error} className='sm:col-span-2' />
           <SubmitButton
             className='sm:col-span-2'
             icon={<Plus />}

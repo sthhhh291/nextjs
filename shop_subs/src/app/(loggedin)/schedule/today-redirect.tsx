@@ -3,6 +3,7 @@
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { LoadingLine } from "@/components/loading-line";
 
 // The server runs in UTC, so "today" is worked out in the browser, in the
 // user's own time zone.
@@ -15,5 +16,5 @@ export default function TodayRedirect({ basePath }: { basePath: string }) {
     });
   }, [router, basePath]);
 
-  return <p className='text-sm text-muted-foreground'>Loading today...</p>;
+  return <LoadingLine label='Loading today' />;
 }
