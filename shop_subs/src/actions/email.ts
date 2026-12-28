@@ -1,11 +1,12 @@
 "use server";
 
 import { Email } from "@/types";
-import { sendToApi } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
-
-const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 const readEmail = (formData: FormData) => ({
   customer_id: formData.get("customer_id"),
@@ -65,23 +66,12 @@ export const saveEmail = async (
 };
 
 // delete email by id
-export const deleteEmail = async (id: number, customerId: number) => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/emails/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete email:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to delete email (${res.status})`);
-  }
+export const deleteEmail = async (
+  id: number,
+  customerId: number,
+): Promise<DeleteResult> => {
+  const result = await deleteFromApi(`/emails/${id}`);
+  if (!result.success) return result;
   revalidatePath(`/customers/${customerId}`);
+  return result;
 };

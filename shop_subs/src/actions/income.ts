@@ -3,6 +3,7 @@
 import type { Income } from "@/types";
 import { isValid, parseISO } from "date-fns";
 import { failureMessage } from "@/lib/api-error";
+import { deleteFromApi, type DeleteResult } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -77,20 +78,12 @@ export const saveIncome = async (
   return { success: true, error: null };
 };
 
-export const deleteIncome = async (id: number): Promise<IncomeResult> => {
+export const deleteIncome = async (id: number): Promise<DeleteResult> => {
   if (!Number.isInteger(id) || id < 1) {
     return { success: false, error: "Invalid entry." };
   }
-  const res = await fetch(`${baseUrl}/income/${id}`, {
-    method: "DELETE",
-    headers: await authHeader(),
-  });
-  if (!res.ok) {
-    return {
-      success: false,
-      error: await failureMessage(res, "Could not delete"),
-    };
-  }
+  const result = await deleteFromApi(`/income/${id}`);
+  if (!result.success) return result;
   revalidatePath("/income");
-  return { success: true, error: null };
+  return result;
 };

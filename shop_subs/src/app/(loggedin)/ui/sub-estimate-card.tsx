@@ -5,6 +5,7 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import LaborForm from "@/app/(loggedin)/ui/labor-form";
 import PartForm from "@/app/(loggedin)/ui/part-form";
 import { Sub_estimate } from "@/types";
+import type { DeleteResult } from "@/lib/api-save";
 import { deletePart } from "@/actions/parts";
 import { deleteLabor } from "@/actions/labor";
 import { deleteOil } from "@/actions/oil";
@@ -88,7 +89,7 @@ function Line({
   /** What the line is, e.g. "part", for the menu and delete dialog. */
   noun: string;
   editForm: (control: DialogControl) => ReactNode;
-  onDelete: () => Promise<void>;
+  onDelete: () => Promise<DeleteResult>;
 }) {
   const name = description?.trim();
   return (

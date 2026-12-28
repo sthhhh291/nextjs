@@ -1,11 +1,12 @@
 "use server";
 
 import { Address } from "@/types";
-import { sendToApi } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
-
-const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 const readAddress = (formData: FormData) => {
   const text = (name: string) => String(formData.get(name) ?? "").trim();
@@ -17,7 +18,6 @@ const readAddress = (formData: FormData) => {
     zip_code: text("zip_code"),
   };
 };
-
 
 // create address for a customer
 export const createAddress = async (formData: FormData) => {
@@ -61,23 +61,12 @@ export const saveAddress = async (
 };
 
 // delete address by id
-export const deleteAddress = async (id: number, customerId: number) => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/addresses/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete address:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to delete address (${res.status})`);
-  }
+export const deleteAddress = async (
+  id: number,
+  customerId: number,
+): Promise<DeleteResult> => {
+  const result = await deleteFromApi(`/addresses/${id}`);
+  if (!result.success) return result;
   revalidatePath(`/customers/${customerId}`);
+  return result;
 };

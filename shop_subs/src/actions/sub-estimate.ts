@@ -1,6 +1,10 @@
 "use server";
 
-import { sendToApi } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import type { Sub_estimate } from "@/types";
@@ -115,38 +119,16 @@ export const saveSubEstimate = async (
   }
 };
 
-// delete a job by id. Returns an error message instead of throwing, because
-// Next.js hides the message of errors thrown from server actions.
+// delete a job by id.
 export const deleteSubEstimate = async (
   id: number,
   estimateId: number,
-): Promise<{ success: boolean; error: string | null }> => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    return { success: false, error: "Please sign in again." };
-  }
-  const res = await fetch(`${baseUrl}/sub-estimates/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete sub:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    return {
-      success: false,
-      error: `Could not delete the service (${res.status}).`,
-    };
-  }
+): Promise<DeleteResult> => {
+  const result = await deleteFromApi(`/sub-estimates/${id}`);
+  if (!result.success) return result;
   revalidatePath(`/estimates/${estimateId}`);
   revalidatePath(`/print/${estimateId}`);
-  return { success: true, error: null };
+  return result;
 };
 
 // get labor, parts, oils by sub id

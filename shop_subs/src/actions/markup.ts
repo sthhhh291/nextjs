@@ -1,7 +1,12 @@
 "use server";
 
 import { Markup } from "@/types";
-import { sendToApi, typedNumber } from "@/lib/api-save";
+import {
+  deleteFromApi,
+  sendToApi,
+  typedNumber,
+  type DeleteResult,
+} from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -116,23 +121,9 @@ export const saveMarkup = async (
 };
 
 // delete a markup by id
-export const deleteMarkup = async (id: number) => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/markups/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete markup:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to delete markup (${res.status})`);
-  }
-  revalidatePath(`/`);
+export const deleteMarkup = async (id: number): Promise<DeleteResult> => {
+  const result = await deleteFromApi(`/markups/${id}`);
+  if (!result.success) return result;
+  revalidatePath("/markups");
+  return result;
 };
