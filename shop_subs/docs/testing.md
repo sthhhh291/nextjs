@@ -18,6 +18,8 @@ For every kind of record the app can save (customers, vehicles, estimates, parts
 - a backend that is down, or a session that has ended, gives a clear message
 - every box in the edit form has a label connected to it
 
+A link to a customer, vehicle or estimate that is gone gives its "not found" page, and an outage does not.
+
 For the customer, vehicle and estimate searches: the search is kept in the page address, so Back works.
 
 They never touch real data. A fake API in `tests/fake-api.ts` answers instead.

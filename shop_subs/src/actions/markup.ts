@@ -46,39 +46,6 @@ export const getMarkup = async () => {
   return data;
 };
 
-// get a single markup by id
-export const getMarkupById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid customer ID");
-  }
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    throw new Error("Authentication required");
-  }
-
- const res = await fetch(`${baseUrl}/markups/${id}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to fetch markup:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to fetch markup (${res.status})`);
-  }
-
-  return res.json();
-};
-
 // create a new markup
 export const createMarkup = async (formData: FormData) => {
   const { error, fields } = readMarkup(formData);

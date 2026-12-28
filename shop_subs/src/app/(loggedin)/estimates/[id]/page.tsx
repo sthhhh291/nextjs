@@ -13,11 +13,8 @@ import {
 import { getEmployees } from "@/actions/employees";
 import { getLaborPartsOilBySubId } from "@/actions/sub-estimate";
 import type {
-  Car,
-  Customer,
   Email,
   Employee,
-  Estimate,
   Phone,
   Sub_estimate,
   Totals,
@@ -31,7 +28,7 @@ import {
 } from "@/app/(loggedin)/ui/estimate-summary";
 import SubEstimateCard from "@/app/(loggedin)/ui/sub-estimate-card";
 import SubForm from "@/app/(loggedin)/ui/sub-form";
-import { notFound } from "next/navigation";
+import { linkedRecord, recordOrNotFound } from "@/lib/record-or-not-found";
 
 export async function generateMetadata({
   params,
@@ -47,22 +44,25 @@ export default async function EstimatePage({
   params: Promise<{ id: string }>;
 }) {
   const estimateId = Number((await params).id);
-  const estimatePromise: Promise<Estimate> = getEstimateById(estimateId);
+  const estimatePromise = getEstimateById(estimateId);
   const subsPromise: Promise<Sub_estimate[]> = getSubsByEstimateId(estimateId);
   const totalsPromise: Promise<Totals> = getTotalsById(estimateId);
   // The page still works without employee names.
   const employeesPromise: Promise<Employee[]> = getEmployees().catch(() => []);
-  const [estimate, subs, totals, employees] = await Promise.all([
-    estimatePromise,
+  const estimate = await recordOrNotFound(estimatePromise, [
+    subsPromise,
+    totalsPromise,
+  ]);
+  const [subs, totals, employees] = await Promise.all([
     subsPromise,
     totalsPromise,
     employeesPromise,
   ]);
-  if (!estimate) {
-    return notFound();
-  }
-  const car: Car = await getCarById(estimate.car_id);
-  const customerPromise: Promise<Customer> = getCustomerById(car.customer_id);
+  const car = await linkedRecord(getCarById(estimate.car_id), "vehicle");
+  const customerPromise = linkedRecord(
+    getCustomerById(car.customer_id),
+    "customer",
+  );
   const phonesPromise: Promise<Phone[]> = getCustomerPhones(car.customer_id);
   const emailsPromise: Promise<Email[]> = getCustomerEmails(car.customer_id);
   const jobsPromise: Promise<Sub_estimate[]> = Promise.all(

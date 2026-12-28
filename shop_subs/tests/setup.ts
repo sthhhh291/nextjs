@@ -14,6 +14,9 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 export const router = { push: vi.fn(), refresh: vi.fn() };
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
+  notFound: () => {
+    throw new Error("NOT FOUND");
+  },
   redirect: (path: string) => {
     throw new Error(`REDIRECT ${path}`);
   },

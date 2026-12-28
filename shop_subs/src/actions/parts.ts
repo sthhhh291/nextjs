@@ -6,10 +6,7 @@ import {
   type DeleteResult,
 } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import type { Part } from "@/types";
-
-const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 const readPart = (formData: FormData) => ({
   sub_estimate_id: Number(formData.get("sub_estimate_id")),
@@ -21,56 +18,6 @@ const readPart = (formData: FormData) => ({
   list: Number(formData.get("list") ?? ""),
   price: Number(formData.get("price") ?? ""),
 });
-
-// parts area
-export const getParts = async () => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access token")?.value;
-  const res = await fetch(`${baseUrl}/parts`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    console.error("Failed to fetch parts:", res.statusText);
-    throw new Error("Failed to fetch parts");
-  }
-  return res.json();
-};
-
-// get single parts by id
-export const getPartById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid parts ID");
-  }
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    throw new Error("Authentication required");
-  }
-
-  const res = await fetch(`${baseUrl}/parts/${id}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to fetch parts:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to fetch parts (${res.status})`);
-  }
-
-  return res.json();
-};
 
 // create a new parts
 export const createPart = async (formData: FormData) => {

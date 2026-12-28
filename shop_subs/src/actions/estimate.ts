@@ -138,10 +138,9 @@ export const getEstimatesByDateRange = async (
 };
 
 // get single estimate by id
-export const getEstimateById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid estimate ID");
-  }
+// Null when it doesn't exist.
+export const getEstimateById = async (id: number): Promise<Estimate | null> => {
+  if (!Number.isInteger(id) || id < 1) return null;
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
@@ -157,6 +156,7 @@ export const getEstimateById = async (id: number) => {
     cache: "no-store",
   });
 
+  if (res.status === 404) return null;
   if (!res.ok) {
     const errorBody = await res.text();
     console.error("Failed to fetch estimate:", {

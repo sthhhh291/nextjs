@@ -45,39 +45,6 @@ export const getadmin = async () => {
   return data;
 };
 
-// get a single admin by id
-export const getAdminById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid customer ID");
-  }
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    throw new Error("Authentication required");
-  }
-
-  const res = await fetch(`${baseUrl}/admin/${id}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to fetch admin:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to fetch admin (${res.status})`);
-  }
-
-  return res.json();
-};
-
 // create a new admin
 export const createAdmin = async (formData: FormData) => {
   const { error, fields } = readAdmin(formData);
@@ -117,26 +84,4 @@ export const saveAdmin = async (
     }
     return res;
   }
-};
-
-// delete a admin by id
-export const deleteAdmin = async (id: number) => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/admin/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to delete admin:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to delete admin (${res.status})`);
-  }
-  revalidatePath(`/`);
 };

@@ -73,9 +73,6 @@ export default function EstimateForm(params: {
     if (params.defaultDate) return parseISO(params.defaultDate);
     return new Date();
   });
-  const [hours, setHours] = useState(data?.hours || "");
-  const [mileage, setMileage] = useState(data?.mileage || "");
-  const [estimate_type, setEstimate_type] = useState(data?.estimate_type || "");
   const [open, setOpen] = useState(false);
   const [car, setCar] = useState<CarCustomer | null>(null);
   const buttonAction = data?.id ? "Save" : "Create estimate";
@@ -83,7 +80,6 @@ export default function EstimateForm(params: {
   const estimate_types = [
     { value: "repair_order", label: "Repair Order" },
     { value: "estimate", label: "Estimate" },
-    // {value:'repair_order', label:'Repair Order'},
   ];
 
   useEffect(() => {
@@ -243,7 +239,6 @@ export default function EstimateForm(params: {
                 name='hours'
                 placeholder='Hours Taken...'
                 defaultValue={data?.hours?.toString() ?? "0"}
-                // onChange={(e) => setHours(e.target.value)}
               />
             </Field>
             <Field>
@@ -254,7 +249,6 @@ export default function EstimateForm(params: {
                 name='mileage'
                 placeholder='Mileage...'
                 defaultValue={data?.mileage?.toString() ?? "0"}
-                // onChange={(e) => setMileage(e.target.value)}
               />
             </Field>
           </FieldGroup>

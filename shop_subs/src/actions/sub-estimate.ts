@@ -13,22 +13,6 @@ const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 // sub estimates area
 
-export const getSubs = async () => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  const res = await fetch(`${baseUrl}/sub-estimates`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    console.error("Failed to fetch subs:", res.statusText);
-    throw new Error("Failed to fetch subs");
-  }
-  return res.json();
-};
-
 // get single estimate by id
 export const getSubById = async (id: number) => {
   if (!Number.isInteger(id) || id < 1) {
