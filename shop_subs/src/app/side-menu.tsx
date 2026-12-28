@@ -5,9 +5,10 @@ import DarkModeComponent from "@/app/(loggedin)/ui/dark-mode";
 import { Button } from "@/components/ui/button";
 import { saveSideMenu, type SideMenuState } from "@/lib/side-menu";
 import { cn } from "@/lib/utils";
-import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { MenuGroups } from "./menu-groups";
+import { useOpenSearch } from "./quick-search";
 
 // Tailwind's xl breakpoint: until someone picks, the menu is open on computers
 // and a strip of icons on tablets.
@@ -35,6 +36,7 @@ export default function SideMenu({
   initialState: SideMenuState;
 }) {
   const [state, setState] = useState(initialState);
+  const openSearch = useOpenSearch();
   const isWide = useSyncExternalStore(
     subscribeToWidth,
     () => window.matchMedia(WIDE).matches,
@@ -73,6 +75,23 @@ export default function SideMenu({
           {isOpen ?
             <PanelLeftClose aria-hidden='true' className='size-5' />
           : <PanelLeftOpen aria-hidden='true' className='size-5' />}
+        </Button>
+      </div>
+      <div className='px-3 pt-3'>
+        <Button
+          type='button'
+          variant='outline'
+          title={isOpen ? undefined : "Search (Ctrl+K)"}
+          aria-keyshortcuts='Control+K'
+          onClick={openSearch}
+          className='h-9 w-full justify-start gap-3 px-2 font-normal text-muted-foreground'>
+          <Search aria-hidden='true' className='size-4.5 shrink-0' />
+          <span className={cn("flex-1 text-left", label)}>Search</span>
+          <kbd
+            aria-hidden='true'
+            className='font-sans text-xs group-data-[menu=closed]/menu:hidden max-xl:group-data-[menu=auto]/menu:hidden'>
+            Ctrl K
+          </kbd>
         </Button>
       </div>
       <nav

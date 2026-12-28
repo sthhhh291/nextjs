@@ -39,6 +39,7 @@
 - The menu's links and groups are in `src/app/menu-groups.tsx`, shared by the side menu (tablets and
   computers) and the slide-out phone menu. The side menu takes page width, so prefer container queries
   (`@container`, `@2xl:`) over screen sizes for anything tight.
+- The search box (Ctrl+K) is `src/app/quick-search.tsx`; what it finds is in `src/lib/quick-search.ts`.
 - Nav links use `NavLink` from `@/components/nav-link`: it highlights the current page with `bg-primary`.
 - Copy-to-clipboard uses `CopyButton` from `@/components/copy-button` (`iconOnly` inside inputs).
 - A button that navigates renders a link: `<Button nativeButton={false} render={<Link href='…' />}>`.
