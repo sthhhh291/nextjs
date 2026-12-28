@@ -87,17 +87,13 @@ export const getCustomers = async (
     throw new Error("Failed to fetch customers");
   }
   const data = await res.json();
-  // console.log("Fetched customers:", data.items);
-  // console.log("pagination info:", data.total, data.page, data.size, data.pages);
-  // return {error: null, success: true, customers: data};
   return data;
 };
 
 // get a single customer by id
-export const getCustomerById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid customer ID");
-  }
+// Null when it doesn't exist.
+export const getCustomerById = async (id: number): Promise<Customer | null> => {
+  if (!Number.isInteger(id) || id < 1) return null;
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
@@ -113,6 +109,7 @@ export const getCustomerById = async (id: number) => {
     cache: "no-store",
   });
 
+  if (res.status === 404) return null;
   if (!res.ok) {
     const errorBody = await res.text();
     console.error("Failed to fetch customer:", {
@@ -123,7 +120,6 @@ export const getCustomerById = async (id: number) => {
     throw new Error(`Failed to fetch customer (${res.status})`);
   }
 
-  // return {error: null, success: true, customer: await res.json()};
   return res.json();
 };
 

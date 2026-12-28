@@ -11,8 +11,8 @@ import {
   CustomerSummary,
   VehicleSummary,
 } from "@/app/(loggedin)/ui/estimate-summary";
-import type { Car, Customer, Email, Estimate, Phone } from "@/types";
-import { notFound } from "next/navigation";
+import type { Car, Email, Estimate, Phone } from "@/types";
+import { linkedRecord, recordOrNotFound } from "@/lib/record-or-not-found";
 import { vehicleTitle } from "@/lib/vehicle";
 
 // The page itself reports a record that can't be loaded.
@@ -35,13 +35,14 @@ export default async function CarPage({
 }) {
   const carId = Number((await params).id);
   const showAll = (await searchParams).history === "all";
-  const carPromise: Promise<Car> = getCarById(carId);
+  const carPromise = getCarById(carId);
   const estimatesPromise: Promise<Estimate[]> = getEstimatesByCarId(carId);
-  const [car, estimates] = await Promise.all([carPromise, estimatesPromise]);
-  if (!car) {
-    return notFound();
-  }
-  const customerPromise: Promise<Customer> = getCustomerById(car.customer_id);
+  const car = await recordOrNotFound(carPromise, [estimatesPromise]);
+  const estimates = await estimatesPromise;
+  const customerPromise = linkedRecord(
+    getCustomerById(car.customer_id),
+    "customer",
+  );
   const phonesPromise: Promise<Phone[]> = getCustomerPhones(car.customer_id);
   const emailsPromise: Promise<Email[]> = getCustomerEmails(car.customer_id);
   const [customer, phones, emails] = await Promise.all([

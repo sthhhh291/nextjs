@@ -30,39 +30,6 @@ export const getEmployees = async () => {
   return data;
 };
 
-// get a single employee by id
-export const getEmployeeById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid customer ID");
-  }
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    throw new Error("Authentication required");
-  }
-
-  const res = await fetch(`${baseUrl}/employees/${id}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to fetch employee:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to fetch employee (${res.status})`);
-  }
-
-  return res.json();
-};
-
 type EmployeeResult = {
   error: string | null;
   success: boolean;

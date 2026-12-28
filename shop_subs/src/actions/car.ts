@@ -56,10 +56,9 @@ export const getCars = async (
 };
 
 // get a single car by id
-export const getCarById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid customer ID");
-  }
+// Null when it doesn't exist.
+export const getCarById = async (id: number): Promise<Car | null> => {
+  if (!Number.isInteger(id) || id < 1) return null;
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
@@ -75,6 +74,7 @@ export const getCarById = async (id: number) => {
     cache: "no-store",
   });
 
+  if (res.status === 404) return null;
   if (!res.ok) {
     const errorBody = await res.text();
     console.error("Failed to fetch car:", {
@@ -182,11 +182,14 @@ export const updateFleetNumber = async (
     return { success: false, error: "Please sign in again." };
   }
 
-  let car: Car;
+  let car: Car | null;
   try {
     car = await getCarById(id);
   } catch {
     return { success: false, error: "Could not load the vehicle." };
+  }
+  if (!car) {
+    return { success: false, error: "This vehicle no longer exists." };
   }
 
   const res = await fetch(`${baseUrl}/cars/${id}`, {

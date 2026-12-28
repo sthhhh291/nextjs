@@ -13,7 +13,8 @@ import {
   getTotalsById,
 } from "@/actions/estimate";
 import { getLaborPartsOilBySubId } from "@/actions/sub-estimate";
-import type { Estimate, Sub_estimate, Totals } from "@/types";
+import { linkedRecord, recordOrNotFound } from "@/lib/record-or-not-found";
+import type { Sub_estimate, Totals } from "@/types";
 import EstimateDetailPrint from "./estimate-detail";
 import EstimateHeader from "./header";
 import PrintButton from "./print-button";
@@ -36,12 +37,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function EstimatePrintPage({ params }: Params) {
   const estimateId = parseId((await params).id);
 
-  const [estimate, subs, totals]: [Estimate, Sub_estimate[], Totals] =
-    await Promise.all([
-      getEstimateById(estimateId),
-      getSubsByEstimateId(estimateId),
-      getTotalsById(estimateId),
-    ]);
+  const estimatePromise = getEstimateById(estimateId);
+  const subsPromise: Promise<Sub_estimate[]> = getSubsByEstimateId(estimateId);
+  const totalsPromise: Promise<Totals> = getTotalsById(estimateId);
+  const estimate = await recordOrNotFound(estimatePromise, [
+    subsPromise,
+    totalsPromise,
+  ]);
+  const [subs, totals] = await Promise.all([subsPromise, totalsPromise]);
   // Jobs unchecked on the estimate page ("Print this job") are left out.
   const printed = subs.filter((sub) => sub.is_active !== false);
   // Wait for every job's items before rendering; forEach(async) doesn't wait.
@@ -55,8 +58,11 @@ export default async function EstimatePrintPage({ params }: Params) {
     }),
   );
 
-  const car = await getCarById(estimate.car_id);
-  const customer = await getCustomerById(car.customer_id);
+  const car = await linkedRecord(getCarById(estimate.car_id), "vehicle");
+  const customer = await linkedRecord(
+    getCustomerById(car.customer_id),
+    "customer",
+  );
   const [phones, emails, addresses] = await Promise.all([
     getCustomerPhones(customer.id),
     getCustomerEmails(customer.id),

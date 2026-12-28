@@ -6,10 +6,7 @@ import {
   type DeleteResult,
 } from "@/lib/api-save";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import type { Part } from "@/types";
-
-const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
 const readOil = (formData: FormData) => ({
   sub_estimate_id: Number(formData.get("sub_estimate_id")),
@@ -21,56 +18,6 @@ const readOil = (formData: FormData) => ({
   list: Number(formData.get("list") ?? ""),
   price: Number(formData.get("price") ?? ""),
 });
-
-// oil area
-export const getOils = async () => {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access token")?.value;
-  const res = await fetch(`${baseUrl}/oil`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  if (!res.ok) {
-    console.error("Failed to fetch oil:", res.statusText);
-    throw new Error("Failed to fetch oil");
-  }
-  return res.json();
-};
-
-// get single oil by id
-export const getOilById = async (id: number) => {
-  if (!Number.isInteger(id) || id < 1) {
-    throw new Error("Invalid oil ID");
-  }
-
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("access_token")?.value;
-  if (!accessToken) {
-    throw new Error("Authentication required");
-  }
-
-  const res = await fetch(`${baseUrl}/oil/${id}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    console.error("Failed to fetch oil:", {
-      status: res.status,
-      statusText: res.statusText,
-      body: errorBody,
-    });
-    throw new Error(`Failed to fetch oil (${res.status})`);
-  }
-
-  return res.json();
-};
 
 // create a new oil
 export const createOil = async (formData: FormData) => {

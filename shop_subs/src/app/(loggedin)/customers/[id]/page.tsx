@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ContactCard from "@/app/(loggedin)/ui/contact-card";
 import CustomerHeader from "@/app/(loggedin)/ui/customer-header";
 import CustomerVehicles from "@/app/(loggedin)/ui/customer-vehicles";
-import { notFound } from "next/navigation";
+import { recordOrNotFound } from "@/lib/record-or-not-found";
 
 // The page itself reports a record that can't be loaded.
 export async function generateMetadata({
@@ -33,23 +33,24 @@ export default async function CustomerPage({
 }) {
   const { id } = await params;
   const customerId = Number(id);
-  const customerPromise: Promise<Customer> = getCustomerById(customerId);
+  const customerPromise = getCustomerById(customerId);
   const phonesPromise: Promise<Phone[]> = getCustomerPhones(customerId);
   const emailsPromise: Promise<Email[]> = getCustomerEmails(customerId);
   const addressesPromise: Promise<Address[]> = getCustomerAddresses(customerId);
   const carsPromise: Promise<Car[]> = getCustomerCars(customerId);
 
-  const [customer, phones, emails, addresses, cars] = await Promise.all([
-    customerPromise,
+  const customer = await recordOrNotFound(customerPromise, [
     phonesPromise,
     emailsPromise,
     addressesPromise,
     carsPromise,
   ]);
-
-  if (!customer) {
-    notFound();
-  }
+  const [phones, emails, addresses, cars] = await Promise.all([
+    phonesPromise,
+    emailsPromise,
+    addressesPromise,
+    carsPromise,
+  ]);
 
   return (
     <section className='space-y-6'>
