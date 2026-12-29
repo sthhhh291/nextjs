@@ -195,7 +195,7 @@ function SearchBox({ onDone }: { onDone: () => void }) {
             items.length > 0 && "sr-only",
           )}>
           {!longEnough ?
-            "Find a customer, a vehicle, a phone number or an estimate number. Mix words to narrow it down, like “police explorer 33”."
+            "Find a customer, a vehicle (model, plate, VIN or unit), a phone number or an estimate number. Mix words to narrow it down, like “police explorer 33”."
           : isLoading ?
             "Searching…"
           : answer?.error ?

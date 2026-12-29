@@ -1,44 +1,79 @@
 "use server";
 
-import { CAPACITY_COOKIE, parseCapacity } from "@/lib/capacity";
+import { getadmin } from "@/actions/admin";
+import { sendToApi } from "@/lib/api-save";
+import {
+  CAPACITY_COOKIE,
+  MAX_CAPACITY,
+  parseDayCapacities,
+} from "@/lib/capacity";
+import type { Admin } from "@/types";
 import { format, subDays } from "date-fns";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-// Set the schedule's capacity. `scope: "default"` sets hours for every day;
-// `scope: "day"` sets hours for one day only, and `hours: null` removes that
-// day's override so it falls back to the default.
-export const saveCapacity = async (input: {
-  scope: "default" | "day";
-  day?: string;
-  hours: number | null;
-}): Promise<{ error: string | null }> => {
-  const { scope, day, hours } = input;
-  if (hours !== null && (!Number.isFinite(hours) || hours < 0 || hours > 1000)) {
-    return { error: "Enter a number of hours from 0 to 1000." };
-  }
-  if (scope === "day" && !(day && /^\d{4}-\d{2}-\d{2}$/.test(day))) {
-    return { error: "Invalid day." };
-  }
+type Result = { error: string | null };
 
-  const cookieStore = await cookies();
-  const settings = parseCapacity(cookieStore.get(CAPACITY_COOKIE)?.value);
+// Sets the shop's hours for every day. Sends the other shop settings along
+// unchanged, so they can't be lost.
+async function saveDefault(hours: number): Promise<Result> {
+  let admin: Admin | null;
+  try {
+    admin = await getadmin();
+  } catch {
+    return { error: "Couldn't load the shop settings. Try again." };
+  }
+  if (!admin) return { error: "Fill in the shop settings first." };
+  const { tax_rate, labor_rate, shop_fees_percent, shop_fees_limit } = admin;
+  const { error } = await sendToApi<Admin>("PUT", "/admin/", {
+    tax_rate,
+    labor_rate,
+    shop_fees_percent,
+    shop_fees_limit,
+    daily_capacity_hours: hours,
+  });
+  if (error) return { error };
+  revalidatePath("/admin");
+  return { error: null };
+}
+
+// Set the schedule's capacity. `scope: "default"` sets hours for every day, for
+// everyone; `scope: "day"` sets hours for one day in this browser, and
+// `hours: null` removes them so the day falls back to the default.
+export const saveCapacity = async (
+  input:
+    | { scope: "default"; hours: number }
+    | { scope: "day"; day: string; hours: number | null },
+): Promise<Result> => {
+  const { scope, hours } = input;
+  if (
+    hours !== null &&
+    (!Number.isFinite(hours) || hours < 0 || hours > MAX_CAPACITY)
+  ) {
+    return { error: `Enter a number of hours from 0 to ${MAX_CAPACITY}.` };
+  }
 
   if (scope === "default") {
-    settings.default = hours;
-  } else if (hours === null) {
-    delete settings.days[day!];
-  } else {
-    settings.days[day!] = hours;
+    if (hours === null) return { error: "Enter a number of hours." };
+    const result = await saveDefault(hours);
+    if (!result.error) revalidatePath("/schedule");
+    return result;
   }
 
-  // Drop overrides for days long past so the cookie stays small.
+  const { day } = input;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "Invalid day." };
+  const cookieStore = await cookies();
+  const days = parseDayCapacities(cookieStore.get(CAPACITY_COOKIE)?.value);
+  if (hours === null) delete days[day];
+  else days[day] = hours;
+
+  // Drop days long past so the cookie stays small.
   const cutoff = format(subDays(new Date(), 60), "yyyy-MM-dd");
-  for (const key of Object.keys(settings.days)) {
-    if (key < cutoff) delete settings.days[key];
+  for (const key of Object.keys(days)) {
+    if (key < cutoff) delete days[key];
   }
 
-  cookieStore.set(CAPACITY_COOKIE, JSON.stringify(settings), {
+  cookieStore.set(CAPACITY_COOKIE, JSON.stringify({ days }), {
     path: "/",
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 365 * 5,

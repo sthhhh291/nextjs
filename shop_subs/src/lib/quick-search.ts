@@ -5,7 +5,7 @@ import { getEstimateById } from "@/actions/estimate";
 import { estimateTypeLabel } from "@/lib/estimate";
 import { formatDate, parseDay } from "@/lib/utils";
 import { vehicleTitle } from "@/lib/vehicle";
-import type { Customer, Phone } from "@/types";
+import type { Car, Customer, Phone } from "@/types";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
@@ -110,6 +110,58 @@ async function findByPhone(term: string): Promise<QuickResult[]> {
   return results.filter((result) => result !== null);
 }
 
+const plain = (value: string | null | undefined) =>
+  (value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// How many matches for a unit, plate or VIN get their full record looked up.
+const LOOKUPS = 40;
+
+// Vehicles for any mix of words. A single word with a digit may be a unit,
+// plate or VIN: the vehicle whose own number it is comes first, and the result
+// says which number matched.
+async function findVehicles(term: string): Promise<QuickResult[]> {
+  const words = term
+    .replace(/[#,]/g, " ")
+    .replace(/^\s*(unit|plate|vin)\s+(?=\S)/i, "")
+    .trim();
+  const vehicles = await searchVehicles(words);
+  const number = plain(words);
+  const details = new Map<number, Car>();
+  if (/^\S*\d\S*$/.test(words)) {
+    await Promise.all(
+      vehicles.slice(0, LOOKUPS).map(async ({ id }) => {
+        const car = await getCarById(id).catch(() => null);
+        if (car) details.set(id, car);
+      }),
+    );
+  }
+  return vehicles
+    .map((vehicle) => {
+      const car = details.get(vehicle.id);
+      const unit = (car ?? vehicle).fleet_number?.trim();
+      const isExact =
+        !!number &&
+        [car?.fleet_number, car?.license, car?.vin].some(
+          (value) => plain(value) === number,
+        );
+      const matched =
+        !car || !number ? null
+        : plain(car.license).includes(number) ? `Plate ${car.license?.trim()}`
+        : plain(car.vin).includes(number) ? `VIN ${car.vin?.trim()}`
+        : null;
+      return {
+        isExact,
+        result: {
+          href: `/cars/${vehicle.id}`,
+          title: unit ? `Unit ${unit} · ${vehicle.car}` : vehicle.car,
+          detail: [vehicle.customer, matched].filter(Boolean).join(" · "),
+        },
+      };
+    })
+    .sort((a, b) => Number(b.isExact) - Number(a.isExact))
+    .map(({ result }) => result);
+}
+
 // Everything the menu's search box finds for `term`: an estimate by number,
 // customers by name or phone, and vehicles. Groups with no matches are left out.
 export async function quickSearch(term: string): Promise<QuickGroup[]> {
@@ -117,7 +169,7 @@ export async function quickSearch(term: string): Promise<QuickGroup[]> {
     findEstimate(term),
     findCustomers(term),
     findByPhone(term),
-    searchVehicles(term.replace(/[#,]/g, " ")),
+    findVehicles(term),
   ]);
   return [
     group("Estimates", estimates),
@@ -130,16 +182,6 @@ export async function quickSearch(term: string): Promise<QuickGroup[]> {
       })),
     ),
     group("Phone numbers", phones),
-    group(
-      "Vehicles",
-      vehicles.map((vehicle) => {
-        const unit = vehicle.fleet_number?.trim();
-        return {
-          href: `/cars/${vehicle.id}`,
-          title: unit ? `Unit ${unit} · ${vehicle.car}` : vehicle.car,
-          detail: vehicle.customer,
-        };
-      }),
-    ),
+    group("Vehicles", vehicles),
   ].filter(({ items }) => items.length > 0);
 }

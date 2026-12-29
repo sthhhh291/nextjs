@@ -1,7 +1,6 @@
 import { addDays, format, isToday, parseISO, startOfWeek } from "date-fns";
 import Link from "next/link";
 import { LinkSpinner } from "@/components/link-spinner";
-import { cookies } from "next/headers";
 import { getEstimatesByDateRange } from "@/actions/estimate";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { CAPACITY_COOKIE, capacityFor, parseCapacity } from "@/lib/capacity";
+import { capacityFor } from "@/lib/capacity";
+import { getCapacitySettings } from "@/lib/capacity-settings";
 import { cn } from "@/lib/utils";
 
 function formatHours(hours: number) {
@@ -32,9 +32,7 @@ export default async function WeekOverview({ date }: { date: string }) {
     days[0],
     format(addDays(start, 7), "yyyy-MM-dd"),
   ).catch(() => null);
-  const capacitySettings = parseCapacity(
-    (await cookies()).get(CAPACITY_COOKIE)?.value,
-  );
+  const capacitySettings = await getCapacitySettings();
 
   const summary = days.map((day) => {
     const booked = (estimates ?? []).filter(

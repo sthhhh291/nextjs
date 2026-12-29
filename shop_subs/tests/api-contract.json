@@ -566,6 +566,10 @@
     "shop_fees_limit": {
       "type": "number",
       "required": true
+    },
+    "daily_capacity_hours": {
+      "type": "number",
+      "nullable": true
     }
   },
   "PUT /admin": {
@@ -582,6 +586,10 @@
       "nullable": true
     },
     "shop_fees_limit": {
+      "type": "number",
+      "nullable": true
+    },
+    "daily_capacity_hours": {
       "type": "number",
       "nullable": true
     }

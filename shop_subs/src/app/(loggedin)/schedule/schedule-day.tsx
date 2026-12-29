@@ -17,7 +17,9 @@ import {
 import type { Car, Customer, Employee, Estimate, Totals } from "@/types";
 import { cn, formatCurrency } from "@/lib/utils";
 import { JobTypeBadge } from "@/components/job-type-badge";
-import { CAPACITY_COOKIE, capacityFor, parseCapacity } from "@/lib/capacity";
+import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
+import { capacityFor } from "@/lib/capacity";
+import { getCapacitySettings } from "@/lib/capacity-settings";
 import { cookies } from "next/headers";
 import DayCapacity from "./capacity";
 import { vehicleTitle } from "@/lib/vehicle";
@@ -97,8 +99,11 @@ export default async function ScheduleDay({ date }: { date: string }) {
   const missingTotals = repairOrders.filter(
     ({ total }) => total === null,
   ).length;
-  const capacitySettings = parseCapacity(
-    (await cookies()).get(CAPACITY_COOKIE)?.value,
+  const capacitySettings = await getCapacitySettings();
+  const cookieStore = await cookies();
+  const isAdmin = isAdminCookieValid(
+    cookieStore.get("access_token")?.value,
+    cookieStore.get(ADMIN_COOKIE)?.value,
   );
   const capacity = capacityFor(capacitySettings, date);
   const employeeNames = new Map<number, string>(
@@ -205,6 +210,7 @@ export default async function ScheduleDay({ date }: { date: string }) {
                 capacity={capacity.hours}
                 isOverride={capacity.isOverride}
                 defaultCapacity={capacitySettings.default}
+                canSetDefault={isAdmin}
               />
             </CardAction>
           </CardHeader>

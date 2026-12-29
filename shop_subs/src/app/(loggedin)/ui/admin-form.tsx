@@ -28,6 +28,10 @@ export default function AdminForm(params: { admin: Admin | null }) {
     data?.shop_fees_limit ?? "",
   );
 
+  const [daily_capacity_hours, setDailyCapacity] = useState(
+    data?.daily_capacity_hours ?? "",
+  );
+
   const buttonAction = data ? "Save" : "Create settings";
 
   return (
@@ -40,7 +44,7 @@ export default function AdminForm(params: { admin: Admin | null }) {
             Saved.
           </p>
         )}
-        <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
+        <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
           <Field>
             <Label htmlFor={`${fieldId}-tax_rate`}>Tax Rate</Label>
             <Input
@@ -84,6 +88,20 @@ export default function AdminForm(params: { admin: Admin | null }) {
               placeholder='Shop fees upper limit...'
               value={shop_fees_limit}
               onChange={(e) => setShopFeesLimit(e.target.value)}
+            />
+          </Field>
+          <Field>
+            <Label htmlFor={`${fieldId}-daily_capacity_hours`}>
+              Daily capacity (hours)
+            </Label>
+            <Input
+              id={`${fieldId}-daily_capacity_hours`}
+              type='text'
+              inputMode='decimal'
+              name='daily_capacity_hours'
+              placeholder='Productive hours a day...'
+              value={daily_capacity_hours}
+              onChange={(e) => setDailyCapacity(e.target.value)}
             />
           </Field>
           <Field>
