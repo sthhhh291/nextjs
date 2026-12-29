@@ -1,7 +1,7 @@
 import { getEstimateWork } from "@/actions/estimate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { estimateTypeLabel } from "@/lib/estimate";
+import { JobTypeBadge } from "@/components/job-type-badge";
 import { createLimiter } from "@/lib/limit";
 import { formatCurrency, formatDate, parseDay } from "@/lib/utils";
 import type { Estimate } from "@/types";
@@ -89,7 +89,6 @@ export default function EstimateHistory({
               return null;
             });
             const facts = [
-              estimateTypeLabel(estimate.estimate_type),
               estimate.mileage > 0 &&
                 `${estimate.mileage.toLocaleString("en-US")} mi`,
               estimate.hours > 0 && `${estimate.hours} h`,
@@ -101,8 +100,9 @@ export default function EstimateHistory({
                   href={`/estimates/${estimate.id}`}
                   className='-mx-2 grid gap-1.5 rounded-lg px-2 py-3 hover:bg-hover'>
                   <div className='flex items-baseline justify-between gap-3'>
-                    <span className='font-medium'>
+                    <span className='flex flex-wrap items-center gap-x-3 gap-y-1 font-medium'>
                       {formatDate(parseDay(estimate.date))}
+                      <JobTypeBadge type={estimate.estimate_type} />
                     </span>
                     <span className='font-medium tabular-nums'>
                       <Suspense>

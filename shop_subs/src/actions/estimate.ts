@@ -222,6 +222,45 @@ export const saveEstimate = async (
   }
 };
 
+// Turns an estimate into a repair order, or back. Reads the saved record first
+// and sends all of it, so nothing else about the estimate changes, even when
+// the page showing it is out of date.
+export const setEstimateType = async (
+  id: number,
+  type: "estimate" | "repair_order",
+): Promise<{ error: string | null }> => {
+  if (type !== "estimate" && type !== "repair_order") {
+    return { error: "Invalid estimate type." };
+  }
+  if (!(await cookies()).get("access_token")?.value) {
+    return { error: SIGN_IN_AGAIN };
+  }
+  let estimate: Estimate | null;
+  try {
+    estimate = await getEstimateById(id);
+  } catch {
+    return { error: "Couldn't load the estimate. Try again." };
+  }
+  if (!estimate) return { error: "This estimate no longer exists." };
+
+  const { error } = await sendToApi<Estimate>("PUT", `/estimates/${id}`, {
+    car_id: estimate.car_id,
+    employee_id: estimate.employee_id,
+    // The calendar day, as the edit form sends it.
+    date: estimate.date.slice(0, 10),
+    hours: estimate.hours,
+    mileage: estimate.mileage,
+    public_notes: estimate.public_notes,
+    private_notes: estimate.private_notes,
+    estimate_type: type,
+  });
+  if (error) return { error };
+  revalidatePath(`/estimates/${id}`);
+  revalidatePath(`/cars/${estimate.car_id}`);
+  revalidatePath("/schedule");
+  return { error: null };
+};
+
 // delete an estimate by id.
 export const deleteEstimate = async (
   id: number,
