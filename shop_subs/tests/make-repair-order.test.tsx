@@ -67,7 +67,8 @@ it("says why it couldn't be changed", async () => {
   fakeApi.refuseNext(409, "Locked");
   fireEvent.click(button("Make repair order")!);
   expect((await screen.findByRole("alert")).textContent).toMatch(/Locked/);
-  expect(button("Make repair order")).not.toBeNull();
+  // The error can show just before "Saving..." goes away, so wait for it.
+  await screen.findByRole("button", { name: "Make repair order" });
 
   fakeApi.signedIn = false;
   expect((await setEstimateType(7, "repair_order")).error).toBe(SIGN_IN_AGAIN);
