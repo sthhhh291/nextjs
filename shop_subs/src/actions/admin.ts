@@ -2,6 +2,7 @@
 
 import { Admin } from "@/types";
 import { sendToApi, typedNumber } from "@/lib/api-save";
+import { MAX_CAPACITY } from "@/lib/capacity";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -15,7 +16,7 @@ const readAdmin = (formData: FormData) => {
     shop_fees_percent: "shop fees percent",
     shop_fees_limit: "shop fees limit",
   };
-  const fields: Record<string, number> = {};
+  const fields: Record<string, number | null> = {};
   for (const [name, label] of Object.entries(labels)) {
     const value = typedNumber(formData.get(name));
     if (value === null || value < 0) {
@@ -23,6 +24,16 @@ const readAdmin = (formData: FormData) => {
     }
     fields[name] = value;
   }
+  // Blank means no capacity is set.
+  const typedHours = String(formData.get("daily_capacity_hours") ?? "").trim();
+  const hours = typedNumber(typedHours);
+  if (typedHours && (hours === null || hours < 0 || hours > MAX_CAPACITY)) {
+    return {
+      error: `Enter the daily capacity as hours from 0 to ${MAX_CAPACITY}, or leave it blank.`,
+      fields,
+    };
+  }
+  fields.daily_capacity_hours = hours;
   return { error: null, fields };
 };
 
@@ -75,12 +86,14 @@ export const saveAdmin = async (
     const res = await updateAdmin(formData);
     if (res.success && res.admin) {
       revalidatePath("/admin");
+      revalidatePath("/schedule");
     }
     return res;
   } else {
     const res = await createAdmin(formData);
     if (res.success && res.admin) {
       revalidatePath("/admin");
+      revalidatePath("/schedule");
     }
     return res;
   }

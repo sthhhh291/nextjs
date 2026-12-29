@@ -27,6 +27,7 @@ export default function DayCapacity({
   capacity,
   isOverride,
   defaultCapacity,
+  canSetDefault,
 }: {
   day: string;
   booked: number;
@@ -35,6 +36,8 @@ export default function DayCapacity({
   /** Whether `capacity` is set for this day rather than the default. */
   isOverride: boolean;
   defaultCapacity: number | null;
+  /** The hours for every day are a shop setting, which only admins change. */
+  canSetDefault: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [hours, setHours] = useState("");
@@ -57,10 +60,10 @@ export default function DayCapacity({
     }
   }
 
-  function save(scope: "default" | "day", value: number | null) {
+  function save(input: Parameters<typeof saveCapacity>[0]) {
     setError(null);
     startTransition(async () => {
-      const result = await saveCapacity({ scope, day, hours: value });
+      const result = await saveCapacity(input);
       if (result.error) {
         setError(result.error);
         return;
@@ -75,7 +78,11 @@ export default function DayCapacity({
       setError("Enter a number of hours.");
       return;
     }
-    save(scope, value);
+    save(
+      scope === "day" ?
+        { scope, day, hours: value }
+      : { scope, hours: value },
+    );
   }
 
   return (
@@ -148,8 +155,10 @@ export default function DayCapacity({
             </Field>
             <p className='text-xs text-muted-foreground'>
               {isOverride ?
-                `Set for this day. Default: ${defaultCapacity === null ? "none" : `${formatHours(defaultCapacity)} h`}.`
-              : "Save for this day only, or as the default for every day."}
+                `Set for this day, in this browser only. Every day: ${defaultCapacity === null ? "not set" : `${formatHours(defaultCapacity)} h`}.`
+              : canSetDefault ?
+                "“Every day” is shared with everyone. “This day” only shows in this browser."
+              : "Changes this day, in this browser only."}
             </p>
             <FormError error={error} className='text-xs' />
             <div className='flex flex-wrap justify-end gap-2'>
@@ -159,18 +168,20 @@ export default function DayCapacity({
                   variant='ghost'
                   size='sm'
                   disabled={isPending}
-                  onClick={() => save("day", null)}>
-                  Use default
+                  onClick={() => save({ scope: "day", day, hours: null })}>
+                  Undo
                 </Button>
               )}
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={isPending}
-                onClick={() => saveTyped("default")}>
-                Set as default
-              </Button>
+              {canSetDefault && (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  disabled={isPending}
+                  onClick={() => saveTyped("default")}>
+                  Every day
+                </Button>
+              )}
               <Button
                 type='button'
                 size='sm'

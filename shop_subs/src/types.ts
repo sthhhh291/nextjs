@@ -167,6 +167,8 @@ export type Admin = {
   labor_rate: number;
   shop_fees_percent: number;
   shop_fees_limit: number;
+  /** Productive hours on a normal day; null until someone sets it. */
+  daily_capacity_hours?: number | null;
 };
 
 export type Markup = {

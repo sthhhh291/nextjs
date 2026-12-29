@@ -30,7 +30,7 @@ export default async function CarsPage({
       <header className='space-y-1'>
         <h1 className='text-2xl font-semibold'>Vehicles</h1>
         <p className='text-sm text-muted-foreground'>
-          Search vehicles by customer, year, make, or model.
+          Search vehicles by customer, year, make, model, plate, VIN, or unit.
         </p>
       </header>
       <CarSearch terms={terms} results={results} error={error} />

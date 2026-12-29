@@ -56,6 +56,26 @@ describe("what it finds", () => {
     expect(await groups("555-9999")).not.toContain("Phone numbers");
   });
 
+  it("puts the unit asked for first, and says which plate matched", async () => {
+    const car = (id: number, fleet_number: string, license: string) => ({
+      ...row("vehicle"),
+      id,
+      customer_id: 7,
+      fleet_number,
+      license,
+      vin: "",
+      car: "2018 Ford Escape",
+      customer: "Sam Sample",
+    });
+    fakeApi.tables.cars = [car(1, "136", "XY36Z"), car(2, "36", "")];
+    for (const term of ["36", "#36", "unit 36"]) {
+      const { groups } = await (await ask(term)).json();
+      const found = groups.find((g: { name: string }) => g.name === "Vehicles");
+      expect(found.items[0].title).toBe("Unit 36 · 2018 Ford Escape");
+      expect(found.items[1].detail).toBe("Sam Sample · Plate XY36Z");
+    }
+  });
+
   it("only reads the phone list for something like a phone number", async () => {
     await ask("sample");
     expect(fakeApi.reads.map((url) => url.pathname)).not.toContain("/phones/");
