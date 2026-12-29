@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { searchEstimates, type EstimateSearchPage } from "@/actions/estimate";
 import EstimateSearch from "@/app/(loggedin)/ui/estimate-search";
+import { recentlyOpened } from "@/app/(loggedin)/ui/recently-opened";
 import { readSearch, type PageSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Estimates" };
@@ -28,6 +29,11 @@ export default async function EstimatesPage({
     }
   }
 
+  const recent =
+    searched ? null : (
+      await recentlyOpened("estimates", "Estimates you open will be listed here.")
+    );
+
   return (
     <section className='space-y-6'>
       <header className='space-y-1'>
@@ -37,7 +43,12 @@ export default async function EstimatesPage({
           done.
         </p>
       </header>
-      <EstimateSearch terms={terms} results={results} error={error} />
+      <EstimateSearch
+        terms={terms}
+        results={results}
+        error={error}
+        recent={recent}
+      />
     </section>
   );
 }

@@ -2,7 +2,6 @@
 
 import type { CarSearchPage } from "@/actions/car";
 import { useSearchAddress } from "@/lib/use-search-address";
-import Link from "next/link";
 import { vehicleDetails, vehicleTitle } from "@/lib/vehicle";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,17 +13,22 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import Pager from "@/components/pager";
-import { ChevronRight, LoaderCircle, Search } from "lucide-react";
+import { VehicleLink } from "./record-links";
+import { LoaderCircle, Search } from "lucide-react";
+import type { ReactNode } from "react";
 
 export default function CarSearch({
   terms,
   results,
   error,
+  recent,
 }: {
   terms: { customer: string; vehicle: string };
   /** null before the first search, or when it failed. */
   results: CarSearchPage | null;
   error: string | null;
+  /** Shown before the first search. */
+  recent: ReactNode;
 }) {
   const { isPending, typed, type, search, goToPage } = useSearchAddress(
     "/cars",
@@ -94,35 +98,23 @@ export default function CarSearch({
           />
         )}
         <div
-          className='grid gap-2 sm:grid-cols-2'
+          className='grid gap-2 empty:hidden sm:grid-cols-2'
           aria-busy={isPending}>
-          {carList.map(({ item, car }) => {
-            const details = car ? vehicleDetails(car) : "";
-            return (
-              <Button
-                key={item.id}
-                variant='outline'
-                className='h-auto justify-between gap-3 py-2 text-left'
-                nativeButton={false}
-                render={<Link href={`/cars/${item.id}`} />}>
-                <span className='grid min-w-0 gap-0.5'>
-                  <span className='truncate font-medium'>
-                    {car ? vehicleTitle(car) : item.car}
-                  </span>
-                  <span className='truncate text-xs font-normal text-muted-foreground'>
-                    {[item.customer, details].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-                <ChevronRight data-icon='inline-end' aria-hidden='true' />
-              </Button>
-            );
-          })}
-          {carList.length === 0 && !error && (
+          {carList.map(({ item, car }) => (
+            <VehicleLink
+              key={item.id}
+              id={item.id}
+              title={car ? vehicleTitle(car) : item.car}
+              facts={[item.customer, car && vehicleDetails(car)]}
+            />
+          ))}
+          {results && carList.length === 0 && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
-              {results ? "No vehicles found." : "Search results will appear here."}
+              No vehicles found.
             </p>
           )}
         </div>
+        {!results && !error && recent}
       </CardContent>
     </Card>
   );

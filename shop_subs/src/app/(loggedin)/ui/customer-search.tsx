@@ -1,9 +1,9 @@
 "use client";
 
 import { useSearchAddress } from "@/lib/use-search-address";
-import Link from "next/link";
 import type { Customer } from "@/types";
 import CustomerForm from "./customer-form";
+import { CustomerLink } from "./record-links";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import Pager from "@/components/pager";
-import { ChevronRight, LoaderCircle, Search } from "lucide-react";
+import { LoaderCircle, Search } from "lucide-react";
+import type { ReactNode } from "react";
 
 export type CustomerResults = {
   items: Customer[];
@@ -27,11 +28,14 @@ export default function CustomerSearch({
   terms,
   results,
   error,
+  recent,
 }: {
   terms: { name: string };
   /** null before the first search, or when it failed. */
   results: CustomerResults | null;
   error: string | null;
+  /** Shown before the first search. */
+  recent: ReactNode;
 }) {
   const { isPending, typed, type, search, goToPage } = useSearchAddress(
     "/customers",
@@ -96,27 +100,22 @@ export default function CustomerSearch({
           />
         )}
         <div
-          className='grid gap-2 sm:grid-cols-2'
+          className='grid gap-2 empty:hidden sm:grid-cols-2'
           aria-busy={isPending}>
           {custList.map((customer: Customer) => (
-            <Button
+            <CustomerLink
               key={customer.id}
-              variant='outline'
-              className='h-auto justify-between py-2 text-left'
-              nativeButton={false}
-              render={<Link href={`/customers/${customer.id}`} />}>
-              {customer.first_name} {customer.last_name}
-              <ChevronRight data-icon='inline-end' aria-hidden='true' />
-            </Button>
+              id={customer.id}
+              name={`${customer.first_name} ${customer.last_name}`.trim()}
+            />
           ))}
-          {custList.length === 0 && !error && (
+          {results && custList.length === 0 && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
-              {results ?
-                "No customers found. Try searching by name or customer ID."
-              : "Search by name or customer ID."}
+              No customers found. Try searching by name or customer ID.
             </p>
           )}
         </div>
+        {!results && !error && recent}
       </CardContent>
     </Card>
   );

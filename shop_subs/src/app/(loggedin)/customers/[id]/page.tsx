@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RememberOpened } from "@/components/recent-records";
 import {
   getCustomerById,
   getCustomerPhones,
@@ -54,6 +55,7 @@ export default async function CustomerPage({
 
   return (
     <section className='space-y-6'>
+      <RememberOpened kind='customers' id={customer.id} />
       <CustomerHeader
         customer={customer}
         phones={phones}

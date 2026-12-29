@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RememberOpened } from "@/components/recent-records";
 import {
   getEstimateById,
   getSubsByEstimateId,
@@ -80,6 +81,7 @@ export default async function EstimatePage({
 
   return (
     <section className='space-y-6'>
+      <RememberOpened kind='estimates' id={estimate.id} />
       <EstimateHeader
         estimate={estimate}
         car={car}
