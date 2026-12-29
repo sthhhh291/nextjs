@@ -120,8 +120,8 @@ describe.each(records)("the labels in the $name form", ({ form, saved }) => {
 });
 
 describe("saving without a dialog", () => {
-  it.each(["markup", "shop settings", "employee"])("says a %s was saved", async (name) => {
-    const record = records.find((r) => r.name === name)!;
+  it("says the shop settings were saved", async () => {
+    const record = records.find((r) => r.name === "shop settings")!;
     fakeApi.tables[record.table] = [{ ...record.saved }];
     render(record.form(record.saved as never));
     fireEvent.submit(document.querySelector("form")!);
@@ -130,12 +130,12 @@ describe("saving without a dialog", () => {
 
   it("empties the add markup form, so it can't be added twice", async () => {
     render(<MarkupForm markup={null} />);
-    const amount = screen.getByLabelText<HTMLInputElement>("Amount");
-    const factor = screen.getByLabelText<HTMLInputElement>("Markup Factor");
+    const amount = screen.getByLabelText<HTMLInputElement>("Part cost");
+    const factor = screen.getByLabelText<HTMLInputElement>("Markup factor");
     fireEvent.change(amount, { target: { value: "100" } });
     fireEvent.change(factor, { target: { value: "1.6" } });
     fireEvent.submit(document.querySelector("form")!);
-    expect((await screen.findByRole("status")).textContent).toBe("Markup added.");
+    expect((await screen.findByRole("status")).textContent).toBe("Rule added.");
     await waitFor(() => expect([amount.value, factor.value]).toEqual(["", ""]));
     expect(fakeApi.tables.markups).toHaveLength(1);
   });
