@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, signAdmin } from "@/lib/admin-cookie";
+import { recentCookie, recentKinds } from "@/lib/recent";
 
 const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
 
@@ -38,6 +39,11 @@ export const login = async (
   }
   const data = await res.json();
   const cookieStore = await cookies();
+  // Someone else signing in starts with their own recently opened records.
+  const lastUsername = cookieStore.get("username")?.value;
+  if (lastUsername && lastUsername !== username) {
+    for (const kind of recentKinds) cookieStore.delete(recentCookie(kind));
+  }
   cookieStore.set("access_token", data.access_token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -81,5 +87,6 @@ export const logout = async () => {
   cookieStore.delete("access_token");
   cookieStore.delete("username");
   cookieStore.delete(ADMIN_COOKIE);
+  for (const kind of recentKinds) cookieStore.delete(recentCookie(kind));
   redirect("/login"); // Redirect to the login page after logout
 };

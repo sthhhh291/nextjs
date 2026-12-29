@@ -3,6 +3,7 @@ import { getCustomers } from "@/actions/customer";
 import CustomerSearch, {
   type CustomerResults,
 } from "@/app/(loggedin)/ui/customer-search";
+import { recentlyOpened } from "@/app/(loggedin)/ui/recently-opened";
 import { readSearch, type PageSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Customers" };
@@ -30,6 +31,11 @@ export default async function CustomersPage({
     }
   }
 
+  const recent =
+    searched ? null : (
+      await recentlyOpened("customers", "Search by name or customer ID.")
+    );
+
   return (
     <section className='space-y-6'>
       <header className='space-y-1'>
@@ -38,7 +44,12 @@ export default async function CustomersPage({
           Search customer records and manage their vehicles and contact details.
         </p>
       </header>
-      <CustomerSearch terms={terms} results={results} error={error} />
+      <CustomerSearch
+        terms={terms}
+        results={results}
+        error={error}
+        recent={recent}
+      />
     </section>
   );
 }

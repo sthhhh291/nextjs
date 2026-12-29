@@ -45,6 +45,8 @@
 - A button that navigates renders a link: `<Button nativeButton={false} render={<Link href='…' />}>`.
   Never wrap a `<Button>` in a `<Link>`.
 - Tables: `@/components/ui/table`.
+- Boxes that open a customer, vehicle or estimate are in `ui/record-links.tsx`. Search pages show recently
+  opened ones before a search (`ui/recently-opened.tsx`; the ids are in cookies, see `src/lib/recent.ts`).
 - Lists of records show plain rows, each with a `RecordMenu` from `@/components/record-menu` (Edit opens
   the form in a dialog, Delete asks first). No open edit forms in a list.
 - Merge classes with `cn()` from `@/lib/utils`.

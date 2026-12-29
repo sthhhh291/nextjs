@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { searchCarsWithDetails, type CarSearchPage } from "@/actions/car";
 import CarSearch from "@/app/(loggedin)/ui/car-search";
 import VinDecoder from "@/app/(loggedin)/ui/vin-decoder";
+import { recentlyOpened } from "@/app/(loggedin)/ui/recently-opened";
 import { readSearch, type PageSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Vehicles" };
@@ -25,6 +26,11 @@ export default async function CarsPage({
     }
   }
 
+  const recent =
+    searched ? null : (
+      await recentlyOpened("cars", "Vehicles you open will be listed here.")
+    );
+
   return (
     <section className='space-y-6'>
       <header className='space-y-1'>
@@ -33,7 +39,12 @@ export default async function CarsPage({
           Search vehicles by customer, year, make, model, plate, VIN, or unit.
         </p>
       </header>
-      <CarSearch terms={terms} results={results} error={error} />
+      <CarSearch
+        terms={terms}
+        results={results}
+        error={error}
+        recent={recent}
+      />
       <VinDecoder />
     </section>
   );

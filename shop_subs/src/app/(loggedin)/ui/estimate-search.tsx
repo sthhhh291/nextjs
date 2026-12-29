@@ -2,9 +2,6 @@
 
 import type { EstimateSearchPage, EstimateSearchTerms } from "@/actions/estimate";
 import { useSearchAddress } from "@/lib/use-search-address";
-import Link from "next/link";
-import { JobTypeBadge } from "@/components/job-type-badge";
-import { formatDate, parseDay } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,8 +12,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import Pager from "@/components/pager";
-import { ChevronRight, LoaderCircle, Search } from "lucide-react";
+import { LoaderCircle, Search } from "lucide-react";
+import type { ReactNode } from "react";
 import EstimateForm from "./estimate-form";
+import { EstimateLink } from "./record-links";
 
 const fields: { name: keyof EstimateSearchTerms; label: string }[] = [
   { name: "customer", label: "Customer" },
@@ -31,11 +30,14 @@ export default function EstimateSearch({
   terms,
   results,
   error,
+  recent,
 }: {
   terms: EstimateSearchTerms;
   /** null before the first search, or when it failed. */
   results: EstimateSearchPage | null;
   error: string | null;
+  /** Shown before the first search. */
+  recent: ReactNode;
 }) {
   const { isPending, typed, type, search, goToPage } = useSearchAddress(
     "/estimates",
@@ -104,47 +106,22 @@ export default function EstimateSearch({
             onPageChange={goToPage}
           />
         )}
-        <div className='grid gap-2 sm:grid-cols-2' aria-busy={isPending}>
+        <div className='grid gap-2 empty:hidden sm:grid-cols-2' aria-busy={isPending}>
           {estimates.map((estimate) => (
-            <Button
+            <EstimateLink
               key={estimate.id}
-              variant='outline'
-              className='h-auto justify-between gap-3 py-2 text-left'
-              nativeButton={false}
-              render={<Link href={`/estimates/${estimate.id}`} />}>
-              <span className='grid min-w-0 gap-0.5'>
-                <span className='truncate font-medium'>
-                  {estimate.car?.trim() || "No vehicle"}
-                </span>
-                <span className='truncate text-xs font-normal text-muted-foreground'>
-                  {[
-                    estimate.customer?.trim() || "Unknown customer",
-                    formatDate(parseDay(estimate.date)),
-                  ].join(" · ")}
-                </span>
-                <span className='flex min-w-0 items-center gap-2 pt-0.5 text-xs font-normal text-muted-foreground'>
-                  <JobTypeBadge type={estimate.estimate_type} />
-                  <span className='truncate'>
-                    {`${estimate.hours} h · #${estimate.id}`}
-                  </span>
-                </span>
-                {estimate.private_notes?.trim() && (
-                  <span className='line-clamp-2 text-xs font-normal whitespace-pre-wrap'>
-                    {estimate.private_notes}
-                  </span>
-                )}
-              </span>
-              <ChevronRight data-icon='inline-end' aria-hidden='true' />
-            </Button>
+              estimate={estimate}
+              car={estimate.car}
+              customer={estimate.customer}
+            />
           ))}
-          {estimates.length === 0 && !error && (
+          {results && estimates.length === 0 && (
             <p className='text-sm text-muted-foreground sm:col-span-2'>
-              {results ?
-                "No estimates found."
-              : "Search results will appear here."}
+              No estimates found.
             </p>
           )}
         </div>
+        {!results && !error && recent}
       </CardContent>
     </Card>
   );
