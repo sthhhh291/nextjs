@@ -1,184 +1,145 @@
 "use client";
 
-import {
-  createUser,
-  deleteUser,
-  updateUser,
-  type UserResult,
-} from "@/actions/users";
-import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
+import { createUser, updateUser, type UserResult } from "@/actions/users";
+import { FormError } from "@/components/form-error";
 import { SubmitButton } from "@/components/submit-button";
-import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldSet } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepTypedValues } from "@/lib/dialog-form";
 import type { User } from "@/types";
 import { Plus, Save } from "lucide-react";
-import { useActionState, useId, useRef, useState } from "react";
-import { FormError } from "@/components/form-error";
+import { startTransition, useActionState, useId, useState } from "react";
 
 const blank: UserResult = { success: false, error: null };
 
-// Adds a user. Clears itself after a user is added.
+// Adds a user, then goes blank, ready for the next. A failed save keeps what
+// was typed.
 export function NewUserForm() {
   const id = useId();
-  const form = useRef<HTMLFormElement>(null);
+  // A new key empties the form.
+  const [formKey, setFormKey] = useState(0);
   const [state, formAction] = useActionState(
     async (prev: UserResult, data: FormData) => {
       const result = await createUser(prev, data);
-      if (result.success) form.current?.reset();
-      return result;
-    },
-    blank,
-  );
-
-  return (
-    <Card>
-      <form ref={form} action={formAction} className='p-4 sm:p-5'>
-        <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-          <Field>
-            <Label htmlFor={`${id}-username`}>Username</Label>
-            <Input
-              id={`${id}-username`}
-              name='username'
-              autoComplete='off'
-              required
-            />
-          </Field>
-          <Field>
-            <Label htmlFor={`${id}-password`}>Password</Label>
-            <Input
-              id={`${id}-password`}
-              type='password'
-              name='password'
-              autoComplete='new-password'
-              required
-            />
-          </Field>
-          <Field orientation='horizontal' className='h-8 self-end'>
-            <Checkbox id={`${id}-admin`} name='is_admin' />
-            <Label htmlFor={`${id}-admin`}>Admin</Label>
-          </Field>
-          <Field className='self-end'>
-            <SubmitButton className='w-full' icon={<Plus />}>
-              Add user
-            </SubmitButton>
-          </Field>
-          <FormError error={state.error} className='col-span-full' />
-        </FieldSet>
-      </form>
-    </Card>
-  );
-}
-
-// An existing user, editable in place. The password field is only filled in
-// to change it.
-export function UserRow({ user, isYou }: { user: User; isYou: boolean }) {
-  const id = useId();
-  const form = useRef<HTMLFormElement>(null);
-  const [saved, setSaved] = useState(false);
-  const [state, formAction] = useActionState(
-    async (prev: UserResult, data: FormData) => {
-      setSaved(false);
-      const result = await updateUser(prev, data);
       if (result.success) {
-        const password = form.current?.elements.namedItem("password");
-        if (password instanceof HTMLInputElement) password.value = "";
-        setSaved(true);
+        startTransition(() => setFormKey((key) => key + 1));
       }
       return result;
     },
     blank,
   );
-  // Controlled, so a failed save keeps what was typed.
-  const [username, setUsername] = useState(user.username);
-  const [isAdmin, setIsAdmin] = useState(user.is_admin);
 
   return (
-    <Card>
-      <form ref={form} action={formAction} className='p-4 sm:p-5'>
-        <input type='hidden' name='id' value={user.id} />
-        <input type='hidden' name='current_username' value={user.username} />
-        <FieldSet className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto]'>
-          <Field>
-            <Label htmlFor={`${id}-username`}>
-              Username
-              {isYou && (
-                <span className='font-normal text-muted-foreground'>
-                  (you)
-                </span>
-              )}
-              {!user.is_active && (
-                <span className='rounded-full border px-2 py-0.5 text-xs font-normal text-muted-foreground'>
-                  Inactive
-                </span>
-              )}
-            </Label>
-            <Input
-              id={`${id}-username`}
-              name='username'
-              autoComplete='off'
-              required
-              value={username}
-              onChange={(e) => {
-                setUsername(e.target.value);
-                setSaved(false);
-              }}
-            />
-          </Field>
-          <Field>
-            <Label htmlFor={`${id}-password`}>New password</Label>
-            <Input
-              id={`${id}-password`}
-              type='password'
-              name='password'
-              autoComplete='new-password'
-              placeholder='Leave blank to keep'
-              onChange={() => setSaved(false)}
-            />
-          </Field>
-          <Field orientation='horizontal' className='h-8 self-end'>
-            <Checkbox
-              id={`${id}-admin`}
-              name='is_admin'
-              checked={isAdmin}
-              disabled={isYou}
-              onCheckedChange={(next) => {
-                setIsAdmin(Boolean(next));
-                setSaved(false);
-              }}
-            />
-            {/* A disabled checkbox isn't sent, so keep your own admin access. */}
-            {isYou && <input type='hidden' name='is_admin' value='on' />}
-            <Label htmlFor={`${id}-admin`}>Admin</Label>
-          </Field>
-          <div className='flex gap-2 self-end'>
-            <SubmitButton className='flex-1' icon={<Save />}>
-              Save
-            </SubmitButton>
-            <ConfirmDeleteButton
-              className='flex-1'
-              title={`Delete ${user.username}?`}
-              description="They won't be able to sign in. This can't be undone."
-              blockedReason={
-                isYou ?
-                  "You can't delete the account you're signed in with."
-                : undefined
-              }
-              onConfirm={() =>
-                deleteUser({ id: user.id, username: user.username })
-              }
-            />
-          </div>
-          <FormError error={state.error} className='col-span-full' />
-          {saved && !state.error && (
-            <p role='status' className='col-span-full text-sm text-muted-foreground'>
-              Saved.
-            </p>
+    <form
+      key={formKey}
+      ref={keepTypedValues}
+      action={formAction}
+      className='grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto] lg:items-end'>
+      <Field>
+        <Label htmlFor={`${id}-username`}>Username</Label>
+        <Input
+          id={`${id}-username`}
+          name='username'
+          autoComplete='off'
+          required
+        />
+      </Field>
+      <Field>
+        <Label htmlFor={`${id}-password`}>Password</Label>
+        <Input
+          id={`${id}-password`}
+          type='password'
+          name='password'
+          autoComplete='new-password'
+          required
+        />
+      </Field>
+      <Field orientation='horizontal' className='h-8 self-end'>
+        <Checkbox id={`${id}-admin`} name='is_admin' />
+        <Label htmlFor={`${id}-admin`}>Admin</Label>
+      </Field>
+      <FormError
+        error={state.error}
+        className='sm:col-span-2 lg:order-last lg:col-span-full'
+      />
+      <SubmitButton icon={<Plus />}>Add user</SubmitButton>
+      {state.success && (
+        <p
+          role='status'
+          className='order-last col-span-full text-sm text-muted-foreground'>
+          User added.
+        </p>
+      )}
+    </form>
+  );
+}
+
+// Edits a user, in a dialog. The password is only filled in to change it.
+export function EditUserForm({
+  user,
+  isYou,
+  onSaved,
+}: {
+  user: User;
+  isYou: boolean;
+  onSaved: () => void;
+}) {
+  const id = useId();
+  const [state, formAction] = useActionState(
+    async (prev: UserResult, data: FormData) => {
+      const result = await updateUser(prev, data);
+      if (result.success) startTransition(onSaved);
+      return result;
+    },
+    blank,
+  );
+
+  return (
+    <form ref={keepTypedValues} action={formAction} className='grid gap-4'>
+      <input type='hidden' name='id' value={user.id} />
+      <input type='hidden' name='current_username' value={user.username} />
+      <Field>
+        <Label htmlFor={`${id}-username`}>Username</Label>
+        <Input
+          id={`${id}-username`}
+          name='username'
+          autoComplete='off'
+          required
+          defaultValue={user.username}
+        />
+      </Field>
+      <Field>
+        <Label htmlFor={`${id}-password`}>New password</Label>
+        <Input
+          id={`${id}-password`}
+          type='password'
+          name='password'
+          autoComplete='new-password'
+          placeholder='Leave blank to keep'
+        />
+      </Field>
+      <Field orientation='horizontal'>
+        <Checkbox
+          id={`${id}-admin`}
+          name='is_admin'
+          defaultChecked={user.is_admin}
+          disabled={isYou}
+        />
+        {/* A disabled checkbox isn't sent, so keep your own admin access. */}
+        {isYou && <input type='hidden' name='is_admin' value='on' />}
+        <Label htmlFor={`${id}-admin`}>
+          Admin
+          {isYou && (
+            <span className='font-normal text-muted-foreground'>
+              (you can&apos;t remove your own)
+            </span>
           )}
-        </FieldSet>
-      </form>
-    </Card>
+        </Label>
+      </Field>
+      <FormError error={state.error} />
+      <SubmitButton icon={<Save />}>Save</SubmitButton>
+    </form>
   );
 }
