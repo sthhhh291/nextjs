@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ChangeVehicleDialog from "./change-vehicle-dialog";
 import EstimateForm from "./estimate-form";
+import MakeRepairOrder from "./make-repair-order";
 
 // Title bar of the estimate page: what the estimate is for, and the actions
 // on the estimate as a whole.
@@ -46,7 +47,8 @@ export default function EstimateHeader({
         </div>
         <p className='text-sm text-muted-foreground'>{facts.join(" · ")}</p>
       </div>
-      <div className='flex items-center gap-2'>
+      <div className='flex flex-wrap items-center gap-2'>
+        <MakeRepairOrder estimate={estimate} />
         <EstimateForm
           estimate={estimate}
           car_id={estimate.car_id}

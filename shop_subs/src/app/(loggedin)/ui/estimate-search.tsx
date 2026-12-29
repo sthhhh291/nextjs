@@ -3,7 +3,7 @@
 import type { EstimateSearchPage, EstimateSearchTerms } from "@/actions/estimate";
 import { useSearchAddress } from "@/lib/use-search-address";
 import Link from "next/link";
-import { estimateTypeLabel } from "@/lib/estimate";
+import { JobTypeBadge } from "@/components/job-type-badge";
 import { formatDate, parseDay } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -122,9 +122,11 @@ export default function EstimateSearch({
                     formatDate(parseDay(estimate.date)),
                   ].join(" · ")}
                 </span>
-                <span className='truncate text-xs font-normal text-muted-foreground'>
-                  {estimateTypeLabel(estimate.estimate_type)}
-                  {` · ${estimate.hours} h · #${estimate.id}`}
+                <span className='flex min-w-0 items-center gap-2 pt-0.5 text-xs font-normal text-muted-foreground'>
+                  <JobTypeBadge type={estimate.estimate_type} />
+                  <span className='truncate'>
+                    {`${estimate.hours} h · #${estimate.id}`}
+                  </span>
                 </span>
                 {estimate.private_notes?.trim() && (
                   <span className='line-clamp-2 text-xs font-normal whitespace-pre-wrap'>
