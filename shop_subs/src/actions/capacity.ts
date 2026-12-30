@@ -1,83 +1,104 @@
 "use server";
 
-import { getadmin } from "@/actions/admin";
-import { sendToApi } from "@/lib/api-save";
+import { deleteFromApi, sendToApi } from "@/lib/api-save";
 import {
-  CAPACITY_COOKIE,
   MAX_CAPACITY,
-  parseDayCapacities,
+  MAX_CAPACITY_DAYS,
+  type DayRange,
 } from "@/lib/capacity";
-import type { Admin } from "@/types";
-import { format, subDays } from "date-fns";
+import { differenceInCalendarDays, isValid, parseISO } from "date-fns";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
+const baseUrl = process.env.API_ADDRESS || "http://localhost:3000";
+
 type Result = { error: string | null };
 
-// Sets the shop's hours for every day. Sends the other shop settings along
-// unchanged, so they can't be lost.
-async function saveDefault(hours: number): Promise<Result> {
-  let admin: Admin | null;
-  try {
-    admin = await getadmin();
-  } catch {
-    return { error: "Couldn't load the shop settings. Try again." };
-  }
-  if (!admin) return { error: "Fill in the shop settings first." };
-  const { tax_rate, labor_rate, shop_fees_percent, shop_fees_limit } = admin;
-  const { error } = await sendToApi<Admin>("PUT", "/admin/", {
-    tax_rate,
-    labor_rate,
-    shop_fees_percent,
-    shop_fees_limit,
-    daily_capacity_hours: hours,
+async function readCapacity(path: string) {
+  const accessToken = (await cookies()).get("access_token")?.value;
+  const res = await fetch(`${baseUrl}/capacity/${path}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: "no-store",
   });
-  if (error) return { error };
-  revalidatePath("/admin");
-  return { error: null };
+  // The default is a 404 until someone sets it.
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    console.error("Failed to fetch capacity:", res.status, res.statusText);
+    throw new Error("Failed to fetch capacity");
+  }
+  return res.json();
 }
 
-// Set the schedule's capacity. `scope: "default"` sets hours for every day, for
-// everyone; `scope: "day"` sets hours for one day in this browser, and
-// `hours: null` removes them so the day falls back to the default.
-export const saveCapacity = async (
-  input:
-    | { scope: "default"; hours: number }
-    | { scope: "day"; day: string; hours: number | null },
-): Promise<Result> => {
-  const { scope, hours } = input;
-  if (
-    hours !== null &&
-    (!Number.isFinite(hours) || hours < 0 || hours > MAX_CAPACITY)
-  ) {
+// The hours for every day in a range, both ends included.
+export const getCapacity = async (
+  start: string,
+  end: string,
+): Promise<
+  {
+    date: string;
+    hours?: number | null;
+    is_default: boolean;
+    note?: string | null;
+  }[]
+> =>
+  (await readCapacity(
+    `?${new URLSearchParams({ start_date: start, end_date: end })}`,
+  )) ?? [];
+
+// The hours for a normal day, or null when they aren't set.
+export const getNormalCapacity = async (): Promise<number | null> =>
+  (await readCapacity("default"))?.hours ?? null;
+
+const isDay = (value: unknown) =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  isValid(parseISO(value));
+
+function rangeProblem({ start, end }: DayRange) {
+  if (!isDay(start) || !isDay(end)) return "Choose the first and last day.";
+  const days = differenceInCalendarDays(parseISO(end), parseISO(start)) + 1;
+  if (days < 1) return "The last day can't be before the first.";
+  if (days > MAX_CAPACITY_DAYS) return "Choose a year or less.";
+  return null;
+}
+
+// Sets the hours for a normal day, or for each day in `days`, replacing any
+// those days already had.
+export const saveCapacity = async (input: {
+  hours: number;
+  days: DayRange | null;
+  note?: string;
+}): Promise<Result> => {
+  const { hours, days, note } = input;
+  if (!Number.isFinite(hours) || hours < 0 || hours > MAX_CAPACITY) {
     return { error: `Enter a number of hours from 0 to ${MAX_CAPACITY}.` };
   }
+  const problem = days && rangeProblem(days);
+  if (problem) return { error: problem };
 
-  if (scope === "default") {
-    if (hours === null) return { error: "Enter a number of hours." };
-    const result = await saveDefault(hours);
-    if (!result.error) revalidatePath("/schedule");
-    return result;
-  }
+  const { error } =
+    days ?
+      await sendToApi("PUT", "/capacity/overrides", {
+        start_date: days.start,
+        end_date: days.end,
+        hours,
+        note: note?.trim() || null,
+      })
+    : await sendToApi("PUT", "/capacity/default", { hours });
+  if (error) return { error };
+  revalidatePath("/schedule");
+  if (!days) revalidatePath("/admin");
+  return { error: null };
+};
 
-  const { day } = input;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "Invalid day." };
-  const cookieStore = await cookies();
-  const days = parseDayCapacities(cookieStore.get(CAPACITY_COOKIE)?.value);
-  if (hours === null) delete days[day];
-  else days[day] = hours;
-
-  // Drop days long past so the cookie stays small.
-  const cutoff = format(subDays(new Date(), 60), "yyyy-MM-dd");
-  for (const key of Object.keys(days)) {
-    if (key < cutoff) delete days[key];
-  }
-
-  cookieStore.set(CAPACITY_COOKIE, JSON.stringify({ days }), {
-    path: "/",
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 365 * 5,
-  });
+// Puts each day in the range back to the normal hours.
+export const clearCapacity = async (days: DayRange): Promise<Result> => {
+  const problem = rangeProblem(days);
+  if (problem) return { error: problem };
+  const { error } = await deleteFromApi(
+    `/capacity/overrides?${new URLSearchParams({ start_date: days.start, end_date: days.end })}`,
+  );
+  if (error) return { error };
   revalidatePath("/schedule");
   return { error: null };
 };

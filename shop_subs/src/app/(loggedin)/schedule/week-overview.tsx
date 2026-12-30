@@ -10,8 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { capacityFor } from "@/lib/capacity";
-import { getCapacitySettings } from "@/lib/capacity-settings";
+import { getWeekCapacity } from "@/lib/week-capacity";
 import { cn } from "@/lib/utils";
 
 function formatHours(hours: number) {
@@ -28,24 +27,28 @@ export default async function WeekOverview({ date }: { date: string }) {
   );
   // One request for the whole week. As on the day view, the range runs a day
   // past the end because the API compares end_date as midnight UTC.
-  const estimates = await getEstimatesByDateRange(
-    days[0],
-    format(addDays(start, 7), "yyyy-MM-dd"),
-  ).catch(() => null);
-  const capacitySettings = await getCapacitySettings();
+  const [estimates, capacityOn] = await Promise.all([
+    getEstimatesByDateRange(
+      days[0],
+      format(addDays(start, 7), "yyyy-MM-dd"),
+    ).catch(() => null),
+    getWeekCapacity(date),
+  ]);
 
   const summary = days.map((day) => {
     const booked = (estimates ?? []).filter(
       (estimate) => estimate.date.slice(0, 10) === day,
     );
+    const { hours: capacity, note } = capacityOn(day);
     return {
       day,
+      note,
       jobs: booked.length,
       hours: booked.reduce(
         (sum, estimate) => sum + (Number(estimate.hours) || 0),
         0,
       ),
-      capacity: capacityFor(capacitySettings, day).hours,
+      capacity,
     };
   });
   const weekHours = summary.reduce((sum, day) => sum + day.hours, 0);
@@ -68,11 +71,12 @@ export default async function WeekOverview({ date }: { date: string }) {
       </CardHeader>
       <CardContent className='@container lg:pt-4'>
         <ul className='grid grid-cols-7 gap-1 sm:gap-2'>
-          {summary.map(({ day, jobs, hours, capacity }) => {
+          {summary.map(({ day, jobs, hours, capacity, note }) => {
             const selected = day === date;
             const over = capacity !== null && hours > capacity;
             const percent =
               capacity ? Math.min(100, (hours / capacity) * 100)
+              : capacity === 0 ? hours > 0 ? 100 : 0
               : busiest ? (hours / busiest) * 100
               : 0;
             const parsed = parseISO(day);
@@ -138,11 +142,18 @@ export default async function WeekOverview({ date }: { date: string }) {
                       style={{ width: `${percent}%` }}
                     />
                   </span>
-                  <span className='text-[0.6875rem] whitespace-nowrap text-muted-foreground @4xl:text-xs'>
+                  <span
+                    title={note ?? undefined}
+                    className='truncate text-[0.6875rem] text-muted-foreground @4xl:text-xs'>
                     <LinkSpinner>
-                      {jobs === 0 ?
-                        "Open"
-                      : `${jobs} ${jobs === 1 ? "job" : "jobs"}`}
+                      {jobs > 0 ?
+                        `${jobs} ${jobs === 1 ? "job" : "jobs"}`
+                      : capacity === 0 ?
+                        "Closed"
+                      : "Open"}
+                      {note && (
+                        <span className='@max-4xl:hidden'> · {note}</span>
+                      )}
                     </LinkSpinner>
                   </span>
                 </Button>

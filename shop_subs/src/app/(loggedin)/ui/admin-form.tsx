@@ -99,6 +99,8 @@ export default function AdminForm(params: { admin: Admin | null }) {
               type='text'
               inputMode='decimal'
               name='daily_capacity_hours'
+              // The API can change the hours but not clear them.
+              required={typeof data?.daily_capacity_hours === "number"}
               placeholder='Productive hours a day...'
               value={daily_capacity_hours}
               onChange={(e) => setDailyCapacity(e.target.value)}

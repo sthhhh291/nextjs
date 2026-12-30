@@ -27,6 +27,17 @@ function readValue(value: unknown, rule: Rule) {
   return number;
 }
 
+function daysBetween(range: URLSearchParams) {
+  const start = range.get("start_date")!;
+  const end = range.get("end_date") ?? start;
+  const days: string[] = [];
+  for (let day = new Date(start); ; day.setUTCDate(day.getUTCDate() + 1)) {
+    const text = day.toISOString().slice(0, 10);
+    if (text > end) return days;
+    days.push(text);
+  }
+}
+
 class FakeApi {
   tables: Record<string, Row[]> = {};
   /** Every save and delete received, in order. */
@@ -77,6 +88,7 @@ class FakeApi {
       if (table === "admin") return json(200, rows[0]);
       this.reads.push(url);
       if (this.readsFail) throw new TypeError("fetch failed");
+      if (table === "capacity") return this.readCapacity(url, id);
       if (id) {
         const row = rows.find((r) => String(r.id) === id);
         return row ? json(200, row) : json(404, { detail: "Not found" });
@@ -95,7 +107,8 @@ class FakeApi {
     if (failure === "offline") throw new TypeError("fetch failed");
     if (failure) return json(failure.status, { detail: failure.detail });
 
-    const rules = contract[`${method} /${table}${id ? "/{id}" : ""}`];
+    const place = table === "capacity" ? `/${id}` : id ? "/{id}" : "";
+    const rules = contract[`${method} /${table}${place}`];
     if (!rules) return json(405, { detail: "Method Not Allowed" });
 
     const values: Row = {};
@@ -117,6 +130,7 @@ class FakeApi {
     }
     if (problems.length) return json(422, { detail: problems });
 
+    if (table === "capacity") return this.writeCapacity(method, url, id, values);
     if (method === "POST") {
       const row = { id: this.nextId++, ...values };
       rows.push(row);
@@ -131,6 +145,46 @@ class FakeApi {
     }
     return json(200, Object.assign(row, values));
   };
+
+  // Capacity is one row per day with its own hours, plus one with a null date
+  // that holds the normal hours.
+  private readCapacity(url: URL, id?: string) {
+    const rows = this.tables.capacity;
+    const normal = rows.find((r) => r.date === null)?.hours ?? null;
+    if (id === "default") {
+      return normal === null ?
+          json(404, { detail: "Default capacity is not set" })
+        : json(200, { hours: normal });
+    }
+    return json(
+      200,
+      daysBetween(url.searchParams).map((date) => {
+        const own = rows.find((r) => r.date === date);
+        return {
+          date,
+          hours: own?.hours ?? normal,
+          is_default: !own,
+          note: own?.note ?? null,
+        };
+      }),
+    );
+  }
+
+  private writeCapacity(method: string, url: URL, id: string, values: Row) {
+    const dates: (string | null)[] =
+      id === "default" ? [null]
+      : method === "DELETE" ? daysBetween(url.searchParams)
+      : daysBetween(new URLSearchParams(values as Record<string, string>));
+    const kept = this.tables.capacity.filter(
+      (r) => !dates.includes(r.date as string | null),
+    );
+    const { hours, note = null } = values;
+    this.tables.capacity =
+      method === "DELETE" ? kept : (
+        [...kept, ...dates.map((date) => ({ date, hours, note }))]
+      );
+    return json(200, {});
+  }
 }
 
 export const fakeApi = new FakeApi();
