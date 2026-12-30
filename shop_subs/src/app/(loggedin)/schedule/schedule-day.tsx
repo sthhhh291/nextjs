@@ -18,10 +18,11 @@ import type { Car, Customer, Employee, Estimate, Totals } from "@/types";
 import { cn, formatCurrency } from "@/lib/utils";
 import { JobTypeBadge } from "@/components/job-type-badge";
 import { ADMIN_COOKIE, isAdminCookieValid } from "@/lib/admin-cookie";
-import { capacityFor } from "@/lib/capacity";
-import { getCapacitySettings } from "@/lib/capacity-settings";
+import { getNormalCapacity } from "@/actions/capacity";
+import { getWeekCapacity } from "@/lib/week-capacity";
 import { cookies } from "next/headers";
 import DayCapacity from "./capacity";
+import CapacityForm from "./capacity-form";
 import { vehicleTitle } from "@/lib/vehicle";
 import DayPicker from "./day-picker";
 import Workload, { type EmployeeLoad } from "./workload";
@@ -99,13 +100,17 @@ export default async function ScheduleDay({ date }: { date: string }) {
   const missingTotals = repairOrders.filter(
     ({ total }) => total === null,
   ).length;
-  const capacitySettings = await getCapacitySettings();
   const cookieStore = await cookies();
   const isAdmin = isAdminCookieValid(
     cookieStore.get("access_token")?.value,
     cookieStore.get(ADMIN_COOKIE)?.value,
   );
-  const capacity = capacityFor(capacitySettings, date);
+  const [capacityOn, normalHours] = await Promise.all([
+    getWeekCapacity(date),
+    // Only the form for changing the hours shows these.
+    isAdmin ? getNormalCapacity().catch(() => null) : null,
+  ]);
+  const capacity = capacityOn(date);
   const employeeNames = new Map<number, string>(
     employees.map((employee: Employee) => [
       employee.id,
@@ -205,12 +210,18 @@ export default async function ScheduleDay({ date }: { date: string }) {
             </CardDescription>
             <CardAction>
               <DayCapacity
-                day={date}
                 booked={bookedHours}
-                capacity={capacity.hours}
-                isOverride={capacity.isOverride}
-                defaultCapacity={capacitySettings.default}
-                canSetDefault={isAdmin}
+                capacity={capacity}
+                edit={
+                  isAdmin && (
+                    <CapacityForm
+                      key={date}
+                      day={date}
+                      current={capacity}
+                      normalHours={normalHours}
+                    />
+                  )
+                }
               />
             </CardAction>
           </CardHeader>

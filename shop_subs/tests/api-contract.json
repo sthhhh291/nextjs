@@ -595,6 +595,31 @@
     }
   },
   "DELETE /admin": {},
+  "PUT /capacity/default": {
+    "hours": {
+      "type": "number",
+      "required": true
+    }
+  },
+  "PUT /capacity/overrides": {
+    "start_date": {
+      "type": "string",
+      "required": true
+    },
+    "end_date": {
+      "type": "string",
+      "nullable": true
+    },
+    "hours": {
+      "type": "number",
+      "required": true
+    },
+    "note": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "DELETE /capacity/overrides": {},
   "POST /markups": {
     "amount": {
       "type": "number",

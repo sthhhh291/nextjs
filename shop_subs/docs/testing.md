@@ -19,6 +19,8 @@ For every kind of record the app can save (customers, vehicles, estimates, parts
 - every box in the edit form has a label connected to it
 - a sign-in that runs out keeps what was typed and links to the sign-in page
 
+For shop capacity: changing a day, a week or the normal hours touches only the days it should.
+
 A link to a customer, vehicle or estimate that is gone gives its "not found" page, and an outage does not.
 
 For the customer, vehicle and estimate searches: the search is kept in the page address, so Back works.
