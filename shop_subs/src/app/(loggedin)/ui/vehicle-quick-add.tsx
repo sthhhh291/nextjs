@@ -26,6 +26,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import CustomerComboBox from "./customer-combobox";
 import { FormError } from "@/components/form-error";
+import { VinField } from "./vin-field";
 
 const phoneTypes = [
   { value: "mobile", label: "Mobile" },
@@ -229,6 +230,7 @@ export default function VehicleQuickAdd({
             </>
           }
 
+          <VinField id={fieldId("vin")} className='sm:col-span-2' />
           <FieldGroup>
             <FieldSet>
               <FieldLegend>Vehicle</FieldLegend>
@@ -259,10 +261,6 @@ export default function VehicleQuickAdd({
             </FieldSet>
           </FieldGroup>
           <FieldGroup>
-            <Field>
-              <Label htmlFor={fieldId("vin")}>VIN</Label>
-              <Input id={fieldId("vin")} name='vin' />
-            </Field>
             <Field>
               <Label htmlFor={fieldId("color")}>Color</Label>
               <Input id={fieldId("color")} name='color' />
