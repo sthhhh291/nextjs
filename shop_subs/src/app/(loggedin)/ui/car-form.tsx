@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Save, SquarePen } from "lucide-react";
 import { FormError } from "@/components/form-error";
+import { VinField } from "./vin-field";
 export default function CarForm(params: {
   car: Car | null;
   customer_id: number;
@@ -73,7 +74,7 @@ export default function CarForm(params: {
           </Button>
         }
       />
-      <DialogContent className='sm:max-w-2xl'>
+      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-2xl'>
         <DialogHeader>
           <DialogTitle>{data ? "Edit vehicle" : "New vehicle"}</DialogTitle>
         </DialogHeader>
@@ -86,6 +87,11 @@ export default function CarForm(params: {
           className='grid grid-cols-1 gap-6 sm:grid-cols-2'>
           {data && <input type='hidden' name='id' value={data.id} />}
           <input type='hidden' name='customer_id' value={customer_id} />
+          <VinField
+            id={`${fieldId}-vin`}
+            defaultValue={data?.vin || ""}
+            className='sm:col-span-2'
+          />
           <FieldGroup>
             <FieldSet>
               <FieldLegend>Car Details</FieldLegend>
@@ -135,16 +141,6 @@ export default function CarForm(params: {
             </FieldSet>
           </FieldGroup>
           <FieldGroup>
-            <Field>
-              <Label htmlFor={`${fieldId}-vin`}>VIN</Label>
-              <Input
-                id={`${fieldId}-vin`}
-                type='text'
-                name='vin'
-                placeholder='VIN...'
-                defaultValue={data?.vin || ""}
-              />
-            </Field>
             <Field>
               <Label htmlFor={`${fieldId}-color`}>Color</Label>
               <Input

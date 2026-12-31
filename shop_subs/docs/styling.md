@@ -28,6 +28,8 @@
   submit button. Dialog forms with uncontrolled fields use `keepTypedValues` and `useDialogError` from
   `@/lib/dialog-form`, so a failed save keeps what was typed.
 - Repair order / estimate labels: `JobTypeBadge` from `@/components/job-type-badge`.
+- Vehicle forms use `VinField` (`ui/vin-field.tsx`), which fills in the boxes named `year`, `make`,
+  `car_model` and `engine` from the VIN. The lookup itself is `src/lib/vin.ts`.
 - Pages that load data have a `loading.tsx` using `PageLoading`; parts of a page use `Suspense` with
   `LoadingLine`. Links that change what a page shows (day, month) use `LinkSpinner`.
 - Buttons: `<Button>` with `variant` (default, ghost, outline, destructive). No custom button styles.

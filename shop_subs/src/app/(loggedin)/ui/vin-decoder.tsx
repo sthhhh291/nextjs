@@ -1,5 +1,6 @@
 "use client";
-import { decodeVin } from "@/actions/vin";
+import { FormError } from "@/components/form-error";
+import { decodeVin, type VinResult } from "@/lib/vin";
 import { useState, useTransition } from "react";
 import { LoaderCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,31 +16,22 @@ import { Input } from "@/components/ui/input";
 export default function VinDecoder() {
   const [vin, setVin] = useState("");
   const [isPending, startTransition] = useTransition();
-  const [carResults, setCarResults] = useState<{
-    ModelYear?: string;
-    Make?: string;
-    Model?: string;
-    DisplacementCC?: string;
-  }>({});
+  const [result, setResult] = useState<VinResult | null>(null);
 
   function handleSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     startTransition(async () => {
-      try {
-        // The NHTSA API returns the decoded fields in Results[0].
-        const data = await decodeVin(vin.trim());
-        setCarResults(data?.Results?.[0] ?? {});
-      } catch (error) {
-        console.error("Error decoding VIN:", error);
-      }
+      const found = await decodeVin(vin);
+      setResult(found);
     });
   }
 
+  const found = result?.error === null ? result : null;
   const results = [
-    { label: "Year", value: carResults.ModelYear },
-    { label: "Make", value: carResults.Make },
-    { label: "Model", value: carResults.Model },
-    { label: "Engine (cc)", value: carResults.DisplacementCC },
+    { label: "Year", value: found?.details.year },
+    { label: "Make", value: found?.details.make },
+    { label: "Model", value: found?.details.car_model },
+    { label: "Engine", value: found?.details.engine },
   ];
 
   return (
@@ -74,6 +66,14 @@ export default function VinDecoder() {
             : <Search data-icon='inline-end' aria-hidden='true' />}
           </Button>
         </form>
+        <FormError
+          error={
+            result?.error ??
+            (found?.suspect ?
+              "This VIN may have a typo: its check digit doesn't match."
+            : null)
+          }
+        />
         <dl className='grid gap-3 text-sm sm:grid-cols-4'>
           {results.map((item) => (
             <div key={item.label}>
