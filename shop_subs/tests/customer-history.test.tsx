@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import CustomerPage from "@/app/(loggedin)/customers/[id]/page";
 import { fakeApi } from "./fake-api";
@@ -24,12 +25,19 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
-  cleanup();
+  document.body.innerHTML = "";
   vi.useRealTimers();
 });
 
-const open = async () =>
-  render(await CustomerPage({ params: Promise.resolve({ id: "3" }) }));
+// Otherwise large parts come separately, for the browser to put in place.
+const inOnePiece = { progressiveChunkSize: Infinity };
+
+// Rendered the way the server does it, with every part loaded.
+const open = async () => {
+  const page = await CustomerPage({ params: Promise.resolve({ id: "3" }) });
+  const { prelude } = await prerender(page, inOnePiece);
+  document.body.innerHTML = await new Response(prelude).text();
+};
 const card = (title: string) =>
   screen.getByText(title).closest<HTMLElement>("[data-slot=card]")!;
 const links = (title: string) =>
@@ -86,4 +94,27 @@ it("still opens when the history can't be loaded", async () => {
   expect(card("Recent work").textContent).toMatch(/Couldn't load/);
   expect(card("Last 12 months by vehicle").textContent).toMatch(/Couldn't load/);
   expect(screen.getByText("2 vehicles", { selector: "[data-slot=card-description]" })).toBeTruthy();
+});
+
+it("shows the vehicles first, without waiting for slower parts", async () => {
+  const { fetch } = fakeApi;
+  const never = new Promise<Response>(() => {});
+  vi.stubGlobal("fetch", async (url: unknown, init?: RequestInit) =>
+    /\/customers\/3\/(estimates|totals)/.test(String(url)) ?
+      never
+    : fetch(url, init),
+  );
+  const page = await CustomerPage({ params: Promise.resolve({ id: "3" }) });
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), 200);
+  const { prelude } = await prerender(page, { ...inOnePiece, signal: stop.signal, onError: () => {} });
+  document.body.innerHTML = await new Response(prelude).text();
+
+  expect(card("Vehicles").textContent).toMatch(/2021 Ram ProMaster/);
+  expect(card("Recent work").textContent).toMatch(/Loading/);
+  expect(card("Last 12 months by vehicle").textContent).toMatch(/Loading/);
+  expect(
+    card("Vehicles").compareDocumentPosition(card("Recent work")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });

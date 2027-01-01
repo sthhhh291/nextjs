@@ -12,6 +12,22 @@ export function Bar({ className }: { className?: string }) {
   );
 }
 
+// A card that hasn't loaded yet, for a part of a page inside Suspense.
+export function CardLoading({ title }: { title: string }) {
+  return (
+    <Card aria-busy='true'>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent className='grid gap-3'>
+        <LoadingLine label='Loading' />
+        <Bar className='w-3/4' />
+        <Bar className='w-1/2' />
+      </CardContent>
+    </Card>
+  );
+}
+
 // Loading screen for the customer, vehicle and estimate pages: a title, a main
 // card and side cards, in the same places as on the finished page.
 export default function DetailPageLoading({
