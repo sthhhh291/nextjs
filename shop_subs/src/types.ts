@@ -89,6 +89,14 @@ export type CarTotals = {
   grand_total: number;
 };
 
+/** A vehicle's estimates of one type added up over a calendar year. */
+export type YearTotals = {
+  year: number;
+  estimate_type: string;
+  count: number;
+  grand_total: number;
+};
+
 export type Sub_estimate = {
   id: number;
   estimate_id: number;

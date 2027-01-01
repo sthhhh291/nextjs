@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
 import { RememberOpened } from "@/components/recent-records";
-import { getCarById, getEstimatesByCarId } from "@/actions/car";
+import {
+  getCarById,
+  getCarYearTotals,
+  getEstimatesByCarId,
+} from "@/actions/car";
 import {
   getCustomerById,
   getCustomerEmails,
   getCustomerPhones,
 } from "@/actions/customer";
 import CarHeader from "@/app/(loggedin)/ui/car-header";
+import CarYearTotals from "@/app/(loggedin)/ui/car-year-totals";
 import EstimateHistory from "@/app/(loggedin)/ui/estimate-history";
 import {
   CustomerSummary,
   VehicleSummary,
 } from "@/app/(loggedin)/ui/estimate-summary";
+import { CardLoading } from "@/components/detail-page-loading";
 import type { Car, Email, Estimate, Phone } from "@/types";
 import { linkedRecord, recordOrNotFound } from "@/lib/record-or-not-found";
 import { vehicleTitle } from "@/lib/vehicle";
+import { Suspense } from "react";
 
 // The page itself reports a record that can't be loaded.
 export async function generateMetadata({
@@ -38,6 +45,7 @@ export default async function CarPage({
   const showAll = (await searchParams).history === "all";
   const carPromise = getCarById(carId);
   const estimatesPromise: Promise<Estimate[]> = getEstimatesByCarId(carId);
+  const totalsPromise = getCarYearTotals(carId);
   const car = await recordOrNotFound(carPromise, [estimatesPromise]);
   const estimates = await estimatesPromise;
   const customerPromise = linkedRecord(
@@ -82,8 +90,19 @@ export default async function CarPage({
             className='max-lg:order-first'
           />
           <CustomerSummary customer={customer} phones={phones} emails={emails} />
+          <Suspense fallback={<CardLoading title='Totals by year' />}>
+            <LoadedTotals totals={totalsPromise} />
+          </Suspense>
         </aside>
       </div>
     </section>
   );
+}
+
+async function LoadedTotals({
+  totals,
+}: {
+  totals: ReturnType<typeof getCarYearTotals>;
+}) {
+  return <CarYearTotals totals={await totals} />;
 }
