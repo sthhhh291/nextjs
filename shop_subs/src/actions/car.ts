@@ -1,6 +1,6 @@
 "use server";
 
-import type { Car, CarCustomer } from "@/types";
+import type { Car, CarCustomer, YearTotals } from "@/types";
 import {
   deleteFromApi,
   sendToApi,
@@ -162,6 +162,26 @@ export const getEstimatesByCarId = async (carId: number) => {
     throw new Error("Failed to fetch estimates");
   }
   return res.json();
+};
+
+// What a vehicle came to per calendar year and estimate type. Null when it
+// can't be loaded, so the rest of the vehicle page still works.
+export const getCarYearTotals = async (
+  carId: number,
+): Promise<YearTotals[] | null> => {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  try {
+    const res = await fetch(`${baseUrl}/cars/${carId}/totals`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`The API answered ${res.status}`);
+    return await res.json();
+  } catch (error) {
+    console.error(`Failed to load the totals of vehicle ${carId}:`, error);
+    return null;
+  }
 };
 
 // Set just the fleet number of a vehicle, for editing a whole fleet from the
