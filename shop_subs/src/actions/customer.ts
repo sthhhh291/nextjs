@@ -1,6 +1,6 @@
 "use server";
 
-import { Customer } from "@/types";
+import type { CarTotals, Customer, CustomerEstimate } from "@/types";
 import {
   deleteFromApi,
   sendToApi,
@@ -202,6 +202,42 @@ export const getCustomerCars = async (customerId: number) => {
   }
   return res.json();
 };
+
+// Part of a customer's history. Null when it can't be loaded, so the rest of
+// the customer page still works.
+const getHistory = async <T>(customerId: number, path: string) => {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+  try {
+    const res = await fetch(`${baseUrl}/customers/${customerId}/${path}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`The API answered ${res.status}`);
+    return (await res.json()) as T;
+  } catch (error) {
+    console.error(`Failed to load customer ${customerId} ${path}:`, error);
+    return null;
+  }
+};
+
+// The newest estimates and repair orders across all the customer's vehicles.
+export const getCustomerEstimates = async (
+  customerId: number,
+  limit: number = 10,
+) => getHistory<CustomerEstimate[]>(customerId, `estimates?limit=${limit}`);
+
+// What each of the customer's vehicles came to, per estimate type. Both days
+// ("2026-01-31") are included.
+export const getCustomerTotals = async (
+  customerId: number,
+  begin: string,
+  end: string,
+) =>
+  getHistory<CarTotals[]>(
+    customerId,
+    `totals?${new URLSearchParams({ begin, end })}`,
+  );
 
 // delete a customer by id.
 export const deleteCustomer = async (id: number): Promise<DeleteResult> => {

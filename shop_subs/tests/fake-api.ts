@@ -78,7 +78,7 @@ class FakeApi {
       throw new Error(`Tests may only call the fake API, not ${url.origin}`);
     }
     const method = init.method ?? "GET";
-    const [table, id] = url.pathname.split("/").filter(Boolean);
+    const [table, id, part] = url.pathname.split("/").filter(Boolean);
     const rows = (this.tables[table] ??= []);
 
     if (new Headers(init.headers).get("Authorization") !== "Bearer test-token") {
@@ -89,6 +89,10 @@ class FakeApi {
       this.reads.push(url);
       if (this.readsFail) throw new TypeError("fetch failed");
       if (table === "capacity") return this.readCapacity(url, id);
+      // A list that belongs to a record, such as "customers/3/phones".
+      if (part && this.tables[`${table}/${id}/${part}`]) {
+        return json(200, this.tables[`${table}/${id}/${part}`]);
+      }
       if (id) {
         const row = rows.find((r) => String(r.id) === id);
         return row ? json(200, row) : json(404, { detail: "Not found" });
