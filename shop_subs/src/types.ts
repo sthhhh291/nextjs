@@ -75,6 +75,20 @@ export type EstimateListItem = Omit<Estimate, "car_id" | "employee_id"> & {
   car?: string | null;
 };
 
+/** An estimate in a customer's history, with what the customer is charged. */
+export type CustomerEstimate = Estimate & {
+  car: string | null;
+  grand_total: number;
+};
+
+/** A vehicle's estimates of one type added up over a period. */
+export type CarTotals = {
+  car_id: number;
+  estimate_type: string;
+  count: number;
+  grand_total: number;
+};
+
 export type Sub_estimate = {
   id: number;
   estimate_id: number;

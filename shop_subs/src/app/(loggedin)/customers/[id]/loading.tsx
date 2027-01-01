@@ -4,7 +4,7 @@ export default function CustomerLoading() {
   return (
     <DetailPageLoading
       label='Loading customer'
-      mainTitle='Vehicles'
+      mainTitle='Recent work'
       sideTitles={["Contact"]}
     />
   );
